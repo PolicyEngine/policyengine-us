@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._newest_entry import newest_entry
+from policyengine_us.variables.gov.states.la.dcfs.fitap.income.la_fitap_countable_income import (
+    fitap_military_pension,
+)
 from policyengine_us.variables.gov.states.la.dcfs.fitap.la_fitap_flat_grant import (
     _flat_grant_for_size,
 )
@@ -24,7 +27,7 @@ class la_fitap_eligible(Variable):
     reference = (
         "https://www.legis.la.gov/legis/Law.aspx?d=100599",
         "https://public.powerdms.com/LADCFS/documents/400544",
-        # C-122-FITAP, effective October 1, 2017.
+        # C-121 and C-122-FITAP, effective October 1, 2017.
         "https://public.powerdms.com/LADCFS/documents/398424#page=2",
         # Printed pages 17 and 19–20.
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
@@ -46,6 +49,13 @@ class la_fitap_eligible(Variable):
         included = ~on_ssi
         child = age < where(is_student, age_limit.student, age_limit.non_student)
         child_eligible = included & child
+        manual_applies = (period.start.year, period.start.month) >= (2017, 10)
+        if manual_applies:
+            # C-121 excludes children receiving KCSP from the assistance unit.
+            receives_kcsp = newest_entry(
+                person, "la_fitap_receives_kinship_care_subsidy", period
+            )
+            child_eligible = child_eligible & ~receives_kcsp
 
         minimum_month = p.states.la.dcfs.fitap.eligibility.minimum_pregnancy_month
         pregnancy_eligible = (
@@ -55,17 +65,19 @@ class la_fitap_eligible(Variable):
         )
         demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
         # FITAP manual C-122-FITAP, in force since October 1, 2017.
-        if (period.start.year, period.start.month) >= (2017, 10):
+        if manual_applies:
             demographic_eligible = (
                 demographic_eligible
                 | _has_caretaker_of_ssi_children(
-                    spm_unit, period, parameters, child, on_ssi
+                    spm_unit, period, parameters, child, on_ssi, receives_kcsp
                 )
             )
         return _is_fitap_eligible(spm_unit, period, demographic_eligible)
 
 
-def _has_caretaker_of_ssi_children(spm_unit, period, parameters, child, on_ssi):
+def _has_caretaker_of_ssi_children(
+    spm_unit, period, parameters, child, on_ssi, receives_kcsp
+):
     """Every child gets SSI and would be eligible without it, so a caretaker
     relative can be certified alone.
 
@@ -78,7 +90,7 @@ def _has_caretaker_of_ssi_children(spm_unit, period, parameters, child, on_ssi):
     # The child would have to be eligible without SSI (sections 1203, 1223).
     # Another child's later entry must not end this child's foster care.
     in_foster_care = newest_entry(person, "is_in_foster_care", period)
-    ssi_child = child & on_ssi & lawful & ~in_foster_care
+    ssi_child = child & on_ssi & lawful & ~in_foster_care & ~receives_kcsp
     named = linked_child_count(person, year, ssi_child) > 0
     has_named = person.spm_unit.any(named)
     # Without ids the filers have to be related to a child whom they claim.
@@ -98,7 +110,25 @@ def _has_caretaker_of_ssi_children(spm_unit, period, parameters, child, on_ssi):
         period,
         ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
     )
+    income = income + fitap_military_pension(person, period) / MONTHS_IN_YEAR
     support = add(person, period, ["child_support_received"])
+    p = parameters(period).gov
+    if not p.states.la.dcfs.fitap.income.exclude_ssi_recipient_income:
+        # Before B-620-49, count the excluded adult's unrestricted income
+        # under LAC 67:III.1229(A)(27). Support is already counted above.
+        restricted = {
+            "social_security",
+            "veterans_benefits",
+            "child_support_received",
+        }
+        sources = [
+            source
+            for source in p.hhs.tanf.cash.income.sources.unearned
+            if source not in restricted
+        ]
+        support = support + add(
+            person, period, ["la_fitap_earned_income_after_disregard", *sources]
+        )
     size = max_(spm_unit.sum(counted), 1).astype(int)
     limit = _flat_grant_for_size(size, period, parameters)
     meets_income_limit = spm_unit.sum(where(counted, income, support)) <= limit

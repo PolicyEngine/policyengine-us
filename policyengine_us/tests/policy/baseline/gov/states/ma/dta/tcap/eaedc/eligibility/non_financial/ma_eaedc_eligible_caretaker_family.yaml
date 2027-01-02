@@ -32,6 +32,7 @@
         age: 17
         is_tax_unit_dependent: true
         is_tafdc_related_to_head_or_spouse: false
+        ma_eaedc_caretaker_custody_eligible: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -66,4 +67,20 @@
         members: [person1, person2]
         state_code: MA
   output:  
+    ma_eaedc_eligible_caretaker_family: false
+
+- name: Case 4, unrelated child with no custody information.
+  period: 2025-05
+  input:
+    people:
+      guardian: {age: {2025: 40}}
+      child: {age: {2025: 6}, is_tafdc_related_to_head_or_spouse: {2025: false}}
+    tax_units:
+      family: {members: [guardian, child]}
+    spm_units:
+      family: {members: [guardian, child]}
+    households:
+      family: {members: [guardian, child], state_code: {2025: MA}}
+  output:
+    # The caretaker must report custody, good cause or time left to verify.
     ma_eaedc_eligible_caretaker_family: false

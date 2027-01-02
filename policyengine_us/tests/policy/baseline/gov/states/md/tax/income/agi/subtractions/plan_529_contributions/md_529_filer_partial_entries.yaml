@@ -1,0 +1,992 @@
+# Maryland Tax-General 10-208(o)(3) allows the filer's gift up to
+# $2,500 per beneficiary. Each contributor here gives to one beneficiary
+# unless the case says otherwise.
+- name: Joint filers enter both flags but only the head's role.
+  period: 2026
+  input: &joint
+    people: &couple
+      head: &head
+        age: 40
+        is_tax_unit_head: true
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 2_500
+      spouse: &spouse
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      joint: &joint_unit
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      couple: &joint_home
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Joint filers enter both roles.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head: *head
+      spouse: {<<: *spouse, tax_unit_role_input: SPOUSE}
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Joint filers enter neither role.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head: &no_role
+        age: 40
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 2_500
+      spouse: *spouse
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Joint filers explicitly enter both defaults.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head:
+        <<: *no_role
+        tax_unit_role_input: UNSPECIFIED
+        is_full_time_college_student: false
+      spouse:
+        <<: *spouse
+        tax_unit_role_input: UNSPECIFIED
+        is_full_time_college_student: false
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: A parent enters only their own role and supplies filer flags.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *head
+        age: 45
+        employment_income: 40_000
+        is_tax_unit_spouse: false
+      child: {age: 12, is_tax_unit_spouse: false}
+    tax_units:
+      family: &family
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: MD
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Complete roles identify the older contributor despite the child's income.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 70
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 1_200
+      child:
+        age: 40
+        employment_income: 60_000
+        tax_unit_role_input: DEPENDENT
+        investment_in_529_plan_indv: 2_500
+    tax_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # Only the head's $1,200 counts.
+    md_529_deduction: 1_200.0000
+
+- name: Partial joint roles leave another family's earner identifiable.
+  period: 2026
+  input:
+    people:
+      <<: *couple
+      child: &earner
+        age: 40
+        employment_income: 60_000
+        investment_in_529_plan_indv: 2_500
+      parent: &older
+        age: 70
+        investment_in_529_plan_indv: 1_200
+    tax_units:
+      joint: *joint_unit
+      family: *family
+    households:
+      couple: *joint_home
+      home: *home
+  output:
+    md_529_deduction: [2_500.0000, 2_500.0000]
+
+- name: The earner's return comes before the partially entered joint return.
+  period: 2026
+  input:
+    people:
+      child: *earner
+      parent: *older
+      head: *head
+      spouse: *spouse
+    tax_units:
+      family: *family
+      joint: *joint_unit
+    households:
+      home: *home
+      couple: *joint_home
+  output:
+    md_529_deduction: [2_500.0000, 2_500.0000]
+
+# IRC 152(c)(3) and (f)(2) allow full-time students under 24.
+- name: The same college family files alone.
+  period: 2026
+  input:
+    people:
+      parent: &giver
+        age: 45
+        employment_income: 5_000
+        investment_in_529_plan_indv: 2_500
+      child: &student
+        age: 20
+        employment_income: 8_000
+        is_full_time_college_student: true
+    tax_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: At 24 the student exceeds both the age and relative income limits.
+  period: 2026
+  input: &mixed
+    people:
+      parent: *giver
+      child: {<<: *student, age: 24}
+      other: &other
+        age: 30
+        is_full_time_student: false
+    tax_units:
+      family: *family
+      other_unit: {members: [other], filing_status: SINGLE}
+    households:
+      home: *home
+      other_home: {members: [other], state_code: MD}
+  output:
+    # $5,000 < $5,300 < $8,000. The inferred filer gave nothing.
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: The parent earns exactly the relative income limit.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: {<<: *giver, employment_income: 5_300}
+      child: *student
+      other: *other
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Secondary school enrollment alone does not override part-time status.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: *giver
+      child:
+        age: 20
+        employment_income: 8_000
+        is_in_secondary_school: true
+        is_full_time_student: false
+      other: *other
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: An unrelated student entry leaves the earner filing for an older parent.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      child: *earner
+      parent: *older
+      other: *other
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: A student supporting the parent explicitly files and gave nothing.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: {<<: *giver, is_tax_unit_dependent: true}
+      child: {<<: *student, is_tax_unit_head: true}
+      other: *other
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+# Maryland Tax-General 10-208(o)(2)(i) and (3)(i). Only the filer's
+# contribution counts, capped at $2,500 for the one beneficiary here.
+- name: Relationship entries identify the student whose parent gave the whole amount.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &dependent_parent
+        <<: *giver
+        age: 47
+        employment_income: 3_100
+        is_parent_of_filer_or_spouse: true
+      child: &college_filer
+        <<: *student
+        age: 21
+        employment_income: 34_000
+      other: &neighbor {<<: *other, age: 38}
+  output:
+    # Neither filer contributed.
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries exclude the parent's gift with the other return first.
+  period: 2026
+  input: &reversed
+    people:
+      other: *neighbor
+      parent: *dependent_parent
+      child: *college_filer
+    tax_units:
+      other_unit: &other_unit {members: [other], filing_status: SINGLE}
+      family: *family
+    households:
+      other_home: &other_home {members: [other], state_code: MD}
+      home: *home
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries count only the college student's gift.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &small_gift {<<: *dependent_parent, investment_in_529_plan_indv: 100}
+      child: &student_gift {<<: *college_filer, investment_in_529_plan_indv: 2_500}
+      other: *neighbor
+  output:
+    # The student's $2,500 counts and the parent's $100 does not.
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Relationship entries count the student's gift with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *neighbor
+      parent: *small_gift
+      child: *student_gift
+  output:
+    md_529_deduction: [0.0000, 2_500.0000]
+
+- name: Relationship entries exclude an unrelated adult's gift on a single return.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &unrelated
+        <<: *giver
+        age: 31
+        employment_income: 3_000
+        is_related_to_head_or_spouse: false
+      child: &single_student {<<: *student, age: 22, employment_income: 53_000}
+      other: *neighbor
+    tax_units:
+      family: &single {<<: *family, filing_status: SINGLE}
+      other_unit: *other_unit
+  output:
+    # The unrelated adult gave $2,500 and the student gave nothing.
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries exclude the unrelated gift with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *neighbor
+      parent: *unrelated
+      child: *single_student
+    tax_units:
+      other_unit: *other_unit
+      family: *single
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries identify the student when both spouse flags are false.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &non_spouse_parent
+        <<: *dependent_parent
+        employment_income: 3_200
+        investment_in_529_plan_indv: 0
+        is_tax_unit_spouse: false
+      child: &non_spouse_student
+        <<: *student_gift
+        age: 22
+        employment_income: 38_000
+        is_tax_unit_spouse: false
+      other: *neighbor
+  output:
+    # The student gave the full $2,500 limit.
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Relationship entries with false spouse flags work with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *neighbor
+      parent: *non_spouse_parent
+      child: *non_spouse_student
+  output:
+    md_529_deduction: [0.0000, 2_500.0000]
+
+- name: Relationship entries leave the older contributor filing for an unrelated student.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: *giver
+      child: &unrelated_student {<<: *student, is_related_to_head_or_spouse: false}
+      other: *other
+  output:
+    # The student's higher earnings cannot transfer the older filer's $2,500 gift.
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Relationship entries leave the older filer in place with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *other
+      parent: *giver
+      child: *unrelated_student
+  output:
+    md_529_deduction: [0.0000, 2_500.0000]
+
+- name: Joint filers enter both flags but only the spouse's role.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head: {age: 45, is_tax_unit_head: true, investment_in_529_plan_indv: 2_100}
+      spouse:
+        age: 41
+        is_tax_unit_spouse: true
+        tax_unit_role_input: SPOUSE
+        investment_in_529_plan_indv: 1_500
+  output:
+    # Each spouse has an own limit: $2,100 + $1,500.
+    md_529_deduction: 3_600.0000
+
+# In each family a parent of 70 gives $1,200 and a child of 40 gives $2,500.
+# Both earn $3,000, so only the flags say who files. Each filer enters
+# only their own role.
+- name: Filer flags decide between two adults who enter one role.
+  period: 2026
+  input:
+    people:
+      parent_files:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 1_200
+      child_at_home:
+        age: 40
+        employment_income: 3_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        investment_in_529_plan_indv: 2_500
+      parent_at_home:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        investment_in_529_plan_indv: 1_200
+      child_files:
+        age: 40
+        employment_income: 3_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 2_500
+    tax_units:
+      parents_return:
+        members: [parent_files, child_at_home]
+        filing_status: HEAD_OF_HOUSEHOLD
+      childs_return:
+        members: [parent_at_home, child_files]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      parents_home: {members: [parent_files, child_at_home], state_code: MD}
+      childs_home: {members: [parent_at_home, child_files], state_code: MD}
+  output:
+    # The parent files and gave $1,200. The child files and gave $2,500.
+    md_529_deduction: [1_200.0000, 2_500.0000]
+
+- name: Filer flags decide with the two returns in the other order.
+  period: 2026
+  input:
+    people:
+      parent_at_home:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        investment_in_529_plan_indv: 1_200
+      child_files:
+        age: 40
+        employment_income: 3_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 2_500
+      parent_files:
+        age: 70
+        employment_income: 3_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 1_200
+      child_at_home:
+        age: 40
+        employment_income: 3_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        investment_in_529_plan_indv: 2_500
+    tax_units:
+      childs_return:
+        members: [parent_at_home, child_files]
+        filing_status: HEAD_OF_HOUSEHOLD
+      parents_return:
+        members: [parent_files, child_at_home]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      childs_home: {members: [parent_at_home, child_files], state_code: MD}
+      parents_home: {members: [parent_files, child_at_home], state_code: MD}
+  output:
+    # The child files and gave $2,500. The parent files and gave $1,200.
+    md_529_deduction: [2_500.0000, 1_200.0000]
+
+# IRC 152(c)(2) and (3), (d)(1)(B) and (d)(2)(H). An adult of 48 earns $3,000
+# and gives $2,500 to each of two beneficiaries. A full-time student of 21
+# earns $39,000 and gives $300. Nobody enters is_full_time_student.
+- name: Only the unrelated entry tells a student who files from one whose parent files.
+  period: 2026
+  input:
+    people:
+      lodger: &lodger
+        age: 48
+        employment_income: 3_000
+        is_related_to_head_or_spouse: false
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      student_files: &student_files
+        age: 21
+        employment_income: 39_000
+        is_full_time_college_student: true
+        investment_in_529_plan_indv: 300
+      mother: &mother
+        age: 48
+        employment_income: 3_000
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      student_at_home: *student_files
+    tax_units:
+      students_return: &students_return
+        members: [lodger, student_files]
+        filing_status: SINGLE
+      mothers_return: &mothers_return
+        members: [mother, student_at_home]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      students_home: &students_home
+        members: [lodger, student_files]
+        state_code: MD
+      mothers_home: &mothers_home
+        members: [mother, student_at_home]
+        state_code: MD
+  output:
+    # The student files for the unrelated adult and gave $300.
+    # The mother files for the student: 2 * min($2,500, $2,500) = $5,000.
+    md_529_deduction: [300.0000, 5_000.0000]
+
+- name: The mother's return comes before the one with an unrelated adult.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      student_at_home: *student_files
+      lodger: *lodger
+      student_files: *student_files
+    tax_units:
+      mothers_return: *mothers_return
+      students_return: *students_return
+    households:
+      mothers_home: *mothers_home
+      students_home: *students_home
+  output:
+    md_529_deduction: [5_000.0000, 300.0000]
+
+- name: Entered relationship defaults leave the mother filing.
+  period: 2026
+  input:
+    people:
+      mother:
+        <<: *mother
+        is_parent_of_filer_or_spouse: false
+        is_related_to_head_or_spouse: true
+        is_permanently_and_totally_disabled: false
+      student_at_home:
+        <<: *student_files
+        is_parent_of_filer_or_spouse: false
+        is_related_to_head_or_spouse: true
+        is_permanently_and_totally_disabled: false
+    tax_units:
+      mothers_return: *mothers_return
+    households:
+      mothers_home: *mothers_home
+  output:
+    # 2 * min($2,500, $2,500).
+    md_529_deduction: 5_000.0000
+
+# IRC 152(c)(3)(B). A permanently and totally disabled child of any age can
+# be a parent's qualifying child. Here the parent of 50 earns $3,000 and gives
+# $700, and the disabled child of 26 earns $21,000 and gives $90.
+- name: Only the parent entry tells a disabled filer from a disabled dependent.
+  period: 2026
+  input:
+    people:
+      parent_at_home: &parent_at_home
+        age: 50
+        employment_income: 3_000
+        is_parent_of_filer_or_spouse: true
+        investment_in_529_plan_indv: 700
+      disabled_filer: &disabled_filer
+        age: 26
+        employment_income: 21_000
+        is_permanently_and_totally_disabled: true
+        investment_in_529_plan_indv: 90
+      parent_files: &parent_files
+        age: 50
+        employment_income: 3_000
+        investment_in_529_plan_indv: 700
+      disabled_child: *disabled_filer
+    tax_units:
+      disabled_filers_return: &disabled_filers_return
+        members: [parent_at_home, disabled_filer]
+        filing_status: HEAD_OF_HOUSEHOLD
+      parents_return: &parents_return
+        members: [parent_files, disabled_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      disabled_filers_home: &disabled_filers_home
+        members: [parent_at_home, disabled_filer]
+        state_code: MD
+      parents_home: &parents_home
+        members: [parent_files, disabled_child]
+        state_code: MD
+  output:
+    # The child files for the parent and gave $90.
+    # The parent files for the child and gave $700.
+    md_529_deduction: [90.0000, 700.0000]
+
+- name: The parent's return comes before the disabled filer's.
+  period: 2026
+  input:
+    people:
+      parent_files: *parent_files
+      disabled_child: *disabled_filer
+      parent_at_home: *parent_at_home
+      disabled_filer: *disabled_filer
+    tax_units:
+      parents_return: *parents_return
+      disabled_filers_return: *disabled_filers_return
+    households:
+      parents_home: *parents_home
+      disabled_filers_home: *disabled_filers_home
+  output:
+    md_529_deduction: [700.0000, 90.0000]
+
+- name: The dependent parent earns one cent below the limit and the filer earns the limit.
+  period: 2026
+  input:
+    people:
+      parent_at_home: {<<: *parent_at_home, employment_income: 5_299.99}
+      disabled_filer: {<<: *disabled_filer, employment_income: 5_300}
+    tax_units:
+      disabled_filers_return: *disabled_filers_return
+    households:
+      disabled_filers_home: *disabled_filers_home
+  output:
+    # $5,299.99 < $5,300, so the parent can be a dependent. The filer gave $90.
+    md_529_deduction: 90.0000
+
+- name: Another household's filer flag leaves the disabled filer's return alone.
+  period: 2026
+  input:
+    people:
+      parent_at_home: *parent_at_home
+      disabled_filer: *disabled_filer
+      single: &single_filer
+        age: 35
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 800
+    tax_units:
+      disabled_filers_return: *disabled_filers_return
+      single_return: &single_return {members: [single], filing_status: SINGLE}
+    households:
+      disabled_filers_home: *disabled_filers_home
+      single_home: &single_home {members: [single], state_code: MD}
+  output:
+    # $90 from the disabled filer and $800 from the single filer.
+    md_529_deduction: [90.0000, 800.0000]
+
+- name: The flagged single return comes before the disabled filer's.
+  period: 2026
+  input:
+    people:
+      single: *single_filer
+      parent_at_home: *parent_at_home
+      disabled_filer: *disabled_filer
+    tax_units:
+      single_return: *single_return
+      disabled_filers_return: *disabled_filers_return
+    households:
+      single_home: *single_home
+      disabled_filers_home: *disabled_filers_home
+  output:
+    md_529_deduction: [800.0000, 90.0000]
+
+# The two returns have the same filing status and the same people. Only the
+# parent entry differs, and nobody enters is_full_time_student.
+- name: Only the parent entry tells who files between a mother and a student.
+  period: 2026
+  input:
+    people:
+      mother_at_home: {<<: *mother, is_parent_of_filer_or_spouse: true}
+      student_files: *student_files
+      mother: *mother
+      student_at_home: *student_files
+    tax_units:
+      students_return:
+        members: [mother_at_home, student_files]
+        filing_status: HEAD_OF_HOUSEHOLD
+      mothers_return: *mothers_return
+    households:
+      students_home: {members: [mother_at_home, student_files], state_code: MD}
+      mothers_home: *mothers_home
+  output:
+    # The student files for the mother and gave $300.
+    # The mother files for the student: 2 * min($2,500, $2,500) = $5,000.
+    md_529_deduction: [300.0000, 5_000.0000]
+
+# Without an entered filing status the model works out its own head and
+# dependents before the subtraction.
+- name: The unrelated entry decides when the filing status is calculated.
+  period: 2026
+  input:
+    people:
+      lodger: *lodger
+      student_files: *student_files
+      mother: *mother
+      student_at_home: *student_files
+    tax_units:
+      students_return: {members: [lodger, student_files]}
+      mothers_return: {members: [mother, student_at_home]}
+    households:
+      students_home: *students_home
+      mothers_home: *mothers_home
+  output:
+    md_529_deduction: [300.0000, 5_000.0000]
+
+- name: The mother's return comes first when the filing status is calculated.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      student_at_home: *student_files
+      lodger: *lodger
+      student_files: *student_files
+    tax_units:
+      mothers_return: {members: [mother, student_at_home]}
+      students_return: {members: [lodger, student_files]}
+    households:
+      mothers_home: *mothers_home
+      students_home: *students_home
+  output:
+    md_529_deduction: [5_000.0000, 300.0000]
+
+# IRC 152(d)(1) and (d)(2)(H). A cousin without income who lives with the
+# filer all year and whom the filer supports can be a dependent. In the next
+# four cases the filer of 45 gives $2,500 each for a child of 12 and for the
+# cousin. Each beneficiary has a count of one, and the filer has none.
+- name: A count on an unrelated beneficiary of 18 holds for the filer.
+  period: 2026
+  input:
+    people:
+      filer: &supporter
+        age: 45
+        employment_income: 60_000
+        investment_in_529_plan_indv: 5_000
+      cousin: &cousin
+        age: 18
+        is_related_to_head_or_spouse: false
+        count_529_contribution_beneficiaries: 1
+      child: &beneficiary {age: 12, count_529_contribution_beneficiaries: 1}
+    tax_units:
+      family: &cousins_return
+        members: [filer, cousin, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home: &cousins_home {members: [filer, cousin, child], state_code: MD}
+  output:
+    # 2 * min($2,500, $2,500).
+    md_529_deduction: 5_000.0000
+
+- name: The count of the cousin of 18 still holds if the cousin adds $50.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      cousin: {<<: *cousin, investment_in_529_plan_indv: 50}
+      child: *beneficiary
+    tax_units:
+      family: *cousins_return
+    households:
+      home: *cousins_home
+  output:
+    # The filer's 2 * min($2,500, $2,500). The cousin's own $50 stays out.
+    md_529_deduction: 5_000.0000
+
+- name: A count on a cousin of 20 who gave nothing holds for the filer.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      cousin: {<<: *cousin, age: 20}
+      child: *beneficiary
+    tax_units:
+      family: *cousins_return
+    households:
+      home: *cousins_home
+  output:
+    md_529_deduction: 5_000.0000
+
+- name: A count on a cousin of 20 holds for a disabled filer too.
+  period: 2026
+  input:
+    people:
+      filer: {<<: *supporter, is_permanently_and_totally_disabled: true}
+      cousin: {<<: *cousin, age: 20}
+      child: *beneficiary
+    tax_units:
+      family: *cousins_return
+    households:
+      home: *cousins_home
+  output:
+    md_529_deduction: 5_000.0000
+
+- name: A dependent's count for their own gifts stays with the dependent.
+  period: 2026
+  input:
+    people:
+      lodger: *lodger
+      student_files: {<<: *student_files, investment_in_529_plan_indv: 4_000}
+    tax_units:
+      students_return: *students_return
+    households:
+      students_home: *students_home
+  output:
+    # The lodger's two beneficiaries don't double the student's limit for one:
+    # min($4,000, $2,500).
+    md_529_deduction: 2_500.0000
+
+# IRC 152(c)(1)(D) and (d)(1)(C). A student can be the parent's dependent, and
+# a parent with little income can be the student's. The entries of these
+# families fit both, so the filer and dependent flags say who files. The
+# parent gives $2,500 and the student nothing.
+- name: Flags settle who files between a parent and a college student.
+  period: 2026
+  input:
+    people:
+      parent_files: {<<: *giver, is_tax_unit_head: true}
+      student_of_20: {<<: *student, is_tax_unit_dependent: true}
+      parent_of_filer: {<<: *giver, is_tax_unit_dependent: true}
+      student_of_20_files: {<<: *student, is_tax_unit_head: true}
+      parent_below_limit:
+        <<: *giver
+        employment_income: 5_299.99
+        is_tax_unit_head: true
+      student_of_23: {<<: *student, age: 23, is_tax_unit_dependent: true}
+      parent_claimed:
+        <<: *giver
+        employment_income: 5_299.99
+        is_tax_unit_dependent: true
+      student_of_23_files: {<<: *student, age: 23, is_tax_unit_head: true}
+      other: *other
+    tax_units:
+      a: {members: [parent_files, student_of_20], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [parent_of_filer, student_of_20_files], filing_status: HEAD_OF_HOUSEHOLD}
+      c: {members: [parent_below_limit, student_of_23], filing_status: HEAD_OF_HOUSEHOLD}
+      d: {members: [parent_claimed, student_of_23_files], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: *other_unit
+    households:
+      home_a: {members: [parent_files, student_of_20], state_code: MD}
+      home_b: {members: [parent_of_filer, student_of_20_files], state_code: MD}
+      home_c: {members: [parent_below_limit, student_of_23], state_code: MD}
+      home_d: {members: [parent_claimed, student_of_23_files], state_code: MD}
+      other_home: *other_home
+  output:
+    md_529_deduction: [2_500.0000, 0.0000, 2_500.0000, 0.0000, 0.0000]
+
+- name: Flags settle who files between a parent and a college student in 2016.
+  period: 2016
+  input:
+    people:
+      parent_files:
+        <<: *giver
+        employment_income: 4_000
+        is_tax_unit_head: true
+      student_at_home: {<<: *student, is_tax_unit_dependent: true}
+      parent_claimed:
+        <<: *giver
+        employment_income: 4_000
+        is_tax_unit_dependent: true
+      student_files: {<<: *student, is_tax_unit_head: true}
+      other: *other
+    tax_units:
+      a: {members: [parent_files, student_at_home], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [parent_claimed, student_files], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: *other_unit
+    households:
+      home_a: {members: [parent_files, student_at_home], state_code: MD}
+      home_b: {members: [parent_claimed, student_files], state_code: MD}
+      other_home: *other_home
+  output:
+    md_529_deduction: [2_500.0000, 0.0000, 0.0000]
+
+# Tax-General 10-208(o)(3)(i) and IRC 152(d)(1). The filer of 45 gives $5,000
+# in all for a child of 20 without income and a child of 12. The child of 20
+# carries a count, and the filer's list names only one of the two gifts.
+- name: A count of one on a listed child of 20 leaves room for the unlisted child.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      grown: &grown
+        age: 20
+        count_529_contribution_beneficiaries: 1
+        md_529_contribution_from_head: 2_500
+      child: &young {age: 12}
+    tax_units:
+      family: &childrens_return
+        members: [filer, grown, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home: &childrens_home {members: [filer, grown, child], state_code: MD}
+  output:
+    # The listed $2,500 + min($5,000 - $2,500, $2,500).
+    md_529_deduction: 5_000.0000
+
+- name: The listed gift can also be the one for the child of 12.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      grown: {age: 20, count_529_contribution_beneficiaries: 1}
+      child: {<<: *young, md_529_contribution_from_head: 2_500}
+    tax_units:
+      family: *childrens_return
+    households:
+      home: *childrens_home
+  output:
+    md_529_deduction: 5_000.0000
+
+- name: A count on each child names both beneficiaries of a partial list.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      grown: {<<: *grown, md_529_contribution_from_head: 500}
+      child: {<<: *young, count_529_contribution_beneficiaries: 1}
+    tax_units:
+      family: *childrens_return
+    households:
+      home: *childrens_home
+  output:
+    # The listed $500 + min($5,000 - $500, $2,500).
+    md_529_deduction: 3_000.0000
+
+- name: A count of two on a child of 20 who gave nothing holds without a list.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      grown: {age: 20, count_529_contribution_beneficiaries: 2}
+      child: *young
+    tax_units:
+      family: *childrens_return
+    households:
+      home: *childrens_home
+  output:
+    # 2 * min($2,500, $2,500).
+    md_529_deduction: 5_000.0000
+
+- name: A count of one on a listed child of 20 beside a family with more counts.
+  period: 2026
+  input:
+    people:
+      filer: *supporter
+      grown: *grown
+      child: *young
+      second_filer: *supporter
+      second_grown: {age: 20, count_529_contribution_beneficiaries: 1}
+      second_child: *beneficiary
+    tax_units:
+      family: *childrens_return
+      second_family: &second_return
+        members: [second_filer, second_grown, second_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home: *childrens_home
+      second_home: &second_home
+        members: [second_filer, second_grown, second_child]
+        state_code: MD
+  output:
+    # $2,500 + $2,500 in the first family, 2 * $2,500 in the second.
+    md_529_deduction: [5_000.0000, 5_000.0000]
+
+- name: The family with more counts comes before the one with a single count.
+  period: 2026
+  input:
+    people:
+      second_filer: *supporter
+      second_grown: {age: 20, count_529_contribution_beneficiaries: 1}
+      second_child: *beneficiary
+      filer: *supporter
+      grown: *grown
+      child: *young
+    tax_units:
+      second_family: *second_return
+      family: *childrens_return
+    households:
+      second_home: *second_home
+      home: *childrens_home
+  output:
+    md_529_deduction: [5_000.0000, 5_000.0000]

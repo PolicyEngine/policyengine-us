@@ -168,6 +168,13 @@ class il_bap_eligible(Variable):
             reported_agi = (agi != 0) & has_input_for_period(
                 person.simulation, "adjusted_gross_income_person", period
             )
+            # Flat inputs have no person rows. Where rows are available,
+            # distinguish an explicit zero from a missing array element.
+            entered = np.array(
+                ["adjusted_gross_income_person" in row for row in entries]
+            )
+            loss = dollars(person, "net_operating_loss_deduction_person", period)
+            income = income + where(reported_agi | entered, 0, loss)
             # taxable_social_security is zero for a dependent, but their own AGI
             # holds the taxed part of the benefits. Don't add that part again.
             equivalent = dollars(

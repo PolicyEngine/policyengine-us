@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class is_cdcc_eligible(Variable):
@@ -40,5 +41,14 @@ class is_cdcc_eligible(Variable):
         # still qualifies when the filer can be claimed as a dependent.
         disabled = person("is_incapable_of_self_care", period)
         married = person.tax_unit("tax_unit_married", period)
-        qualifies_by_disability = disabled & (is_dependent | (head_or_spouse & married))
+        # Section 21(b)(1)(B)-(C) requires a shared home for more than
+        # half the year. Either spouse can be the care recipient. Living
+        # apart throughout July-December rules out a majority of the year.
+        resident = person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+        unit = person.simulation.tax_unit
+        name = "eitc_spouses_lived_apart_last_six_months"
+        apart = reported(unit, name, period) & unit(name, period)
+        nonresident_spouse = unit.any(person("is_tax_unit_spouse", period) & ~resident)
+        spouse = head_or_spouse & married & ~unit.project(apart | nonresident_spouse)
+        qualifies_by_disability = disabled & ((is_dependent & resident) | spouse)
         return qualifies_by_age | qualifies_by_disability

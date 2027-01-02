@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    benefit_year_start_dates,
+    read_at_dates,
+)
 
 
 class or_ui_weekly_benefit_amount(Variable):
@@ -15,9 +19,16 @@ class or_ui_weekly_benefit_amount(Variable):
     )
 
     def formula(person, period, parameters):
-        p = getattr(parameters(period).gov.states, "or").oed.unemployment_insurance.wba
         bpw = max_(person("or_ui_base_period_wages", period), 0)
-        # ORS 657.150(4)(d): discard cents, then apply the statutory bounds.
-        return clip(
-            np.floor(bpw * p.base_period_wages_rate), p.min_amount, p.max_amount
-        )
+
+        def amount(tree):
+            p = getattr(tree.gov.states, "or").oed.unemployment_insurance.wba
+            # ORS 657.150(4)(d): discard cents, then apply the statutory bounds.
+            return clip(
+                np.floor(bpw * p.base_period_wages_rate), p.min_amount, p.max_amount
+            )
+
+        days = person("unemployment_insurance_filing_day", period)
+        if not days.size:
+            return amount(parameters(period))
+        return read_at_dates(benefit_year_start_dates(days, period), parameters, amount)

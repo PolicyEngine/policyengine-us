@@ -462,9 +462,9 @@ ME_TANF = (
     "PolicyEngine/policyengine-us#11287 tracks it."
 )
 LA_GENERAL_RELIEF = (
-    "GR 44-101 exempts the income of people who receive public assistance and "
-    "counts a non-aided spouse's income only above the spouse's needs. Railroad "
-    "benefits wait for both. PolicyEngine/policyengine-us#11287 tracks it."
+    "income_sources.yaml retains the original sources for the whole home. "
+    "Under GR 44-101, other_income_sources.yaml beside it counts the "
+    "claimant's railroad benefits."
 )
 NH_CCAP = (
     "He-C 6910.06(c)(1) leaves out a grandparent's income. Railroad benefits wait "
@@ -510,8 +510,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
-        "on main. The formula divides medicaid_magi_person's Social Security "
-        "between spouses, so it has that variable's gap in FEDERAL_GAPS."
+        "on main. The formula replaces the Social Security allocation in "
+        "medicaid_magi_person with the applicant's own benefits, so it "
+        "shares that variable's gap in FEDERAL_GAPS."
     ),
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
@@ -551,6 +552,9 @@ NO_RAILROAD_INCOME = {
     "ca_ala_general_assistance_exempt_from_time_limit.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
+    # LAC 28:CLXV.509.A.5.a: receipt of "Social Security Administration disability
+    # benefits" excuses a parent from work and training.
+    _STATE_CODE + "la/ldoe/ccap/eligibility/la_ccap_activity_eligible.py": SIGNAL,
     # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
     # ineligible spouse or parent who "receives disability benefits under title II
     # of the Act".
@@ -575,6 +579,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
+    _STATE_CODE + "la/dcfs/fitap/eligibility/la_fitap_eligible.py": (
+        "The formula names Social Security only to exclude what an SSI recipient "
+        "receives. The income itself comes from the federal TANF cash income "
+        "list, which has no railroad benefits."
+    ),
     _STATE_CODE + "la/dcfs/fitap/income/la_fitap_countable_income.py": (
         "The formula names Social Security only to exclude what an SSI recipient "
         "receives. The income itself comes from the federal TANF cash income "
@@ -863,6 +872,12 @@ FEDERAL_GAPS = {
     # Florida reads the list itself to round each source's monthly average.
     "gov.hhs.tanf.cash.income.sources.unearned": "TANF baseline list: Florida TCA",
     "gov.usda.snap.income.sources.unearned": "SNAP unearned list: Nebraska LIHEAP",
+    # SNAP's savings test asks whether a student gets a disability benefit. The list
+    # gov.usda.disabled_programs omits the railroad disability annuity that
+    # 7 CFR 271.2 names.
+    "is_snap_eligible_before_allotment_requirement": (
+        "SNAP eligibility before the allotment: Texas CEAP asks who gets SNAP"
+    ),
     # Under IRC 86(d)(1)(B) and (d)(4), taxpayers treat the Social Security-equivalent
     # share of tier 1 as a Social Security benefit and include its taxable part in
     # gross income. On main, the list names taxable_social_security and omits
@@ -887,6 +902,10 @@ FEDERAL_GAPS = {
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
+    # For losses after 2017 the deduction can't exceed a share of taxable income,
+    # which counts taxable Social Security and omits the railroad amount.
+    "net_operating_loss_deduction": "Loss carried into the year: IL SCRETD",
+    "net_operating_loss_deduction_person": "A person's share of that loss: IL BAP",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     "medicaid_person_is_required_to_file": (
         "A person's filing requirement: GA PeachCare premiums"
@@ -942,6 +961,7 @@ FEDERAL_GAPS = {
     "aca_ptc_before_filing_gate_by_month": (
         "Monthly credit before the return: California's premium subsidy"
     ),
+    "aca_ptc_for_marketplace_months": "Credit for Marketplace months: WA Cascade Care",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -953,7 +973,7 @@ FEDERAL_GAPS = {
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # The share reads which members are Marketplace enrollees.
     "marketplace_share_of_year_outside_family_medicaid": (
-        "Marketplace months after family Medicaid: Covered Connecticut"
+        "Marketplace months after family Medicaid: Covered Connecticut, WA Cascade Care"
     ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
@@ -983,6 +1003,9 @@ FEDERAL_GAPS = {
     ),
     # The category reads the work requirement, which reads Medicare eligibility.
     "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
+    "is_medicaid_ineligible_due_to_work_requirement": (
+        "Medicaid work requirement: Colorado OmniSalud"
+    ),
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",
@@ -998,6 +1021,9 @@ NOT_A_GAP = {
     ),
     "enrolls_in_aca_marketplace": (
         "Marketplace enrollment: Covered Connecticut reads only an entered answer"
+    ),
+    "selected_marketplace_plan_premium_proxy": (
+        "Plan price: WA Cascade Care reads only an entered price"
     ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
@@ -1406,3 +1432,28 @@ def test_r5_retains_a_gap_in_an_earlier_formula(monkeypatch):
         {seed, carrier},
         {"example_seed", "example_carrier", "example_reader"},
     )
+
+
+@pytest.mark.parametrize("after_build", [False, True])
+def test_la_ccap_claimed_parent_monthly_ssi(after_build):
+    """February SSI overrides January's no even when supplied by set_input."""
+    folder = PACKAGE / "tests/policy/baseline/gov/states/la/ldoe/ccap"
+    cases = yaml.safe_load((folder / "la_ccap_claimed_parent.yaml").read_text())
+    situation = next(
+        case["input"] for case in cases if case["name"].startswith("Case 1,")
+    )
+    parent = situation["people"]["parent"]
+    parent["is_in_work_program"] = {"2026-01": False}
+    parent["receives_ssi"] = {"2026-01": False}
+    months = [f"2026-{month:02}" for month in range(2, 13)]
+    if not after_build:
+        parent["receives_ssi"].update(dict.fromkeys(months, True))
+    simulation = Simulation(situation=situation)
+    if after_build:
+        receives = [name == "parent" for name in situation["people"]]
+        for month in months:
+            simulation.set_input("receives_ssi", month, receives)
+
+    # Section 509.A.5.a waives the hours test from February with SSI.
+    # January pays nothing, then 11 x 22 days x $31.50 = $7,623.
+    assert simulation.calculate_add("la_ccap", 2026).item() == 7_623.0000

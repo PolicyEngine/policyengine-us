@@ -1,0 +1,620 @@
+- name: A student mother's entry leaves the teenage father's school default intact
+  period: 2024
+  input: &students
+    people: &students_people
+      grandma: &grandma {age: 60, immigration_status: CITIZEN, va_ccsp_family_role: OUTSIDE_FAMILY}
+      mother: &student {age: 21, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_full_time_student: true, person_id: 101}
+      father: &father {age: 17, immigration_status: CITIZEN, is_tax_unit_dependent: true, person_id: 102}
+      infant: &infant {age: 1, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 101, parent_2_id: 102, childcare_attending_days_per_month: 20}
+    tax_units:
+      students: &return {members: [grandma, mother, father, infant]}
+    spm_units:
+      students: &bill {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      students: &home {<<: *return, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: 5760  # 12 x $480
+
+- name: High school qualifies the teenage father
+  period: 2024
+  input:
+    <<: *students
+    people:
+      <<: *students_people
+      father: {<<: *father, is_in_k12_school: true}
+  output:
+    va_ccsp: 5760
+
+- name: The teenage father has left school
+  period: 2024
+  input:
+    <<: *students
+    people:
+      <<: *students_people
+      father: {<<: *father, is_full_time_student: false}
+  output:
+    va_ccsp: 0
+
+- name: A negative K-12 entry rules out the school default
+  period: 2024
+  input:
+    <<: *students
+    people:
+      <<: *students_people
+      father: {<<: *father, is_in_k12_school: false}
+  output:
+    va_ccsp: 0
+
+- name: Only the two brothers qualify when their teenage sister is inactive
+  period: 2024
+  input: &siblings
+    people: &siblings_people
+      worker: &worker {age: 40, immigration_status: CITIZEN, person_id: 201, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      daughter: &daughter {age: 17, immigration_status: CITIZEN, person_id: 202, is_tax_unit_dependent: true, is_full_time_student: false}
+      baby: &baby {age: 1, immigration_status: CITIZEN, parent_1_id: 202, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      younger: &younger {<<: *baby, age: 8, parent_1_id: 201}
+      older: &older {<<: *younger, age: 10}
+    tax_units:
+      siblings: &five {members: [worker, daughter, baby, younger, older]}
+    spm_units:
+      siblings: {<<: *five, spm_unit_pre_subsidy_childcare_expenses: 17280}
+    households:
+      siblings: {<<: *five, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: 11520  # 12 x 2 x $480
+
+- name: One brother and the baby split the pooled bill
+  period: 2024
+  input:
+    people: {worker: *worker, daughter: *daughter, baby: *baby, younger: *younger}
+    tax_units:
+      siblings: &four {members: [worker, daughter, baby, younger]}
+    spm_units:
+      siblings: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 11520}
+    households:
+      siblings: {<<: *four, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: 5760
+
+- name: Only the brothers incur a copayment at 112 percent of poverty
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      worker: {<<: *worker, employment_income: 41000}
+  output:
+    va_ccsp: 10080  # 12 x ($960 - 2 x $60)
+
+- name: The baby's itemized charge is excluded
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 5760}
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 5760}
+      older: {<<: *older, pre_subsidy_childcare_expenses: 5760}
+  output:
+    va_ccsp: 11520
+
+- name: All three children qualify when the daughter attends school
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      daughter: {<<: *daughter, is_full_time_student: true}
+  output:
+    va_ccsp: 17280
+
+- name: No covered child when only the baby attends
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      younger: {<<: *younger, childcare_attending_days_per_month: 0}
+      older: {<<: *older, childcare_attending_days_per_month: 0}
+    spm_units:
+      siblings: {<<: *five, spm_unit_pre_subsidy_childcare_expenses: 5760}
+  output:
+    va_ccsp: 0
+
+- name: An inactive adult fails the family activity test
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      worker: {<<: *worker, employment_income: 0, weekly_hours_worked_before_lsr: 0, is_disabled: false, is_full_time_student: false}
+  output:
+    va_ccsp: 0
+
+- name: The teenage father still qualifies in 2026 without income
+  period: 2026
+  input: *students
+  output:
+    va_ccsp: 5760
+
+- name: School entries stay local when the student family comes first
+  period: 2024
+  input:
+    people:
+      <<: *students_people
+      first: &adult {age: 30, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40}
+      second: &spouse {<<: *adult, is_tax_unit_spouse: true}
+      child: &child {age: 3, immigration_status: CITIZEN, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20}
+      guardian: *grandma
+      working: &working {age: 21, immigration_status: CITIZEN, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 40, person_id: 301}
+      teen: &teen {<<: *father, person_id: 302}
+      newborn: &newborn {<<: *infant, parent_1_id: 301, parent_2_id: 302}
+    tax_units:
+      students: *return
+      adults: &adults {members: [first, second, child]}
+      omitted: &omitted {members: [guardian, working, teen, newborn]}
+    spm_units:
+      students: *bill
+      adults: &adult_bill {<<: *adults, spm_unit_pre_subsidy_childcare_expenses: 5760}
+      omitted: &omitted_bill {<<: *omitted, spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      students: *home
+      adults: &adult_home {<<: *adults, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      omitted: &omitted_home {<<: *omitted, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: [5760, 5760, 5760]
+
+- name: School entries stay local when the student family comes last
+  period: 2024
+  input:
+    people:
+      guardian: *grandma
+      working: *working
+      teen: *teen
+      newborn: *newborn
+      first: *adult
+      second: *spouse
+      child: *child
+      grandma: *grandma
+      mother: *student
+      father: *father
+      infant: *infant
+    tax_units: {omitted: *omitted, adults: *adults, students: *return}
+    spm_units: {omitted: *omitted_bill, adults: *adult_bill, students: *bill}
+    households: {omitted: *omitted_home, adults: *adult_home, students: *home}
+  output:
+    va_ccsp: [5760, 5760, 5760]
+
+- name: Itemizing unequal charges does not change the next family's pooled bill
+  period: 2024
+  input:
+    people:
+      itemWorker: {<<: *worker, person_id: 401}
+      itemDaughter: {<<: *daughter, person_id: 402}
+      itemBaby: {<<: *baby, parent_1_id: 402, pre_subsidy_childcare_expenses: 7200}
+      itemYounger: {<<: *younger, parent_1_id: 401, pre_subsidy_childcare_expenses: 5760}
+      itemOlder: {<<: *older, parent_1_id: 401, pre_subsidy_childcare_expenses: 4320}
+      worker: *worker
+      daughter: *daughter
+      baby: *baby
+      younger: *younger
+      older: *older
+    tax_units:
+      item: &item {members: [itemWorker, itemDaughter, itemBaby, itemYounger, itemOlder]}
+      pooled: *five
+    spm_units:
+      item: {<<: *item, spm_unit_pre_subsidy_childcare_expenses: 17280}
+      pooled: {<<: *five, spm_unit_pre_subsidy_childcare_expenses: 17280}
+    households:
+      item: {<<: *item, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      pooled: {<<: *five, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # Subtract the baby's $7,200 or one third of $17,280 respectively.
+    va_ccsp: [10080, 11520]
+
+- name: College counts as school beside a false K-12 entry
+  period: 2024
+  input:
+    <<: *students
+    people:
+      <<: *students_people
+      father: {<<: *father, is_in_k12_school: false, is_full_time_college_student: true}
+  output:
+    va_ccsp: 5760  # 12 x $480
+
+- name: Equivalent training counts as school beside a false K-12 entry
+  period: 2024
+  input:
+    <<: *students
+    people:
+      <<: *students_people
+      father: {<<: *father, is_in_k12_school: false, is_in_secondary_school: true}
+  output:
+    va_ccsp: 5760
+
+- name: A working grandparent and a parent of 17 at college
+  period: 2024
+  input:
+    people:
+      grandparent: {age: 60, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, person_id: 501}
+      teen: {age: 17, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_k12_school: false, is_full_time_college_student: true, person_id: 502}
+      infant: {<<: *infant, parent_1_id: 502, parent_2_id: 0}
+    tax_units:
+      home: &three {members: [grandparent, teen, infant]}
+    spm_units:
+      home: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      home: {<<: *three, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: 5760
+
+- name: The brother's own bill limits the aid
+  period: 2024
+  input: &one_brother
+    people: &one_brother_people
+      worker: *worker
+      daughter: *daughter
+      baby: *baby
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 1440}
+    tax_units: {siblings: *four}
+    spm_units:
+      siblings: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 7200}
+    households:
+      siblings: &four_home {<<: *four, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 7,200 - 1,440 = 5,760 is the baby's.
+    va_ccsp: 1440
+
+- name: The brother's own bill limits the aid in 2026
+  period: 2026
+  input: *one_brother
+  output:
+    va_ccsp: 1380  # 12 x ($120 - $5)
+
+- name: A free place for the brother leaves the whole bill to the baby
+  period: 2024
+  input:
+    <<: *one_brother
+    people:
+      <<: *one_brother_people
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      siblings: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 5760}
+  output:
+    va_ccsp: 0
+
+- name: One dollar a month for the brother
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_brother
+    people:
+      <<: *one_brother_people
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 12}
+    spm_units:
+      siblings: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 5772}
+  output:
+    va_ccsp: 12
+
+- name: A bill entered on the mother is split like the family's total
+  period: 2024
+  input:
+    <<: *one_brother
+    people:
+      <<: *one_brother_people
+      worker: {<<: *worker, pre_subsidy_childcare_expenses: 5760}
+      younger: *younger
+    spm_units:
+      siblings: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 5760}
+  output:
+    va_ccsp: 2880  # 5,760 / 2
+
+- name: Marks assign the bill beside a family without marks, marked families first
+  period: 2024
+  input:
+    people:
+      worker_b: &worker_b {<<: *worker, person_id: 601}
+      daughter_b: &daughter_b {<<: *daughter, person_id: 602}
+      baby_b: &baby_b {<<: *baby, parent_1_id: 602, shares_childcare_bill: true}
+      brother_b: &brother_b {<<: *younger, parent_1_id: 601}
+      worker_c: &worker_c {<<: *worker, person_id: 701}
+      daughter_c: &daughter_c {<<: *daughter, person_id: 702}
+      baby_c: &baby_c {<<: *baby, parent_1_id: 702}
+      brother_c: &brother_c {<<: *younger, parent_1_id: 701, shares_childcare_bill: true}
+      worker: *worker
+      daughter: *daughter
+      baby: *baby
+      younger: *younger
+    tax_units:
+      b: &family_b {members: [worker_b, daughter_b, baby_b, brother_b]}
+      c: &family_c {members: [worker_c, daughter_c, baby_c, brother_c]}
+      plain: *four
+    spm_units:
+      b: &bill_b {<<: *family_b, spm_unit_pre_subsidy_childcare_expenses: 4320}
+      c: &bill_c {<<: *family_c, spm_unit_pre_subsidy_childcare_expenses: 4320}
+      plain: &bill_plain {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 4320}
+    households:
+      b: &home_b {<<: *family_b, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      c: &home_c {<<: *family_c, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      plain: *four_home
+  output:
+    # All the baby's, all the brother's, and 4,320 / 2 without marks.
+    va_ccsp: [0, 4320, 2160]
+
+- name: Marks assign the bill beside a family without marks, marked families last
+  period: 2024
+  input:
+    people:
+      worker: *worker
+      daughter: *daughter
+      baby: *baby
+      younger: *younger
+      worker_c: *worker_c
+      daughter_c: *daughter_c
+      baby_c: *baby_c
+      brother_c: *brother_c
+      worker_b: *worker_b
+      daughter_b: *daughter_b
+      baby_b: *baby_b
+      brother_b: *brother_b
+    tax_units: {plain: *four, c: *family_c, b: *family_b}
+    spm_units: {plain: *bill_plain, c: *bill_c, b: *bill_b}
+    households: {plain: *four_home, c: *home_c, b: *home_b}
+  output:
+    va_ccsp: [2160, 4320, 0]
+
+- name: A second baby known only by the count keeps the whole family's test
+  period: 2024
+  input: &two_babies
+    people: &two_babies_people
+      worker: *worker
+      daughter: {<<: *daughter, own_children_in_household: 2}
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 5760}
+      second: &second {<<: *baby, parent_1_id: 0, pre_subsidy_childcare_expenses: 5760}
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 1440}
+    tax_units:
+      siblings: &two_babies_unit {members: [worker, daughter, baby, second, younger]}
+    spm_units:
+      siblings: {<<: *two_babies_unit, spm_unit_pre_subsidy_childcare_expenses: 12960}
+    households:
+      siblings: {<<: *two_babies_unit, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # The count says that the other baby is the daughter's too, but no ID says
+    # which child it is. The ID in the next case brings the brother's aid.
+    va_ccsp: 0
+
+- name: The second baby's parent ID leaves the brother's bill
+  period: 2024
+  input:
+    <<: *two_babies
+    people:
+      <<: *two_babies_people
+      second: {<<: *second, parent_1_id: 202}
+  output:
+    va_ccsp: 1440
+
+- name: A second baby entered by payable days alone
+  period: 2024
+  input:
+    <<: *two_babies
+    people:
+      <<: *two_babies_people
+      daughter: *daughter
+      second: {<<: *second, parent_1_id: 202, childcare_attending_days_per_month: 0, va_ccsp_reimbursable_days: 20}
+  output:
+    # Both babies are the inactive daughter's: 12,960 - 2 x 5,760.
+    va_ccsp: 1440
+
+- name: A brother of 14 has his own charge in the bill
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &older_brother
+    people: &older_brother_people
+      worker: *worker
+      daughter: *daughter
+      baby: *baby
+      younger: *younger
+      teenager: &teenager {<<: *younger, age: 14, pre_subsidy_childcare_expenses: 4320}
+    tax_units:
+      siblings: &older_brother_unit {members: [worker, daughter, baby, younger, teenager]}
+    spm_units:
+      siblings: &older_brother_bill {<<: *older_brother_unit, spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      siblings: &older_brother_home {<<: *older_brother_unit, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # The program covers children under 13. (5,760 - 4,320) / 2 is the
+    # brother of 8's, and the other half the inactive daughter's baby's.
+    va_ccsp: 720
+
+- name: A brother of 13 has all but two cents of the bill
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *older_brother
+    people:
+      <<: *older_brother_people
+      teenager: {<<: *teenager, age: 13, pre_subsidy_childcare_expenses: 5759.98}
+  output:
+    va_ccsp: 0.01
+
+- name: Every child has a charge and the brother of 8 a free place
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *older_brother
+    people:
+      <<: *older_brother_people
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 1440}
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 0}
+  output:
+    va_ccsp: 0
+
+- name: Every child has a charge above zero
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *older_brother
+    people:
+      <<: *older_brother_people
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 720}
+      younger: {<<: *younger, pre_subsidy_childcare_expenses: 720}
+  output:
+    va_ccsp: 720
+
+- name: The program covers a brother of 12 and his charge
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *older_brother
+    people:
+      <<: *older_brother_people
+      teenager: {<<: *teenager, age: 12}
+  output:
+    # 4,320 + (5,760 - 4,320) / 2.
+    va_ccsp: 5040
+
+- name: A brother of 14 takes a third of the bill by an entered share
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *older_brother
+    people:
+      <<: *older_brother_people
+      baby: {<<: *baby, shares_childcare_bill: true}
+      younger: {<<: *younger, shares_childcare_bill: true}
+      teenager: {<<: *younger, age: 14, shares_childcare_bill: true}
+  output:
+    va_ccsp: 1920  # 5,760 / 3
+
+- name: A bill entered on the teenage mother is split like the family's total
+  period: 2024
+  input:
+    <<: *one_brother
+    people:
+      <<: *one_brother_people
+      daughter: {<<: *daughter, pre_subsidy_childcare_expenses: 5760}
+      younger: *younger
+    spm_units:
+      siblings: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 5760}
+  output:
+    va_ccsp: 2880  # 5,760 / 2
+
+- name: The brother of 14 beside a family with one bill
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *older_brother_people
+      worker_d: &worker_d {<<: *worker, person_id: 801}
+      daughter_d: &daughter_d {<<: *daughter, person_id: 802}
+      baby_d: &baby_d {<<: *baby, parent_1_id: 802}
+      brother_d: &brother_d {<<: *younger, parent_1_id: 801}
+    tax_units:
+      siblings: *older_brother_unit
+      d: &family_d {members: [worker_d, daughter_d, baby_d, brother_d]}
+    spm_units:
+      siblings: *older_brother_bill
+      d: &bill_d {<<: *family_d, spm_unit_pre_subsidy_childcare_expenses: 4320}
+    households:
+      siblings: *older_brother_home
+      d: &home_d {<<: *family_d, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: [720, 2160]
+
+- name: A family with one bill beside the brother of 14
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker_d: *worker_d
+      daughter_d: *daughter_d
+      baby_d: *baby_d
+      brother_d: *brother_d
+      worker: *worker
+      daughter: *daughter
+      baby: *baby
+      younger: *younger
+      teenager: *teenager
+    tax_units: {d: *family_d, siblings: *older_brother_unit}
+    spm_units: {d: *bill_d, siblings: *older_brother_bill}
+    households: {d: *home_d, siblings: *older_brother_home}
+  output:
+    va_ccsp: [2160, 720]
+
+- name: A mother of 21 at college alone
+  period: 2024
+  input:
+    people: &college_people
+      grandmother: &grandmother {age: 60, immigration_status: CITIZEN, employment_income: 20000, weekly_hours_worked_before_lsr: 30, person_id: 901}
+      college: &college {age: 21, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_full_time_college_student: true, person_id: 902}
+      child_e: &child_e {age: 3, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 902, va_ccsp_reimbursable_days: 20}
+    tax_units: {e: &family_e {members: [grandmother, college, child_e]}}
+    spm_units: {e: &bill_e {<<: *family_e, spm_unit_pre_subsidy_childcare_expenses: 5760}}
+    households: {e: &home_e {<<: *family_e, state_code: VA, county: ACCOMACK_COUNTY_VA}}
+  output:
+    va_ccsp: 5760
+
+- name: Mothers at college, in high school and in training before a student with an entry
+  period: 2024
+  input:
+    people:
+      <<: *college_people
+      grandmother_f: &grandmother_f {<<: *grandmother, person_id: 911}
+      high_school: &high_school {age: 18, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_k12_school: true, person_id: 912}
+      child_f: &child_f {<<: *child_e, parent_1_id: 912}
+      grandmother_g: &grandmother_g {<<: *grandmother, person_id: 921}
+      training: &training {age: 19, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_secondary_school: true, person_id: 922}
+      child_g: &child_g {<<: *child_e, parent_1_id: 922}
+      student_h: &student_h {age: 30, immigration_status: CITIZEN, is_full_time_student: true}
+      child_h: &child_h {<<: *child, age: 3}
+    tax_units:
+      e: *family_e
+      f: &family_f {members: [grandmother_f, high_school, child_f]}
+      g: &family_g {members: [grandmother_g, training, child_g]}
+      h: &family_h {members: [student_h, child_h]}
+    spm_units:
+      e: *bill_e
+      f: &bill_f {<<: *family_f, spm_unit_pre_subsidy_childcare_expenses: 5760}
+      g: &bill_g {<<: *family_g, spm_unit_pre_subsidy_childcare_expenses: 5760}
+      h: &bill_h {<<: *family_h, spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      e: *home_e
+      f: &home_f {<<: *family_f, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      g: &home_g {<<: *family_g, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      h: &home_h {<<: *family_h, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # An entry for one person stores false for everybody without one.
+    va_ccsp: [5760, 5760, 5760, 5760]
+
+- name: Mothers in training, in high school and at college after a student with an entry
+  period: 2024
+  input:
+    people:
+      student_h: *student_h
+      child_h: *child_h
+      grandmother_g: *grandmother_g
+      training: *training
+      child_g: *child_g
+      grandmother_f: *grandmother_f
+      high_school: *high_school
+      child_f: *child_f
+      grandmother: *grandmother
+      college: *college
+      child_e: {<<: *child_e, childcare_attending_days_per_month: 20}
+    tax_units: {h: *family_h, g: *family_g, f: *family_f, e: *family_e}
+    spm_units: {h: *bill_h, g: *bill_g, f: *bill_f, e: *bill_e}
+    households: {h: *home_h, g: *home_g, f: *home_f, e: *home_e}
+  output:
+    va_ccsp: [5760, 5760, 5760, 5760]
+
+- name: A mother of 21 who says she isn't a full-time student
+  period: 2024
+  input:
+    people:
+      <<: *college_people
+      college: {<<: *college, is_full_time_student: false}
+    tax_units: {e: *family_e}
+    spm_units: {e: *bill_e}
+    households: {e: *home_e}
+  output:
+    va_ccsp: 0

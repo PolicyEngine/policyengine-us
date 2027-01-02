@@ -1,0 +1,15 @@
+description: Georgia counts positive net income from these businesses under the Childcare and Parent Services program.
+values:
+  2026-03-02:
+    - sstb_self_employment_income
+    - farm_operations_income
+
+metadata:
+  unit: list
+  period: year
+  label: Georgia CAPS business income sources with losses excluded
+  reference:
+    - title: Georgia CAPS Policy Manual, Section 8.4.1 (Applicable Income)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=49
+    - title: Georgia CAPS Policy Manual, CAPS/00-2 (Net Income from Self-Employment, Non-Farm and Farm)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=12

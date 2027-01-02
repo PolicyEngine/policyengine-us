@@ -1127,3 +1127,68 @@
     ia_fip_separate_applicant: [false, true, false, false, true, false, false, false, false, false, false, false, false, false, false]
     ia_fip_eligible_group_size: [2, 2, 3, 3, 3]
     ia_fip: [361, 361, 425, 425, 426]
+
+- name: IA counts support held by a parent on SSI for a child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the $183 one-person payment standard.
+    tanf_child_support_income: [0, 13_200]
+    ia_fip: 0
+
+- name: IA counts the same support paid directly to the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the $183 one-person payment standard.
+    tanf_child_support_income: [0, 13_200]
+    ia_fip: 0
+
+- name: IA counts support once when neither family member receives SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34, child_support_received: 1_200}
+      child: {age: 12, child_support_for_beneficiary: 1_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # $361 - $100 = $261 if support may be past due.
+    ia_fip: 261

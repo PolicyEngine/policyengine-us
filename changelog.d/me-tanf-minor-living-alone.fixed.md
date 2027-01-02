@@ -1,1 +1,0 @@
-Maine TANF now pays $0 to a nonpregnant minor living alone, down from $3,141 in 2026 with no income or rent. For a child-only grant in a specified relative's home, include the relative in the household even if they have a separate benefit unit. Keep a child temporarily away at school in that household.

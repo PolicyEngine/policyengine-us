@@ -254,3 +254,69 @@
     real_estate_taxes: [2_500, 2_500, 2_500]
   output:
     wi_property_tax_credit_potential: [150, 300, 300]
+
+# Wis. Stat. 71.07(9)(a)4 and (b): negative owner taxes contribute $0.
+# Rent excluding heat still gives 12% × 25% × $1,000 = $30.
+- name: Negative owner taxes cannot reduce another qualifying expense.
+  period: 2025
+  input:
+    state_code: [WI, WI, WI]
+    filing_status: [SEPARATE, SINGLE, SINGLE]
+    real_estate_taxes: [-100, -100, 0]
+    wi_property_tax_credit_rent_without_heat: [0, 1_000, 0]
+  output:
+    wi_property_tax_credit_potential: [0, 30, 0]
+
+# Wis. Stat. 71.07(9)(b): 12% of the first $1,250 is $150 for separate
+# filers, while a single filer can claim 12% of $2,500 = $300.
+- name: Owner taxes at and above the separate ceiling retain the statutory caps.
+  period: 2025
+  input:
+    state_code: [WI, WI, WI]
+    filing_status: [SEPARATE, SEPARATE, SINGLE]
+    real_estate_taxes: [1_250, 1_251, 2_500]
+  output:
+    wi_property_tax_credit_potential: [150, 150, 300]
+
+# Wis. Stat. 71.07(9)(a)4 and (b): 12% × (0 + 25% × $10,000) = $300.
+# Only the married head is limited to 12% × $1,250 = $150.
+- name: Owner tax floor preserves each head of household's marital ceiling.
+  period: 2025
+  input:
+    state_code: [WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    wi_school_property_tax_credit_marital_status: [MARRIED, UNMARRIED]
+    real_estate_taxes: [-1_250, -1_250]
+    rent: [10_000, 10_000]
+    wi_property_tax_credit_rent_with_heat: [0, 0]
+    wi_property_tax_credit_rent_without_heat: [10_000, 10_000]
+  output:
+    wi_property_tax_credit_potential: [150.0000, 300.0000]
+
+# Wis. Stat. 71.07(9)(a)4 and (b): tax-exempt housing gives 12% × $0 = $0.
+# The other household's qualifying rent with heat gives 12% × 20% × $6,000 = $144.
+- name: Owner tax floor respects explicit zero qualifying rent for tax-exempt housing.
+  period: 2025
+  input:
+    state_code: [WI, WI]
+    filing_status: [SINGLE, SINGLE]
+    real_estate_taxes: [-1_200, -1_200]
+    rent: [6_000, 6_000]
+    wi_property_tax_credit_rent_with_heat: [0, 6_000]
+    wi_property_tax_credit_rent_without_heat: [0, 0]
+  output:
+    wi_property_tax_credit_potential: [0.0000, 144.0000]
+
+# Wis. Stat. 71.07(9)(a)4 and (b): 25% × $1,000 = $250 of qualifying rent.
+# At 12%, owner amounts of $0, $0, $0.01 and $100 add $0, $0, $0.0012 and $12.
+- name: Owner tax floor leaves zero and positive amounts intact alongside rent.
+  period: 2025
+  input:
+    state_code: [WI, WI, WI, WI]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    real_estate_taxes: [-0.01, 0, 0.01, 100]
+    rent: [1_000, 1_000, 1_000, 1_000]
+    wi_property_tax_credit_rent_with_heat: [0, 0, 0, 0]
+    wi_property_tax_credit_rent_without_heat: [1_000, 1_000, 1_000, 1_000]
+  output:
+    wi_property_tax_credit_potential: [30.0000, 30.0000, 30.0012, 42.0000]

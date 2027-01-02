@@ -377,9 +377,9 @@
 
 - name: A center's higher infant payments cover the same provider's earlier balance in 2025.
   # The infant's center charges 480 x 52 = 24,960. The July 13 rate change
-  # first applies in August because the model reads rates at month start.
-  # Payment is (7 x 471 + 5 x 495) x 52 / 12 = 25,012. Netting the year
-  # leaves 25,012 - 24,960 = 52 above the bill and zero due.
+  # covers 19 of July's 31 days.
+  # Payment is (471 x (6 + 12/31) + 495 x (19/31 + 5)) x 52 / 12 = 25,075.74.
+  # Netting the year leaves 25,075.74 - 24,960 = 115.74 above the bill and zero due.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -403,10 +403,10 @@
         members: [parent, infant]
         state_code: VT
   output:
-    vt_ccfap_child_payment: [0, 25_012]
-    child_care_subsidies: 25_012
-    vt_ccfap_payment_above_bill: [0, 52]
-    child_care_subsidies_above_provider_bills: 52
+    vt_ccfap_child_payment: [0, 25_075.74]
+    child_care_subsidies: 25_075.74
+    vt_ccfap_payment_above_bill: [0, 115.74]
+    child_care_subsidies_above_provider_bills: 115.74
     household_child_care_subsidies: 24_960
     childcare_expenses: 0
 
@@ -769,7 +769,9 @@
     household_child_care_subsidies: [38168, 36140]
 
 - name: The UPK entry has no effect in 2025.
-  # The infant's center receives (481 - 200) weekly. (490 - 281) x 52 remains due.
+  # The infant's rate is 471 a week through July 12 and 495 from July 13. Its center
+  # receives (471 x (6 + 12/31) + 495 x (19/31 + 5)) x 52 / 12 - 200 x 52 = 14,675.74.
+  # 25,480 - 14,675.74 remains due. The second center's 20,800 bill is covered.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -805,8 +807,8 @@
     households:
       home: {members: [parent, first, second], state_code: VT, household_vehicles_value: 0}
   output:
-    childcare_expenses: 10868
-    household_child_care_subsidies: 35412
+    childcare_expenses: 10_804.26
+    household_child_care_subsidies: 35_475.74
 
 - name: Blended example 5 with and without the shared program entry.
   # Page 9. After UPK, 439 - 114 = 325. One program bills (300 - 114) x 52, two bill 300 x 52.

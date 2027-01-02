@@ -1,0 +1,191 @@
+# 470 IAC 10.3-4-4(a)(9) excludes a dependent full-time pupil's earnings.
+- name: Wages at 16 without a school entry
+  period: 2026
+  input: &home
+    people: &people
+      p: &parent {age: 35}
+      a: &worker {age: 16, employment_income: 4_800}
+      b: &young {age: 8}
+    tax_units: &unit {u: {members: &members [p, a, b]}}
+    spm_units: *unit
+    households: {h: {members: *members, state_code: IN}}
+  output: &full {in_tanf: 6_156.0000}  # Exclude 4,800 / 12 = 400. Pay 12 × 513.
+
+- name: Pupil wages a dollar below the applicant limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 16, employment_income: 7_224}}}
+  output: *full  # Exclude 602 before the $90 deduction. Pay 12 × 513.
+
+- name: Pupil wages at the applicant limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 16, employment_income: 7_236}}}
+  output: *full  # Exclude 603 before the $90 deduction. Pay 12 × 513.
+
+- name: Parent and pupil both earn wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: &earner {age: 35, employment_income: 4_800}
+      a: {age: 16, employment_income: 3_600}
+      b: *young
+  output: &paid {in_tanf: 4_956.0000}  # Only 400 - 90 counts. Pay 12 × (513 - 400 / 4).
+
+- name: Pupil farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 16, farm_operations_income: 4_800}}}
+  output: *full  # Exclude 400 in monthly profit. Pay 12 × 513.
+
+- name: Pupil self-employment income
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 16, self_employment_income: 4_800}}}
+  output: *full  # Exclude 400 in monthly earnings. Pay 12 × 513.
+
+- name: Worker is explicitly not a full-time student
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: *parent
+      a: {<<: *worker, is_full_time_student: false}
+      b: {age: 8, is_full_time_student: true}
+  output: *paid  # Count wages. Pay 12 × (513 - 400 / 4).
+
+- name: Worker is out of K-12 school
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: *parent
+      a: {<<: *worker, is_in_k12_school: false}
+      b: {age: 8, is_in_k12_school: true}
+  output: *paid  # Count wages. Pay 12 × (513 - 400 / 4).
+
+- name: In secondary school at 18
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {<<: *worker, age: 18, is_in_secondary_school: true}}}
+  output: *full  # Under 19 in secondary school. Pay 12 × 513.
+
+- name: No school entry at 18
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {<<: *worker, age: 18}}}
+  output: *paid  # Outside the nonstudent age limit. Pay 12 × (513 - 100).
+
+- name: Full-time college student at 19
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {<<: *worker, age: 19, is_full_time_college_student: true}}}
+  output: *paid  # Outside the student age limit. Pay 12 × (513 - 100).
+
+- name: Parent wages alone
+  period: 2026
+  input: {<<: *home, people: &family {p: *earner, a: {age: 16}, b: *young}}
+  output: *paid  # 12 × (513 - 400 / 4)
+
+- name: Mother aged 17 heads the household
+  period: 2026
+  input: &pair
+    people: {p: &mother {age: 17, employment_income: 4_800}, a: {age: 1}}
+    tax_units: &two {u: {members: [p, a]}}
+    spm_units: *two
+    households: {h: {members: [p, a], state_code: IN}}
+  output: {in_tanf: 3_708.0000}  # 12 × (409 - 400 / 4)
+
+- name: Mother aged 17 reports her child
+  period: 2026
+  input: {<<: *pair, people: {p: {<<: *mother, own_children_in_household: 1}, a: {age: 1}}}
+  output: {in_tanf: 3_708.0000}  # 12 × (409 - 400 / 4)
+
+- name: Parent reports farm profit in monthly total
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      p:
+        age: 35
+        farm_operations_income: 4_800
+        tanf_gross_earned_income: &monthly
+          2026-01: 400
+          2026-02: 400
+          2026-03: 400
+          2026-04: 400
+          2026-05: 400
+          2026-06: 400
+          2026-07: 400
+          2026-08: 400
+          2026-09: 400
+          2026-10: 400
+          2026-11: 400
+          2026-12: 400
+  output: *paid  # Count 400 once. Pay 12 × (513 - 400 / 4).
+
+- name: Parent farm profit alone
+  period: 2026
+  input: {<<: *home, people: {<<: *family, p: &farmer {age: 35, farm_operations_income: 4_800}}}
+  output: *paid  # 12 × (513 - 4,800 / 12 / 4)
+
+- name: Monthly total alone
+  period: 2026
+  input: {<<: *home, people: {<<: *family, p: {age: 35, tanf_gross_earned_income: *monthly}}}
+  output: *paid  # 12 × (513 - 400 / 4)
+
+- name: Entered zeroes stand beside farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      p:
+        <<: *farmer
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output: *full  # The entered totals hold for each month. Pay 12 × 513.
+
+- name: Missing school entries first
+  period: 2026
+  input: &both
+    people:
+      p: *parent
+      a: *worker
+      b: *young
+      q: *parent
+      c: &student {<<: *worker, is_full_time_student: true}
+      d: &junior {age: 8, is_full_time_student: true}
+    tax_units: &units {u: {members: *members}, v: {members: &others [q, c, d]}}
+    spm_units: *units
+    households: {h: {members: *members, state_code: IN}, i: {members: *others, state_code: IN}}
+  output: {in_tanf: [6_156.0000, 6_156.0000]}  # Each excludes 400 and gets 12 × 513.
+
+- name: Entered school status first
+  period: 2026
+  input:
+    <<: *both
+    people: {p: *parent, a: *student, b: *junior, q: *parent, c: *worker, d: *young}
+  output: {in_tanf: [6_156.0000, 6_156.0000]}  # Each excludes 400 and gets 12 × 513.
+
+- name: November 2007 retains the earlier treatment
+  period: 2007-11
+  input: &historic
+    <<: *home
+    households: {h: {members: *members, state_code: {2007: IN}}}
+    people:
+      p: {age: {2007: 35}}
+      a: {age: {2007: 16}, tanf_gross_earned_income: 400}
+      b: {age: {2007: 8}}
+  output: {in_tanf_countable_earned_income: 100.0000}  # 400 / 4
+
+- name: December 2007 starts the pupil exclusion
+  period: 2007-12
+  input: *historic
+  output: {in_tanf_countable_earned_income: 0.0000}  # (400 - 400) / 4

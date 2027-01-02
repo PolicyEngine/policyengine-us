@@ -818,3 +818,38 @@
   output:
     # The grandparent's own child is person1. MS 216.1 doesn't list her.
     nv_ccdp_activity_eligible: true
+
+# MS 216.1 requires the working mother. Her own mother has already
+# accounted for her child. A named second parent must also be active.
+- name: Nevada checks the working mother and any named second parent
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grand_filer: {person_id: 1, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 30000}
+      grand_relative: {person_id: 2, age: 40, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1, is_parent_of_filer_or_spouse: true}
+      grand_child: {person_id: 3, age: 4, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1}
+      second_filer: {person_id: 11, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 30000}
+      second_relative: {person_id: 12, age: 40, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1}
+      second_child: {person_id: 13, age: 4, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 12}
+    tax_units:
+      grand_first: {members: [grand_filer, grand_relative, grand_child], medicaid_expects_to_file: true}
+      second_first: {members: [second_filer, second_relative, second_child], medicaid_expects_to_file: true}
+    marital_units:
+      grand_filer: {members: [grand_filer]}
+      grand_relative: {members: [grand_relative]}
+      grand_child: {members: [grand_child]}
+      second_filer: {members: [second_filer]}
+      second_relative: {members: [second_relative]}
+      second_child: {members: [second_child]}
+    families:
+      grand: {members: [grand_filer, grand_relative, grand_child]}
+      second: {members: [second_filer, second_relative, second_child]}
+    spm_units:
+      grand: {members: [grand_filer, grand_relative, grand_child]}
+      second: {members: [second_filer, second_relative, second_child]}
+    households:
+      grand: {members: [grand_filer, grand_relative, grand_child], state_code: NV}
+      second: {members: [second_filer, second_relative, second_child], state_code: NV}
+  output:
+    nv_ccdp_activity_eligible: [true, false]

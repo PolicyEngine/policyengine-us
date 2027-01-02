@@ -146,7 +146,9 @@
     <<: *home
     people: {<<: *people, younger: {age: 5, parent_1_id: 12}}
   output:
-    va_tanf: 8_172 # Different parents retain four, 12 × $681.
+    # TANF Manual 302.8 B: each adult is responsible for one child only, so the
+    # home holds two assistance units of two, 12 × ($489 + $489).
+    va_tanf: 11_736
 
 - name: Grandmother receives a pension
   period: 2026
@@ -352,7 +354,7 @@
   output:
     va_tanf: 5_868 # Mother and older child, 12 × $489.
 
-- name: An entered yes keeps the grandmother as caretaker when the mother receives SSI
+- name: An entered yes excludes the grandmother when the mother receives SSI
   period: 2026
   input:
     <<: *home
@@ -360,7 +362,7 @@
     spm_units:
       unit: {members: *members, va_tanf_has_nonparticipating_relative: true}
   output:
-    va_tanf: 7_044 # Grandmother and two children, 12 × $587.
+    va_tanf: 5_868 # §§302.7 D.1 and 302.4 leave two children, 12 × $489.
 
 - name: The only child receives SSI
   period: 2026

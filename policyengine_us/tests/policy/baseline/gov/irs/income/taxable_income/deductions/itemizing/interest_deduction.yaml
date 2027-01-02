@@ -64,3 +64,48 @@
   output:
     deductible_mortgage_insurance_premiums: 0
     interest_deduction: 14_000
+
+- name: Schedule A counts the filer's own investment interest
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent {age: 40, employment_income: 75_000, real_estate_taxes: 9_000, charitable_cash_donations: 16_000}
+      child_a: &child {age: 10, is_tax_unit_dependent: true}
+      parent_b: *parent
+      child_b: {<<: *child, investment_interest_expense: 1_000}
+      parent_c: {<<: *parent, investment_interest_expense: 1_000}
+      child_c: *child
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: TX}
+      b: {members: [parent_b, child_b], state_code: TX}
+      c: {members: [parent_c, child_c], state_code: TX}
+  output:
+    # Only the parent's $1,000 reduces tax by 12% * $1,000 = $120.
+    interest_deduction: [0, 0, 1_000]
+    income_tax: [3_557.64, 3_557.64, 3_437.64]
+
+- name: Interest follows filing roles including a minor filing alone and an unresolved joint return
+  period: 2024
+  input:
+    people:
+      head: {age: 40, investment_interest_expense: 100}
+      spouse: {age: 39, investment_interest_expense: 200}
+      child: {age: 10, is_tax_unit_dependent: true, investment_interest_expense: 500}
+      separate: {age: 35, investment_interest_expense: 400}
+      minor: {age: 17, claimed_as_dependent_on_another_return: true, investment_interest_expense: 50}
+      adult: {age: 40}
+      unresolved: {age: 39, is_tax_unit_dependent: true, investment_interest_expense: 600}
+    tax_units:
+      couple: {members: [head, spouse, child], filing_status: JOINT}
+      own: {members: [separate], filing_status: SEPARATE}
+      young: {members: [minor], filing_status: SINGLE}
+      missing: {members: [adult, unresolved], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, child, separate, minor, adult, unresolved], state_code: TX}
+  # Joint = 100 + 200. Own returns keep all interest, as does a missing-spouse case.
+  output: {interest_deduction: [300, 400, 50, 600]}

@@ -2,8 +2,7 @@
 the payroll cap, or only its owners' draw copy, leaves the benefit wage base
 on the assumption's path.
 
-A built system applies its reform set twice, so the assumption's second pass
-runs after a policy's first. The assumption extends the wage base from the
+The assumption can be applied after a policy. It extends the wage base from the
 wage base's own values, and the owners' draw copy from the draw copy's own
 values, so the wage base reads neither the payroll cap nor the draw copy.
 
@@ -177,11 +176,11 @@ def _on_default_values():
 
 
 def _replay(reform_set):
-    """Apply a reform set twice to a copy of the default tree, as a built
-    system does, and return the values the case compares."""
+    """Apply a reform set to a copy of the default tree, as a built system
+    does, and return the values the case compares."""
     tree = _applied_once()
     with _on_default_values():
-        for apply in reform_set * 2:
+        for apply in reform_set:
             apply(tree)
         return {path: _entries(tree, path) for path in (CAP, *COPIES, WAGE_BASE)}
 
@@ -214,7 +213,7 @@ def test_the_copy_moves_to_the_trustees_path_and_the_wage_base_stays():
 def test_a_cap_only_policy_moves_no_other_parameter():
     """In a built system, a policy that removes the payroll cap from 2027
     leaves every other parameter equal to the assumption baseline's, entry
-    for entry. The replayed passes stand for this build."""
+    for entry. The replays below stand for this build."""
     baseline, _ = _run(False)
     with_policy, _ = _run(True)
     assert with_policy.keys() == baseline.keys()
@@ -236,7 +235,7 @@ CAP_POLICIES = {"cap_removed": math.inf, "cap_of_10_million": 10_000_000}
 
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
 @pytest.mark.parametrize("policy_cap", CAP_POLICIES.values(), ids=CAP_POLICIES)
-def test_wage_base_survives_both_passes_of_a_2027_cap_policy(policy_cap, order):
+def test_wage_base_survives_a_2027_cap_policy(policy_cap, order):
     def policy(parameters):
         get_parameter(parameters, CAP).update(start="2027-01-01", value=policy_cap)
 
@@ -255,11 +254,10 @@ COPY_POLICY_CAP = 10_000_000
 
 
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
-def test_wage_base_survives_both_passes_of_a_2027_owners_draw_copy_policy(order):
+def test_wage_base_survives_a_2027_owners_draw_copy_policy(order):
     """A policy that sets only the owners' draw copy from 2027 leaves the
     benefit wage base and the employer payroll tax response's copy equal to
-    the assumption baseline's, entry for entry, after both passes, in either
-    order."""
+    the assumption baseline's, entry for entry, in either order."""
 
     def policy(parameters):
         get_parameter(parameters, OWNERS_DRAW_CAP).update(

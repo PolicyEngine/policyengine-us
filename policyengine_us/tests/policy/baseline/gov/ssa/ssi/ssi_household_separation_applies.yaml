@@ -1,0 +1,297 @@
+- name: Effective separation on either spouse separates only their SSI budget
+  period: 2026
+  input:
+    people:
+      resident: {age: 70, is_in_residential_care_facility: true, ssi_household_separation_applies: true}
+      home: {age: 70, social_security_retirement: 23856}
+      first: {age: 70, is_in_residential_care_facility: true, social_security_retirement: 18000}
+      second: {age: 70, is_in_residential_care_facility: true, social_security_retirement: 3600, ssi_household_separation_applies: true}
+      pa: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      spouse: {age: 70, social_security_retirement: 23856}
+      together: {age: 70}
+      partner: {age: 70}
+    marital_units:
+      a: {members: [resident, home]}
+      b: {members: [first, second]}
+      c: {members: [pa, spouse]}
+      d: {members: [together, partner]}
+    tax_units:
+      a: {members: [resident, home]}
+      b: {members: [first, second]}
+      c: {members: [pa, spouse]}
+      d: {members: [together, partner]}
+    households:
+      a: {members: [resident, home], state_code: TX}
+      b: {members: [first, second], state_code: TX}
+      c: {members: [pa, spouse], state_code: PA}
+      d: {members: [together, partner], state_code: TX}
+  output:
+    # Individuals get 12 x 994 or 12 x (994 - 300 + 20), with zero
+    # above 1014 monthly. Together each gets 12 x 1491 / 2.
+    ssi: [11928, 0, 0, 8568, 11928, 0, 8946, 8946]
+
+- name: A spouse's business loss stays out of the claimant's budget in a month apart and without a residence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      housed: {age: 70, employment_income: 24_000}
+      farmer1: {age: 60, farm_operations_income: -12_000, ssi_household_separation_applies: {2026-04: true}}
+      homeless: {age: 70, employment_income: 24_000}
+      farmer2: {age: 60, farm_operations_income: -12_000}
+    marital_units: &loss_pairs
+      a: {members: [housed, farmer1]}
+      b: {members: [homeless, farmer2]}
+    tax_units: *loss_pairs
+    households:
+      a: {members: [housed, farmer1], state_code: TX}
+      b: {members: [homeless, farmer2], state_code: TX, is_homeless: true}
+  output:
+    # Together: 994 - (2000 - 1000 - 85)/2 = 536.50 (POMS SI 00820.210 B.2.c).
+    # On the claimant's own wages: 994 - (2000 - 85)/2 = 36.50.
+    ssi:
+      2026-03: [536.50, 0, 36.50, 0]
+      2026-04: [36.50, 0, 36.50, 0]
+      2026-05: [536.50, 0, 36.50, 0]
+
+- name: Temporary stay, move, effective separation and reunion
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70}
+      spouse:
+        age: 60
+        bank_account_assets: 3001
+        is_in_residential_care_facility: {2026-01: true, 2026-03: true, 2026-04: true}
+        ssi_household_separation_applies: {2026-04: true}
+    marital_units:
+      pair: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: TX}
+  output:
+    # 3001 > 3000 except when separated. Only April pays 994.
+    ssi:
+      2026-01: [0, 0]
+      2026-03: [0, 0]
+      2026-04: [994, 0]
+      2026-05: [0, 0]
+
+- name: A parent's income for a child when the parents live apart from April
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 40, person_id: 1, employment_income: 48_000}
+      stepfather1: {age: 41, person_id: 2, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child1: {age: 10, person_id: 3, parent_1_id: 1, is_blind: true}
+      mother2: {age: 40, person_id: 4, employment_income: 48_000}
+      stepfather2: {age: 41, person_id: 5, employment_income: 12_000}
+      child2: {age: 10, person_id: 6, parent_1_id: 4, is_blind: true}
+      mother3: {age: 40, person_id: 7, employment_income: 30_000, ssi_household_separation_applies: {2026-04: true}}
+      stepfather3: {age: 41, person_id: 8, employment_income: 30_000}
+      child3: {age: 10, person_id: 9, parent_1_id: 7, is_blind: true}
+      mother4: {age: 40, person_id: 10, employment_income: 48_000, ssi_household_separation_applies: {2026-04: true}}
+      stepfather4: {age: 41, person_id: 11, employment_income: 12_000}
+      child4: {age: 10, person_id: 12, parent_1_id: 10, is_blind: true}
+      mother5: {age: 40, person_id: 13, employment_income: 48_000}
+      father5: {age: 41, person_id: 14, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child5: {age: 10, person_id: 15, parent_1_id: 13, parent_2_id: 14, is_blind: true}
+      mother6: {age: 40, person_id: 16, employment_income: 48_000}
+      father6: {age: 41, person_id: 17, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child6: {age: 10, person_id: 18, parent_1_id: 16, parent_2_id: 17, is_blind: true}
+    marital_units:
+      couple1: {members: [mother1, stepfather1]}
+      child1: {members: [child1]}
+      couple2: {members: [mother2, stepfather2]}
+      child2: {members: [child2]}
+      couple3: {members: [mother3, stepfather3]}
+      child3: {members: [child3]}
+      couple4: {members: [mother4, stepfather4]}
+      child4: {members: [child4]}
+      couple5: {members: [mother5, father5]}
+      child5: {members: [child5]}
+      couple6: {members: [mother6, father6]}
+      child6: {members: [child6]}
+    tax_units:
+      a1: {members: [mother1, child1]}
+      b1: {members: [stepfather1]}
+      a2: {members: [mother2, child2]}
+      b2: {members: [stepfather2]}
+      a3: {members: [mother3, stepfather3, child3]}
+      a4: {members: [mother4]}
+      b4: {members: [stepfather4, child4]}
+      a5: {members: [mother5, child5]}
+      b5: {members: [father5]}
+      a6: {members: [mother6, father6, child6]}
+    households:
+      home1: {members: [mother1, stepfather1, child1], state_code: OK}
+      home2: {members: [mother2, stepfather2, child2], state_code: OK}
+      home3: {members: [mother3, stepfather3, child3], state_code: OK}
+      home4: {members: [mother4, stepfather4, child4], state_code: OK}
+      home5: {members: [mother5, father5, child5], state_code: OK}
+      home6: {members: [mother6, father6, child6], state_code: OK}
+  output:
+    # Together: (4000 + 1000 - 85)/2 - 1491 = 966.50 (20 CFR 416.1165(d)(3)(i)).
+    # Apart, on the mother alone: (4000 - 85)/2 - 994 = 963.50 ((d)(3)(ii)), and
+    # with 2500 of wages (2500 - 85)/2 - 994 = 213.50. The mother's income counts
+    # also if the child is on the stepfather's return. The last pair files
+    # together, and the entry doesn't say which parent left, so both still count.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-03: [0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50]
+      2026-04: [0, 0, 963.50, 0, 0, 966.50, 0, 0, 213.50, 0, 0, 963.50, 0, 0, 963.50, 0, 0, 966.50]
+      2026-05: [0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50, 0, 0, 966.50]
+    # Oklahoma's supplement and optional Medicaid budget the parents the same way.
+    ok_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-04: [0, 0, 963.50, 0, 0, 966.50, 0, 0, 213.50, 0, 0, 963.50, 0, 0, 963.50, 0, 0, 966.50]
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-04: [0, 0, 963.50, 0, 0, 966.50, 0, 0, 213.50, 0, 0, 963.50, 0, 0, 963.50, 0, 0, 966.50]
+    # 994 - (963.50 - 20), 994 - (966.50 - 20) and 994 - (213.50 - 20).
+    ssi:
+      2026-04: [0, 0, 50.50, 0, 0, 47.50, 0, 0, 800.50, 0, 0, 50.50, 0, 0, 50.50, 0, 0, 47.50]
+
+- name: The family that stays together comes first and keeps the amount for two parents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 40, person_id: 1, employment_income: 48_000}
+      stepfather1: {age: 41, person_id: 2, employment_income: 12_000}
+      child1: {age: 10, person_id: 3, parent_1_id: 1, is_blind: true}
+      mother2: {age: 40, person_id: 4, employment_income: 48_000}
+      stepfather2: {age: 41, person_id: 5, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child2: {age: 10, person_id: 6, parent_1_id: 4, is_blind: true}
+    marital_units:
+      couple1: {members: [mother1, stepfather1]}
+      child1: {members: [child1]}
+      couple2: {members: [mother2, stepfather2]}
+      child2: {members: [child2]}
+    tax_units:
+      a1: {members: [mother1, child1]}
+      b1: {members: [stepfather1]}
+      a2: {members: [mother2, child2]}
+      b2: {members: [stepfather2]}
+    households:
+      home1: {members: [mother1, stepfather1, child1], state_code: TX}
+      home2: {members: [mother2, stepfather2, child2], state_code: TX}
+  output:
+    # As in the case above: 994 - (966.50 - 20) together, 994 - (963.50 - 20) apart.
+    ssi:
+      2026-03: [0, 0, 47.50, 0, 0, 47.50]
+      2026-04: [0, 0, 47.50, 0, 0, 50.50]
+
+- name: A stepparent who lives apart from April takes their own child along, and siblings on two returns share the parent's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 40, person_id: 1, employment_income: 48_000}
+      stepfather1: {age: 41, person_id: 2, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child1: {age: 10, person_id: 3, parent_1_id: 1, is_blind: true}
+      his1: {age: 12, person_id: 4, parent_1_id: 2}
+      mother2: {age: 40, person_id: 5, employment_income: 48_000, ssi_household_separation_applies: {2026-04: true}}
+      stepfather2: {age: 41, person_id: 6, employment_income: 12_000}
+      child2: {age: 10, person_id: 7, parent_1_id: 5, is_blind: true}
+      his2: {age: 12, person_id: 8, parent_1_id: 6}
+      mother3: {age: 40, person_id: 9, employment_income: 48_000}
+      stepfather3: {age: 41, person_id: 10, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child3: {age: 10, person_id: 11, parent_1_id: 9, is_blind: true}
+      theirs3: {age: 2, person_id: 12, parent_1_id: 9, parent_2_id: 10}
+      mother4: {age: 40, person_id: 13, employment_income: 48_000}
+      stepfather4: {age: 41, person_id: 14, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      older4: {age: 12, person_id: 15, parent_1_id: 13, is_blind: true}
+      younger4: {age: 10, person_id: 16, parent_1_id: 13, is_blind: true}
+      mother5: {age: 40, person_id: 17, employment_income: 48_000}
+      stepfather5: {age: 41, person_id: 18, employment_income: 12_000}
+      child5: {age: 10, person_id: 19, parent_1_id: 17, is_blind: true}
+      his5: {age: 12, person_id: 20, parent_1_id: 18}
+    marital_units:
+      couple1: {members: [mother1, stepfather1]}
+      child1: {members: [child1]}
+      his1: {members: [his1]}
+      couple2: {members: [mother2, stepfather2]}
+      child2: {members: [child2]}
+      his2: {members: [his2]}
+      couple3: {members: [mother3, stepfather3]}
+      child3: {members: [child3]}
+      theirs3: {members: [theirs3]}
+      couple4: {members: [mother4, stepfather4]}
+      older4: {members: [older4]}
+      younger4: {members: [younger4]}
+      couple5: {members: [mother5, stepfather5]}
+      child5: {members: [child5]}
+      his5: {members: [his5]}
+    tax_units:
+      a1: {members: [mother1, child1]}
+      b1: {members: [stepfather1, his1]}
+      a2: {members: [mother2, stepfather2, child2, his2]}
+      a3: {members: [mother3, stepfather3, child3, theirs3]}
+      a4: {members: [mother4, older4]}
+      b4: {members: [stepfather4, younger4]}
+      a5: {members: [mother5, child5]}
+      b5: {members: [stepfather5, his5]}
+    households:
+      home1: {members: [mother1, stepfather1, child1, his1], state_code: OK}
+      home2: {members: [mother2, stepfather2, child2, his2], state_code: OK}
+      home3: {members: [mother3, stepfather3, child3, theirs3], state_code: OK}
+      home4: {members: [mother4, stepfather4, older4, younger4], state_code: OK}
+      home5: {members: [mother5, stepfather5, child5, his5], state_code: OK}
+  output:
+    # Together, with 497 set aside for one ineligible child (20 CFR 416.1165(b)):
+    # (4000 + 1000 - 497 - 85)/2 - 1491 = 718. Apart, the stepfather's child is no
+    # longer in the household: (4000 - 85)/2 - 994 = 963.50. The couple's own child
+    # stays with the mother: (4000 - 497 - 85)/2 - 994 = 715. Two blind children
+    # share 966.50 together and 963.50 apart (416.1165(e)(2)). The last family
+    # stays together.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-03: [0, 0, 718, 0, 0, 0, 718, 0, 0, 0, 718, 0, 0, 0, 483.25, 483.25, 0, 0, 718, 0]
+      2026-04: [0, 0, 963.50, 0, 0, 0, 963.50, 0, 0, 0, 715, 0, 0, 0, 481.75, 481.75, 0, 0, 718, 0]
+      2026-05: [0, 0, 718, 0, 0, 0, 718, 0, 0, 0, 718, 0, 0, 0, 483.25, 483.25, 0, 0, 718, 0]
+    medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-04: [0, 0, 963.50, 0, 0, 0, 963.50, 0, 0, 0, 715, 0, 0, 0, 481.75, 481.75, 0, 0, 718, 0]
+    # 994 - (963.50 - 20), 994 - (715 - 20), 994 - (481.75 - 20), 994 - (718 - 20).
+    ssi:
+      2026-04: [0, 0, 50.50, 0, 0, 0, 50.50, 0, 0, 0, 299, 0, 0, 0, 532.25, 532.25, 0, 0, 296, 0]
+
+- name: The family that stays together comes first and still sets money aside for the stepparent's child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 40, person_id: 1, employment_income: 48_000}
+      stepfather1: {age: 41, person_id: 2, employment_income: 12_000}
+      child1: {age: 10, person_id: 3, parent_1_id: 1, is_blind: true}
+      his1: {age: 12, person_id: 4, parent_1_id: 2}
+      mother2: {age: 40, person_id: 5, employment_income: 48_000}
+      stepfather2: {age: 41, person_id: 6, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      child2: {age: 10, person_id: 7, parent_1_id: 5, is_blind: true}
+      his2: {age: 12, person_id: 8, parent_1_id: 6}
+      mother3: {age: 40, person_id: 9, employment_income: 48_000}
+      stepfather3: {age: 41, person_id: 10, employment_income: 12_000, ssi_household_separation_applies: {2026-04: true}}
+      older3: {age: 12, person_id: 11, parent_1_id: 9, is_blind: true}
+      younger3: {age: 10, person_id: 12, parent_1_id: 9, is_blind: true}
+    marital_units:
+      couple1: {members: [mother1, stepfather1]}
+      child1: {members: [child1]}
+      his1: {members: [his1]}
+      couple2: {members: [mother2, stepfather2]}
+      child2: {members: [child2]}
+      his2: {members: [his2]}
+      couple3: {members: [mother3, stepfather3]}
+      older3: {members: [older3]}
+      younger3: {members: [younger3]}
+    tax_units:
+      a1: {members: [mother1, child1]}
+      b1: {members: [stepfather1, his1]}
+      a2: {members: [mother2, child2]}
+      b2: {members: [stepfather2, his2]}
+      a3: {members: [mother3, older3]}
+      b3: {members: [stepfather3, younger3]}
+    households:
+      home1: {members: [mother1, stepfather1, child1, his1], state_code: TX}
+      home2: {members: [mother2, stepfather2, child2, his2], state_code: TX}
+      home3: {members: [mother3, stepfather3, older3, younger3], state_code: TX}
+  output:
+    # As in the case above. Together, two children get 994 - (483.25 - 20) each.
+    ssi:
+      2026-03: [0, 0, 296, 0, 0, 0, 296, 0, 0, 0, 530.75, 530.75]
+      2026-04: [0, 0, 296, 0, 0, 0, 50.50, 0, 0, 0, 532.25, 532.25]
