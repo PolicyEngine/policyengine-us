@@ -517,6 +517,7 @@ FORMULA_READS = {
     "ut_fep": f"{INCOME_TEST} and {RECEIPT}",
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": f"{SPLITS} and {RECEIPT}",
+    "vt_aabd_state_administered": f"{SPLITS} and {RECEIPT}",
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
     "wa_sfa": f"{INCOME_TEST} and {RECEIPT}",
     "wa_tanf": f"{INCOME_TEST} and {RECEIPT}",
@@ -681,6 +682,7 @@ RULED_READS = {
     # The income test reads the support that came in to give each child the share
     # that is for it. The payment never returns that support.
     "nd_tanf": {"child_support_received"},
+    "vt_aabd_state_administered": {"ssi"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -860,6 +862,7 @@ READS_BY_COMPUTED_NAME = {
     "ssi_if_takes_up",
     "vt_aabd_ep",
     "vt_aabd_federal",
+    "vt_aabd_state_administered",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a
