@@ -286,3 +286,33 @@
   output:
     meets_snap_parent_exception: {2026-01: [true, false, false, false, true, false]}
     snap: [6_600, 6_600]
+
+- name: January care choice beside a student grandmother and her dependent daughter
+  period: 2026
+  input:
+    people:
+      worker: {<<: *working_student, employment_income: 12_000, snap_under_six_care: {2026-01: "YES"}}
+      student: *student
+      child: *toddler
+      filer: {<<: *unpaid_student, age: 45, person_id: 20}
+      other: {<<: *student, age: 23, person_id: 21, parent_1_id: 20}
+      younger: {<<: *toddler, person_id: 22, parent_1_id: 21, parent_2_id: 0}
+    marital_units: {<<: *separate, d: *d, e: *e, f: *f}
+    tax_units: {one: *one, two: *two}
+    spm_units:
+      one: *no_tanf
+      two: {<<: *two, takes_up_tanf_if_eligible: false}
+    households:
+      one: *arkansas_home
+      two: {<<: *two, state_code: GA}
+  output:
+    # Arkansas § 1622.2 and Georgia § 3245 allow one claim per child.
+    # The daughter is the recorded parent in both months.
+    meets_snap_parent_exception:
+      2026-01: [true, false, false, false, true, false]
+      2026-02: [false, true, false, false, true, false]
+    # January wages are 12,000 / 12. Under 7 CFR 273.10(e)(2), January
+    # pays 546 - ceil(0.30 x (1,000 x 0.80 - 209)) = 368. With the worker
+    # excluded under 273.11(d), 368 + 8 x 546 + 3 x 562 = 6,422.
+    # Georgia has no income all year, so 9 x 546 + 3 x 562 = 6,600.
+    snap: [6_422, 6_600]
