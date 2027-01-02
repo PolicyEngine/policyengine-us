@@ -1,6 +1,20 @@
 from policyengine_us.model_api import *
 
 
+def student_income_exempt(person, period, age, p):
+    # Manual 429.2 covers students listed as dependents of the head of
+    # household and declared on the household's own tax forms.
+    claimed = person("claimed_as_dependent_on_another_return", period)
+    dependent = person("is_tax_unit_dependent", period)
+    possible_claimant = ~claimed & ~dependent & (age >= p.earned_income_min_age)
+    claimant_at_home = person.spm_unit.sum(possible_claimant) > 0
+    return (
+        person("is_full_time_college_student", period)
+        & (dependent | (claimed & claimant_at_home))
+        & (age < p.student_income_exclusion_age)
+    )
+
+
 class de_liheap_countable_income_person(Variable):
     value_type = float
     entity = Person
@@ -35,16 +49,7 @@ class de_liheap_countable_income_person(Variable):
             where(age >= p.earned_income_min_age, adult_income, minor_income)
             + benefit_adjustment
         )
-        # The historical manual excludes ALL income of dependent full-time
-        # college students under 22. The FY2026 plan is silent on this rule.
-        student_exempt = (
-            person("is_full_time_college_student", period)
-            & (
-                person("is_tax_unit_dependent", period)
-                | person("claimed_as_dependent_on_another_return", period)
-            )
-            & (age < p.student_income_exclusion_age)
-        )
+        student_exempt = student_income_exempt(person, period, age, p)
         # add() aggregates monthly SSI over the year. Net business income is
         # used without another expense deduction, and this person amount has no
         # floor: manual 418.3 verifies self-employment against Form 1040 adjusted

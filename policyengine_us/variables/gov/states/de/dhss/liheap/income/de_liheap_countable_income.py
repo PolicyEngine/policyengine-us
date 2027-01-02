@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.de.dhss.liheap.income.de_liheap_countable_income_person import (
+    student_income_exempt,
+)
 
 
 class de_liheap_countable_income(Variable):
@@ -21,14 +24,7 @@ class de_liheap_countable_income(Variable):
         person = spm_unit.members
         p = parameters(period).gov.states.de.dhss.liheap.income
         age = person("age", period)
-        student_exempt = (
-            person("is_full_time_college_student", period)
-            & (
-                person("is_tax_unit_dependent", period)
-                | person("claimed_as_dependent_on_another_return", period)
-            )
-            & (age < p.student_income_exclusion_age)
-        )
+        student_exempt = student_income_exempt(person, period, age, p)
         excluded_earner = (age < p.earned_income_min_age) | student_exempt
         payroll_tax = add(
             person,
