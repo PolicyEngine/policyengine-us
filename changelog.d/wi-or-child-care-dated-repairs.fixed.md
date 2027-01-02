@@ -1,2 +1,2 @@
-Wisconsin Shares now recognizes a working spouse on a separate return when either spouse has a certified medical exemption and the couple shares a marital unit or both report the marriage.
-Oregon ERDC now counts a lone minor caretaker's earnings when only their children live with them, even without explicit parent entries.
+From January 2026, Wisconsin Shares recognizes a working spouse on a separate return in the same SPM unit when either spouse has a certified medical exemption and the couple shares a marital unit, or when both returns report the marriage, the two are the only adults and a child's parent ID names one of them.
+Oregon ERDC now also counts a lone minor caretaker's earnings without parent entries when everybody else at home is a dependent on the same return and at least 15 years younger.
