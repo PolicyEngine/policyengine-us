@@ -1,3 +1,10 @@
+## [2.306.98] - 2027-01-02
+
+### Fixed
+
+- From 2025, Maryland checks claimed dependents against federal eligibility rules when counting personal exemptions. People entered as disabled, and those of 19 to 23 without an answer about full-time school, keep theirs. A gross income entry on another return no longer gives an adult dependent zero income for the exemption and poverty line credit tests. Maryland also uses the single filing threshold and standard deduction for unmarried parents whose only basis for head of household status was that zero income and who claim nobody else.
+
+
 ## [2.306.97] - 2027-01-02
 
 ### Fixed
