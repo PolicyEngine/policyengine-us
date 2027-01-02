@@ -1714,3 +1714,66 @@
     # Household 3: 1_800 + 2_400 = 4_200 >= 4_160, so 300 + 200 = 500.
     sc_liheap_eligible: [true, true, true]
     sc_liheap: [500, 300, 500]
+
+- name: LIHEAP boundary - six-person gas households below, at and above twenty percent with both services
+  period: 2026
+  input: &six_person_gas
+    people:
+      a1: {age: 40, employment_income: 35_000.40}
+      a2: {age: 39, employment_income: 35_000.31}
+      a3: {age: 7}
+      a4: {age: 8}
+      a5: {age: 9}
+      a6: {age: 10}
+      b1: {age: 40, employment_income: 35_000.35}
+      b2: {age: 39, employment_income: 35_000.30}
+      b3: {age: 7}
+      b4: {age: 8}
+      b5: {age: 9}
+      b6: {age: 10}
+      c1: {age: 40, employment_income: 35_000.40}
+      c2: {age: 39, employment_income: 35_000}
+      c3: {age: 7}
+      c4: {age: 8}
+      c5: {age: 9}
+      c6: {age: 10}
+    spm_units:
+      below:
+        members: [a1, a2, a3, a4, a5, a6]
+        heating_type: NATURAL_GAS
+        gas_expense: 2_400
+        pre_subsidy_electricity_expense: 11_600.14
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+      equal:
+        members: [b1, b2, b3, b4, b5, b6]
+        heating_type: NATURAL_GAS
+        gas_expense: 2_400
+        pre_subsidy_electricity_expense: 11_600.13
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+      above:
+        members: [c1, c2, c3, c4, c5, c6]
+        heating_type: NATURAL_GAS
+        gas_expense: 2_400
+        pre_subsidy_electricity_expense: 11_601
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+    households:
+      below: {members: [a1, a2, a3, a4, a5, a6], state_code: SC}
+      equal: {members: [b1, b2, b3, b4, b5, b6], state_code: SC}
+      above: {members: [c1, c2, c3, c4, c5, c6], state_code: SC}
+  output:
+    # 14,000.14 < 70,000.71 / 5; 14,000.13 = 70,000.65 / 5;
+    # 14,001 > 70,000.40 / 5. FY2026 pays 200 per season plus 75
+    # for gas heat, adding 175 each season at or above the threshold.
+    sc_liheap: [275, 450, 450]
+    sc_liheap_cooling: [200, 375, 375]
+
+- name: LIHEAP boundary - six-person gas households taking only the cooling season service
+  period: 2027
+  input: *six_person_gas
+  output:
+    # Same burdens. FY2027 pays one service, 300 plus 200 at or above 20%.
+    sc_liheap: [0, 0, 0]
+    sc_liheap_cooling: [300, 500, 500]

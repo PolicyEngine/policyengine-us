@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class sc_liheap_countable_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     label = "South Carolina LIHEAP annual countable income"
     unit = USD
@@ -34,4 +35,7 @@ class sc_liheap_countable_income(Variable):
         income = where(adult, earned + unearned, minor_income)
         # State-placed foster children are not household members.
         foster = person("is_in_foster_care", period.first_month)
-        return spm_unit.sum(where(foster, 0, income))
+        # Preserve each member's cents before combining incomes for the
+        # inclusive energy burden threshold.
+        cents = np.rint(income.astype(np.float64) * 100)
+        return spm_unit.sum(where(foster, 0, cents)) / 100
