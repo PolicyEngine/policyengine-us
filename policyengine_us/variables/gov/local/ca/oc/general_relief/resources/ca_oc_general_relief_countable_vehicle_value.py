@@ -62,7 +62,9 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         vehicles = spm_unit.household("household_vehicles_owned", period)
         one_vehicle = vehicles == 1
         has_count = home_year("household_vehicles_owned") == current_year
-        has_exemption = (exempt_year == current_year) & (exempt_equity >= 0)
+        # Only -1 denotes an unknown exemption. Other negative entries
+        # cannot qualify a car or reinstate an older balance.
+        has_exemption = (exempt_year == current_year) & (exempt_equity != -1)
         # A new price alone cannot establish a payoff. For multiple cars
         # the total also cannot identify the largest qualifying vehicle.
         # Keep the previous balance and exclusion until the gap is filled.
