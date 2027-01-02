@@ -335,9 +335,9 @@
       unknown: {<<: [*unknown, *baker_home]}
   output:
     # 19 < 20. At 20 and 21 pay 12 x 7 x $17.63 = $1,480.92.
-    # Without the relative's zero, the inferred pair fails at 40 + 0.
-    # A true sole parent there would also qualify for $1,480.92.
-    fl_sr: [0.0000, 1480.9200, 1480.9200, 0.0000]
+    # Without a relationship entry retain 40 + 0 = 40. For a sole worker,
+    # Fla. Stat. 1002.81(14)(a) gives 12 x 7 x $17.63 = $1,480.92.
+    fl_sr: [0.0000, 1480.9200, 1480.9200, 1480.9200]
 
 - name: Baker parent evidence without marital units or child links in 2026
   period: 2026
@@ -460,3 +460,129 @@
   output:
     # Under (b), 40 + 0 lacks participation. 40 + 1 pays 12 x 9 x $17.63.
     fl_sr: [0.0000, 1904.0400]
+
+- name: Baker eleven days with explicit answers in unrelated families
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &answers
+    people:
+      worker: &yes {<<: *sole, person_id: 1, is_parent: true}
+      relative: &no {age: 32, person_id: 2, is_parent: false}
+      preschooler: &infant_link {<<: *unnamed, age: 0, parent_1_id: 1, is_parent: false, childcare_attending_days_per_month: 11}
+      worker2: *yes
+      relative2: {<<: *no, is_parent: true}
+      preschooler2: *infant_link
+    marital_units:
+      a: *a
+      b: *b
+      c: *c
+      d: {members: [worker2]}
+      e: {members: [relative2]}
+      f: {members: [preschooler2]}
+    tax_units:
+      one: *three
+      two: *other_three
+    spm_units:
+      one: {<<: [*three, *baker_unit]}
+      two: {<<: [*other_three, *baker_unit]}
+    households:
+      one: {<<: [*three, *baker_home]}
+      two: {<<: [*other_three, *baker_home]}
+  output:
+    # (a) 40 >= 20 pays 12 x 11 x $32.19. (b) 40 + 0 lacks participation.
+    fl_sr: [4249.0800, 0.0000]
+
+- name: Baker eleven days with explicit answers in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *answers
+  output:
+    # October to December under (a) pays 3 x 11 x $32.19, (b) pays zero.
+    fl_sr: [1062.2700, 0.0000]
+
+- name: Baker eleven days with a grandparent and an absent parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &slots
+    <<: *answers
+    people:
+      worker: &daughter {<<: *baker_worker, parent_1_id: 2}
+      relative: &grandparent {age: 58, person_id: 2, is_parent_of_filer_or_spouse: true}
+      preschooler: &eleven {<<: *unnamed, childcare_attending_days_per_month: 11}
+      worker2: *baker_worker
+      relative2: &resident {age: 32, person_id: 2}
+      preschooler2: &absent {<<: *eleven, parent_2_id: 9}
+  output:
+    # Each worker counts the only minor. (a) 40 >= 20 pays 12 x 11 x $17.63.
+    fl_sr: [2327.1600, 2327.1600]
+
+- name: Baker eleven days with a grandparent and an absent parent in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *slots
+  output:
+    # (a) October to December pays 3 x 11 x $17.63 for each sole parent.
+    fl_sr: [581.7900, 581.7900]
+
+- name: Baker eleven days at the sole parent threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *slots
+    people:
+      worker: {<<: *daughter, weekly_hours_worked_before_lsr: 20}
+      relative: *grandparent
+      preschooler: *eleven
+      worker2: {<<: *baker_worker, weekly_hours_worked_before_lsr: 21}
+      relative2: *resident
+      preschooler2: *absent
+  output:
+    # Both 20 and 21 meet (a). Each gets 12 x 11 x $17.63.
+    fl_sr: [2327.1600, 2327.1600]
+
+- name: Baker eleven days below twenty and at twenty with an explicit nonparent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *answers
+    people:
+      worker: {<<: *yes, weekly_hours_worked_before_lsr: 19}
+      relative: *no
+      preschooler: *infant_link
+      worker2: {<<: *yes, weekly_hours_worked_before_lsr: 20}
+      relative2: *no
+      preschooler2: *infant_link
+  output:
+    # 19 < 20 pays zero. At 20, (a) pays 12 x 11 x $32.19.
+    fl_sr: [0.0000, 4249.0800]
+
+- name: Baker eleven days with unknown parents and optional sibling links
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &uncertain
+    people:
+      worker: *sole
+      relative: *resident
+      preschooler: *eleven
+      worker2: {<<: *sole, person_id: 1, parent_1_id: 8}
+      relative2: {<<: *resident, parent_1_id: 8}
+      preschooler2: *eleven
+    tax_units: {one: *three, two: *other_three}
+    spm_units:
+      one: {<<: [*three, *baker_unit]}
+      two: {<<: [*other_three, *baker_unit]}
+    households:
+      one: {<<: [*three, *baker_home]}
+      two: {<<: [*other_three, *baker_home]}
+  output:
+    # Retain the combined 40 hours. If the worker is sole parent, (a)
+    # pays 12 x 11 x $17.63. An inactive parent would instead mean zero.
+    fl_sr: [2327.1600, 2327.1600]
+
+- name: Baker eleven days with unknown parents and optional sibling links in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *uncertain
+  output:
+    # October to December under (a) pays 3 x 11 x $17.63.
+    fl_sr: [581.7900, 581.7900]

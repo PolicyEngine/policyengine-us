@@ -62,7 +62,16 @@ class is_fl_sr_activity_eligible(Variable):
             person, "own_children_in_household", year
         )
         partial_pair = False
-        if np.any(has_parent_ids(person, year) | exhausted):
+        answered = reported(person, "is_parent", year)
+        declared = answered & person("is_parent", year)
+        couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+            "is_couple_inferred_from_ages", year
+        )
+        spouse = person("is_tax_unit_spouse", year) & (
+            reported(person, "is_tax_unit_spouse", year)
+            | person.tax_unit("tax_unit_roles_supplied", year)
+        )
+        if np.any(has_parent_ids(person, year) | exhausted | answered):
             child = person("is_fl_sr_child_eligible", period)
             unit = spm_unit.members_entity_id
             named = np.zeros(person.count, dtype=bool)
@@ -97,20 +106,29 @@ class is_fl_sr_activity_eligible(Variable):
             identified = named_filer | (is_parent & ((remaining > 0) | sole))
             primary = identified | (head & ~person.tax_unit.any(identified))
             marital = person.marital_unit.reference_entity.members_entity_id
-            couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
-                "is_couple_inferred_from_ages", year
-            )
             tax = person.tax_unit.reference_entity.members_entity_id
-            spouse = person("is_tax_unit_spouse", year) & (
-                reported(person, "is_tax_unit_spouse", year)
-                | person.tax_unit("tax_unit_roles_supplied", year)
+            first, second = parents
+            # A count left after linked children identifies the only minor.
+            # A named absent parent then fills the other slot.
+            only_minor = spm_unit.sum(~adult) == 1
+            counted = is_parent & (remaining == 1) & spm_unit.project(only_minor)
+            absent = spm_unit.project(
+                spm_unit.any(
+                    child
+                    & (
+                        ((first_id != 0) & (first < 0))
+                        | ((second_id != 0) & (second < 0))
+                    )
+                )
             )
             non_parent = np.zeros(person.count, dtype=bool)
             # A reported count can be exhausted even when no child in
             # care names a parent. A missing count gives no such evidence.
             outside = named_filer & spm_unit.project(all_named)
+            index = np.arange(person.count)
             for other in group_member_indices(person.spm_unit):
                 sibling = share_parent(first_id, second_id, other)
+                grandparent = (first[other] == index) | (second[other] == index)
                 married = (couple & (marital == marital[other])) | (
                     (tax == tax[other]) & (spouse | spouse[other])
                 )
@@ -124,6 +142,16 @@ class is_fl_sr_activity_eligible(Variable):
                     & adult
                     & (
                         outside[other]
+                        | (
+                            (tax == tax[other])
+                            & is_parent[other]
+                            & (other != index)
+                            & accounted_for
+                            & (
+                                (answered & ~declared)
+                                | (counted[other] & (grandparent | absent))
+                            )
+                        )
                         | (identified[other] & exhausted & ~identified)
                         | (
                             primary[other]
@@ -152,7 +180,9 @@ class is_fl_sr_activity_eligible(Variable):
                     & spm_unit.any(linked_parents & (hours >= p.activity_hours_single))
                 )
             is_parent = where(spm_unit.project(student), is_parent, linked_parents)
-            first, second = parents
+            linked_pair = only_minor & (
+                spm_unit.sum(is_parent & (declared | named)) == 2
+            )
             # With two filers, a count covering every minor must include
             # the child who names only the other filer. Subtract any
             # grown children already identified by links.
@@ -161,7 +191,7 @@ class is_fl_sr_activity_eligible(Variable):
             partial_pair = spm_unit.any(child & names_filer & ~both_ids) & spm_unit.any(
                 is_parent & ~named & (covers_minors >= spm_unit.project(minors))
             )
-            linked_pair = spm_unit.any(
+            linked_pair |= spm_unit.any(
                 child
                 & (first >= 0)
                 & (second >= 0)
@@ -220,11 +250,11 @@ class is_fl_sr_activity_eligible(Variable):
 
         # (a) single parent works >= 20 (no single-parent exemption).
         single_ok = (n_parents == 1) & (spm_unit.sum(meets_individual) >= 1)
-        # (b) Require participation from both parents. Separate filers alone
-        # cannot distinguish a co-parent from another relative.
+        # (b) Require participation from both parents. An age-based tax
+        # pairing alone cannot distinguish a co-parent from another relative.
         married = spm_unit.any(
             is_parent
-            & person("is_tax_unit_spouse", year)
+            & (spouse | (couple & person("is_tax_unit_spouse", year)))
             & person.tax_unit.any(is_parent & person("is_tax_unit_head", year))
         )
         pair = (n_parents == 2) & (linked_pair | shared | married)
