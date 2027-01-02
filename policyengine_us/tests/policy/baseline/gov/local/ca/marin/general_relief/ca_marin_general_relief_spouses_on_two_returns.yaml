@@ -1,0 +1,670 @@
+- name: Separate filer with an SSI spouse holding $700
+  period: 2026
+  input: &couple
+    people:
+      a: &adult {age: 46, immigration_status: CITIZEN}
+      b:
+        age: 70
+        immigration_status: CITIZEN
+        bank_account_assets: 700
+        ssi: &ssi
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      home: &home
+        members: [a, b]
+        county_str: MARIN_COUNTY_CA
+        state_code_str: CA
+        household_vehicles_owned: 0
+        household_vehicles_value: 0
+    tax_units: &returns
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units: &pair
+      couple: {members: [a, b]}
+    families: *pair
+    spm_units: *pair
+  # $700 <= $800. January through June pay $387 - $275 = $112 each.
+  output:
+    ca_marin_general_relief:
+      2026: 672.0000
+      2026-01: 112.0000
+      2026-07: 0.0000
+
+- name: SSI spouse holds exactly the single savings limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: &recipient {age: 70, immigration_status: CITIZEN, ssi: *ssi, bank_account_assets: 400}
+  # $400 <= $800, so ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: SSI spouse holds a cent above the single limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 400.01}
+  # $400.01 <= $800, so ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: SSI spouse holds exactly the couple savings limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 800}
+  # $800 <= $800, so ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: SSI spouse holds a cent above the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 800.01}
+  # $800.01 > $800 excludes the couple.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Both separate filers apply and one holds $700
+  period: 2026
+  input: &both
+    <<: *couple
+    people:
+      a: &saver {<<: *adult, bank_account_assets: 700}
+      b: &other {age: 44, immigration_status: CITIZEN}
+  # $700 <= $800, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Each spouse holds $350
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, bank_account_assets: 350}
+      b: {<<: *other, bank_account_assets: 350}
+  # $350 + $350 <= $800, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Both apply with excess savings
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, bank_account_assets: 800.01}
+      b: *other
+  # $800.01 > $800 excludes both.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Separate filers have $700 in personal property
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 700}
+      b: *other
+  # $700 <= $1,200, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Personal property at the single limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 600}
+      b: *other
+  # $600 <= $1,200, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Personal property at the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 1200}
+      b: *other
+  # $1,200 <= $1,200, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Personal property a cent above the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 1200.01}
+      b: *other
+  # $1,200.01 > $1,200 excludes both.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Joint filers hold $700
+  period: 2026
+  input:
+    <<: *both
+    tax_units: *pair
+  # $700 <= $800, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Unmarried adults share a home with $700
+  period: 2026
+  input:
+    <<: *both
+    marital_units: *returns
+  # $700 > the shared model's $400 single limit.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Spouses in different SPM units
+  period: 2026
+  input:
+    <<: *both
+    spm_units: *returns
+  # Each unit contains only one spouse, so each limit is $400.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-01: [400.0000, 400.0000]
+
+- name: Son applies beside two parents on SSI
+  period: 2026
+  input: &parents
+    people:
+      mother: &mother {age: 70, immigration_status: CITIZEN, ssi: *ssi}
+      father: &father {age: 72, immigration_status: CITIZEN, ssi: *ssi}
+      son: &son {age: 30, immigration_status: CITIZEN, bank_account_assets: 700}
+    households:
+      parents: &parents_home {<<: *home, members: [mother, father, son]}
+    tax_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      son: {members: [son]}
+    marital_units:
+      parents: {members: [mother, father]}
+      son: {members: [son]}
+    families: &family
+      parents: {members: [mother, father, son]}
+    spm_units: *family
+  # The only applicant is single and $700 > $400.
+  output: &single_limit
+    ca_marin_general_relief: 0.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+
+- name: Son and one parent both apply
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      mother: {age: 60, immigration_status: CITIZEN}
+      father: *father
+      son: *son
+  # $700 > $400 for the son. One shared limit still blocks the
+  # parents' separate case of ($387 - $275) x 6 = $672.
+  output: *single_limit
+
+- name: Separate filers across the July 2025 savings increase
+  period: 2025
+  input: *both
+  # Couple limits are 2 x $200 in June and 2 x $400 in July.
+  # Personal property remains 2 x $600.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2025-06: 400.0000
+      2025-07: 800.0000
+    ca_marin_general_relief_personal_property_limit:
+      2025-07: 1200.0000
+
+- name: SSI couple, two applicants, unmarried adults and parents in one calculation
+  period: 2026
+  input: &mixed
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 700}
+      c: *saver
+      d: *other
+      e: *saver
+      f: *other
+      mother: *mother
+      father: *father
+      son: *son
+    households:
+      one: *home
+      three: {<<: *home, members: [c, d]}
+      six: {<<: *home, members: [e, f]}
+      parents: *parents_home
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      mother: {members: [mother]}
+      father: {members: [father]}
+      son: {members: [son]}
+    marital_units:
+      one: {members: [a, b]}
+      three: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      parents: {members: [mother, father]}
+      son: {members: [son]}
+    families: &homes
+      one: {members: [a, b]}
+      three: {members: [c, d]}
+      six: {members: [e, f]}
+      parents: {members: [mother, father, son]}
+    spm_units: *homes
+  # ($387 - $275) x 6, $636 x 6, then two homes above $400.
+  output:
+    ca_marin_general_relief: [672.0000, 3816.0000, 0.0000, 0.0000]
+
+- name: Same four cases in reverse order
+  period: 2026
+  input:
+    <<: *mixed
+    households:
+      parents: *parents_home
+      six: {<<: *home, members: [e, f]}
+      three: {<<: *home, members: [c, d]}
+      one: *home
+    spm_units:
+      parents: {members: [mother, father, son]}
+      six: {members: [e, f]}
+      three: {members: [c, d]}
+      one: {members: [a, b]}
+  # Two homes above $400, then $636 x 6 and ($387 - $275) x 6.
+  output:
+    ca_marin_general_relief: [0.0000, 0.0000, 3816.0000, 672.0000]
+
+- name: Residence - spouses listed together lived apart throughout 2025
+  period: 2025
+  input:
+    <<: *both
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+  # Section II.H and the July increase give one person $200 then $400.
+  # The applicant's $700 exceeds both limits. Section II.G allows $600.
+  output:
+    ca_marin_general_relief: 0.0000
+    ca_marin_general_relief_liquid_asset_limit:
+      2025-06: 200.0000
+      2025-07: 400.0000
+    ca_marin_general_relief_personal_property_limit: {2025-07: 600.0000}
+
+- name: Residence - separation reported only by the other spouse
+  period: 2026
+  input:
+    <<: *both
+    people:
+      a: *saver
+      b: {<<: *other, is_separated: true}
+  # Sections 4.6 and 4.7 give the applicant the single limits.
+  # Savings of $700 exceed $400, so no month pays.
+  output: &apart_limits
+    ca_marin_general_relief: 0.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+    ca_marin_general_relief_personal_property_limit: {2026-01: 600.0000}
+
+- name: Residence - a decree separates spouses even on one return
+  period: 2026
+  input:
+    <<: *both
+    tax_units: *pair
+    people:
+      a: {<<: *saver, is_separated_under_decree: true}
+      b: *other
+  # Section 4.6.2 separates the cases. The single limits are $400
+  # savings and $600 property. Only b passes, for 6 x $387 = $2,322.
+  output:
+    <<: *apart_limits
+    ca_marin_general_relief: 2322.0000
+
+- name: Residence - only one family reports a spouse in custody through September
+  period: 2026
+  input:
+    people:
+      a: *saver
+      b:
+        <<: *other
+        receives_ssi: true
+        ssi: 0
+        is_incarcerated:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+      c: *saver
+      d: *other
+    households:
+      first: *home
+      second: {<<: *home, members: [c, d]}
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units: &two_families
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    families: *two_families
+    spm_units: *two_families
+  # $700 > $400 until October, then $700 <= $800. Only a applies.
+  # Sections 1.3 and 1.5 give 3 x $387 = $1,161 and 6 x $636 = $3,816.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-09: [400.0000, 800.0000]
+      2026-10: [800.0000, 800.0000]
+    ca_marin_general_relief_personal_property_limit:
+      2026-09: [600.0000, 1200.0000]
+      2026-10: [1200.0000, 1200.0000]
+    ca_marin_general_relief:
+      2026-09: [0.0000, 0.0000]
+      2026-10: [387.0000, 0.0000]
+      2026: [1161.0000, 3816.0000]
+
+- name: Residence - single and couple asset limits to the cent
+  period: 2026
+  input: &thresholds
+    people:
+      a: {<<: *adult, bank_account_assets: 399.99, personal_property: 599.99}
+      b: {<<: *other, is_separated: true}
+      c: {<<: *adult, bank_account_assets: 400, personal_property: 600}
+      d: {<<: *other, is_separated: true}
+      e: {<<: *adult, bank_account_assets: 400.01, personal_property: 600.01}
+      f: {<<: *other, is_separated: true}
+      g: {<<: *adult, bank_account_assets: 799.99, personal_property: 1199.99}
+      h: *other
+      i: {<<: *adult, bank_account_assets: 800, personal_property: 1200}
+      j: *other
+      k: {<<: *adult, bank_account_assets: 800.01, personal_property: 1200.01}
+      l: *other
+    households:
+      first: *home
+      second: {<<: *home, members: [c, d]}
+      third: {<<: *home, members: [e, f]}
+      fourth: {<<: *home, members: [g, h]}
+      fifth: {<<: *home, members: [i, j]}
+      sixth: {<<: *home, members: [k, l]}
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+    marital_units: &six_pairs
+      <<: *two_families
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+      sixth: {members: [k, l]}
+    families: *six_pairs
+    spm_units: *six_pairs
+  # Sections II.G and II.H with the July increase allow up to $400/$600
+  # for one or twice those amounts for two. Only a cent over fails.
+  output:
+    ca_marin_general_relief_liquid_asset_eligible:
+      2026-01: [true, true, false, true, true, false]
+    ca_marin_general_relief_personal_property_eligible:
+      2026-01: [true, true, false, true, true, false]
+
+- name: Residence - June 2025 savings limits to the cent
+  period: 2025
+  input:
+    <<: *thresholds
+    people:
+      a: {<<: *adult, bank_account_assets: 199.99}
+      b: {<<: *other, is_separated: true}
+      c: {<<: *adult, bank_account_assets: 200}
+      d: {<<: *other, is_separated: true}
+      e: {<<: *adult, bank_account_assets: 200.01}
+      f: {<<: *other, is_separated: true}
+      g: {<<: *adult, bank_account_assets: 399.99}
+      h: *other
+      i: {<<: *adult, bank_account_assets: 400}
+      j: *other
+      k: {<<: *adult, bank_account_assets: 400.01}
+      l: *other
+  # Section II.H allows $200 for one and 2 x $200 for two through June.
+  output:
+    ca_marin_general_relief_liquid_asset_eligible:
+      2025-06: [true, true, false, true, true, false]
+
+- name: Residence - different homes reported for the last six months only
+  period: 2026
+  input:
+    <<: *both
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b], eitc_spouses_lived_apart_last_six_months: true}
+  # July through December are the reported months apart. Before July
+  # the couple limits are twice the single limits of $400 and $600.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-06: 800.0000
+      2026-07: 400.0000
+    ca_marin_general_relief_personal_property_limit:
+      2026-06: 1200.0000
+      2026-07: 600.0000
+
+- name: Joint filers with independent adults and separate filers alone beside a single neighbor
+  period: 2026
+  input: &neighbors
+    people:
+      a: *saver
+      b: *other
+      adult: &independent
+        age: 30
+        immigration_status: CITIZEN
+        claimed_as_dependent_on_another_return: false
+      mother: *saver
+      father: *other
+      son: {<<: *independent, age: 20}
+      c: *saver
+      d: *other
+      neighbor: *saver
+    households:
+      adults: &adults_home {<<: *home, members: [a, b, adult]}
+      parents: *parents_home
+      spouses: &spouses_home {<<: *home, members: [c, d]}
+      single: &single_home {<<: *home, members: [neighbor]}
+    tax_units:
+      couple: {members: [a, b]}
+      adult: {members: [adult]}
+      parents: {members: [mother, father]}
+      son: {members: [son]}
+      c: {members: [c]}
+      d: {members: [d]}
+      single: {members: [neighbor]}
+    marital_units:
+      couple: {members: [a, b]}
+      adult: {members: [adult]}
+      parents: {members: [mother, father]}
+      son: {members: [son]}
+      spouses: {members: [c, d]}
+      single: {members: [neighbor]}
+    families: &neighbor_units
+      adults: &adults_unit {members: [a, b, adult]}
+      parents: &parents_unit {members: [mother, father, son]}
+      spouses: &spouses_unit {members: [c, d]}
+      single: &single_unit {members: [neighbor]}
+    spm_units: *neighbor_units
+  # Sections II.G and II.H allow $600 in property and $400 in savings
+  # for one, twice as much for spouses. Each couple owns the $700.
+  # Sections 1.3, 1.5 and 4.6.3 give 6 x ($636 + $387) = $6,138
+  # with either independent filer, 6 x $636 = $3,816 for spouses
+  # alone and $0 for the neighbor whose own $700 exceeds $400.
+  output:
+    ca_marin_general_relief: [6138.0000, 6138.0000, 3816.0000, 0.0000]
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-01: [800.0000, 800.0000, 800.0000, 400.0000]
+    ca_marin_general_relief_personal_property_limit:
+      2026-01: [1200.0000, 1200.0000, 1200.0000, 600.0000]
+
+- name: Single neighbor first and the same three Marin households in reverse order
+  period: 2026
+  input:
+    <<: *neighbors
+    households:
+      single: *single_home
+      spouses: *spouses_home
+      parents: *parents_home
+      adults: *adults_home
+    spm_units:
+      single: *single_unit
+      spouses: *spouses_unit
+      parents: *parents_unit
+      adults: *adults_unit
+  # $700 exceeds $400 only for the neighbor. Six months at $636
+  # give $3,816, plus 6 x $387 = $2,322 for each independent filer.
+  output:
+    ca_marin_general_relief: [0.0000, 3816.0000, 6138.0000, 6138.0000]
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-01: [400.0000, 800.0000, 800.0000, 800.0000]
+    ca_marin_general_relief_personal_property_limit:
+      2026-01: [600.0000, 1200.0000, 1200.0000, 1200.0000]
+
+- name: Marin review - separate returns include the cash grant in net income
+  period: 2026
+  input:
+    <<: *both
+    people:
+      a: {<<: *adult, bank_account_assets: 400.01}
+      b: *other
+  # Sections 4.6.1 and 4.7.3 allow $400.01 <= $800. Six months
+  # at $636 pay $3,816. SNAP deducts ceil(30% x ($636 - $209))
+  # = $129 in each paid month, so 8 x $546 - 6 x $129 = $3,594.
+  # Net income is $3,816 + $3,594 - $2 tax = $7,408.
+  output:
+    ca_marin_general_relief: 3816.0000
+    snap: 3594.0000
+    household_net_income: 7408.0000
+
+- name: Marin review - unmarried adults on one return without roles
+  period: 2026
+  input: &unassigned
+    <<: *both
+    tax_units: *pair
+    marital_units: *returns
+    people: &equal_savings
+      a: {<<: *adult, bank_account_assets: 350}
+      b: {<<: *other, bank_account_assets: 350}
+  # Sections 4.6.3, 4.7.3 and II.G give each unmarried adult $400
+  # for savings and $600 for property. Each $350 passes, so two
+  # cases pay 2 x 6 x $387 = $4,644.
+  output: &individual_limits
+    ca_marin_general_relief: 4644.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+    ca_marin_general_relief_personal_property_limit: {2026-01: 600.0000}
+
+- name: Marin review - one unmarried saver on a return without roles
+  period: 2026
+  input:
+    <<: *both
+    tax_units: *pair
+    marital_units: *returns
+  # Single limits of $400 and $600 under sections 4.6.3, 4.7.3
+  # and II.G exclude only the $700 saver. 6 x $387 = $2,322.
+  output: &one_grant
+    <<: *individual_limits
+    ca_marin_general_relief: 2322.0000
+
+- name: Marin review - one property owner on a return without roles
+  period: 2026
+  input:
+    <<: *unassigned
+    people:
+      a: *adult
+      b: {<<: *other, personal_property: 688}
+  # Sections 4.6.3, 4.7.3 and II.G. Both pass $400 in savings,
+  # but $688 > $600 leaves one grant of 6 x $387 = $2,322.
+  output: *one_grant
+
+- name: Marin review - one return and separate homes all year
+  period: 2026
+  input:
+    <<: *both
+    people: *equal_savings
+    tax_units: *pair
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+  # Keep main's 6 x $636 = $3,816 for the pooled case. Each $350
+  # passes $400. Depending on residence under section 4.6.1, one or
+  # two single cases pay 6 x $387 = $2,322 or 2 x $2,322 = $4,644.
+  output: &pooled_grant
+    ca_marin_general_relief: 3816.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 800.0000}
+    ca_marin_general_relief_personal_property_limit: {2026-01: 1200.0000}
+
+- name: Marin review - one return and one spouse reports separation
+  period: 2026
+  input:
+    <<: *both
+    tax_units: *pair
+    people:
+      a: {<<: *adult, bank_account_assets: 350}
+      b: {<<: *other, bank_account_assets: 350, is_separated: true}
+  # Same residence alternatives as above. Keep the shared return's
+  # 6 x $636 instead of pooling $700 against one person's $400.
+  output: *pooled_grant
+
+- name: Marin review - unrelated joint filers with twelve and eleven months in custody
+  period: 2026
+  input:
+    people:
+      a: &half {<<: *adult, bank_account_assets: 350}
+      b:
+        <<: *other
+        bank_account_assets: 350
+        is_incarcerated: {2026: true}
+      c: *half
+      d:
+        <<: *other
+        bank_account_assets: 350
+        is_incarcerated:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+    households:
+      first: *home
+      second: {<<: *home, members: [c, d]}
+    tax_units: *two_families
+    marital_units: *two_families
+    families: *two_families
+    spm_units: *two_families
+  # Custody does not settle who belongs to the case. Keep the joint
+  # calculation for both durations. Sections II.H, 1.3 and 1.5 give
+  # 2 x $350 <= $800 and 6 x $636 = $3,816 for each couple.
+  output:
+    ca_marin_general_relief: [3816.0000, 3816.0000]
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-11: [800.0000, 800.0000]
+      2026-12: [800.0000, 800.0000]

@@ -37,7 +37,8 @@ class ca_marin_general_relief_max_grant(Variable):
             shared_unit = group.max(where(member, spm_unit_id, -1))
             in_shared_unit = member & (shared_unit == spm_unit_id)
             couple = couple | (in_shared_unit & (group.sum(in_shared_unit) == 2))
-        grant = where(couple, p.married / 2, p.single)
+        separate = person.spm_unit("ca_marin_general_relief_separate_spouses", period)
+        grant = where(couple & ~separate, p.married / 2, p.single)
         grants = spm_unit.sum(applicant * grant)
         # Without an applicant no aid is paid, and the income test keeps the
         # single rate.

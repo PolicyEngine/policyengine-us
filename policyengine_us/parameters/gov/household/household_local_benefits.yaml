@@ -7,6 +7,7 @@ values:
     - la_general_relief
   2025-01-01:
     - co_denver_property_tax_relief
+    - ca_marin_general_relief
     - ca_sf_caap
     - ca_scc_general_assistance
     - ca_smc_general_assistance
@@ -17,5 +18,7 @@ metadata:
   period: year
   label: Household local benefits
   reference:
+    - title: Marin County General Relief Program Policies and Standards, Section III.F Amount of Cash Aid
+      href: https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=17
     - title: ABP 392 General Relief Information Sheet, county funding and cash grants
       href: https://file.lacounty.gov/SDSInter/dpss/1147880_intake-packet-gr-english.pdf#page=4

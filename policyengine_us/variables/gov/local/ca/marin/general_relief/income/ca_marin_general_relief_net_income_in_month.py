@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.marin.general_relief.eligibility.ca_marin_general_relief_separate_spouses import (
+    monthly_income,
+)
 from policyengine_us.variables.gov.local.ca.marin.general_relief.income.ca_marin_general_relief_net_income import (
     case_income,
 )
@@ -43,4 +46,19 @@ class ca_marin_general_relief_net_income_in_month(Variable):
             1,
         )
         capi = average_capi * share_of_average
-        return max_(net_income + ssi - average_ssi + capi - average_capi, 0)
+        pooled = max_(net_income + ssi - average_ssi + capi - average_capi, 0)
+        separate = spm_unit("ca_marin_general_relief_separate_spouses", period)
+        if not separate.any():
+            return pooled
+        # Deduct only the recipient's income when the individual amounts
+        # explain the total. Keep unassigned deductions in the pooled
+        # income calculation without pooling property or savings.
+        paid = person("ca_marin_general_relief_payable_person", period)
+        own = monthly_income(person, year)
+        assigned = round_to_cents(spm_unit.sum(own) * MONTHS_IN_YEAR)
+        net = spm_unit("ca_marin_general_relief_net_income", year)
+        return where(
+            separate & (assigned == round_to_cents(net)),
+            spm_unit.sum(paid * own),
+            pooled,
+        )
