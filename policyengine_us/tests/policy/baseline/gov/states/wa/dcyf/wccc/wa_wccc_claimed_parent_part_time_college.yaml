@@ -160,3 +160,109 @@
     households: {b: *house_b, a: *house}
   output:
     wa_child_care_subsidies: [7_200, 0]  # 12 x $600 and 12 x $0.
+
+- name: Farmer claims a parent attending college part time without work
+  keywords: [closing_activity]
+  period: 2026
+  input: &farm
+    <<: *couple
+    people: &farm_people
+      worker: &farmer {person_id: 1, age: 35, farm_operations_income: 15_000, tax_unit_role_input: HEAD}
+      parent: &student {person_id: 2, age: 31, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true}
+      kid: &toddler {person_id: 3, age: 2, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+    spm_units:
+      couple: &farm_unit {<<: *family, members: *three}
+    households:
+      couple: &farm_house {<<: *house, members: *three}
+  # WAC 110-15-0045(1)(e)(ii). No work or work-study, so 12 × $0.
+  output: &no_aid {wa_child_care_subsidies: 0.0000}
+
+- name: Farmer claims a parent in college with work-study
+  keywords: [closing_activity]
+  period: 2026
+  input:
+    <<: *farm
+    people:
+      <<: *farm_people
+      parent: &working_student {<<: *student, is_federal_work_study_participant: true, weekly_hours_worked_before_lsr: 16}
+  # Work-study meets the 16 hours. $15,000 < 20% of $117,022.92.
+  # No copay, 12 × ($7,200 / 12) = $7,200.
+  output: {wa_child_care_subsidies: 7200.0000}
+
+- name: Farmer alone named and both adults count the only child
+  keywords: [closing_activity]
+  period: 2026
+  input: &counts
+    <<: *farm
+    people: &count_people
+      worker: {<<: *farmer, own_children_in_household: 1}
+      parent: &idle {person_id: 2, age: 31, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      kid: {<<: *toddler, parent_2_id: 0}
+  # WAC 110-15-0020(2)(a). The only child has an idle parent, 12 × $0.
+  output: *no_aid
+
+- name: Idle parent alone named and both adults count the only child
+  keywords: [closing_activity]
+  period: 2026
+  input:
+    <<: *counts
+    people: {<<: *count_people, kid: {<<: *toddler, parent_1_id: 0}}
+  # Reversing the missing link leaves the same idle parent, 12 × $0.
+  output: *no_aid
+
+- name: Only one family reports two counts for its sole child
+  keywords: [closing_activity]
+  period: 2026
+  input:
+    people:
+      <<: *count_people
+      farmer_b: {<<: *farmer, person_id: 11}
+      parent_b: {<<: *idle, person_id: 12, own_children_in_household: 0}
+      kid_b: {<<: *toddler, person_id: 13, parent_1_id: 11, parent_2_id: 0}
+    tax_units: {a: {members: *three}, b: {members: &others [farmer_b, parent_b, kid_b]}}
+    spm_units: {a: *farm_unit, b: {<<: *farm_unit, members: *others}}
+    households: {a: *farm_house, b: {<<: *farm_house, members: *others}}
+  # Idle co-parent in A, 12 × $0. Only the farmer in B, $15,000 below
+  # the zero-copay ceiling, 12 × $600.
+  output: {wa_child_care_subsidies: [0.0000, 7200.0000]}
+
+# WAC 110-15-0045(2)(a)(i), WSR 19-08-020, allows training under age 22
+# "without a minimum number of employment hours". RCW 43.216.814(2)-(3)
+# covers ages 20 and 21 with no copay, 12 × $600. At 22 and 23 the
+# filer has no other activity, so 12 × $0 even with grandmother excluded.
+- name: Filing parent in equivalency training at 22 with retired grandmother
+  keywords: [closing_activity]
+  period: 2026
+  input: &training
+    <<: *retired_home
+    people: &trainees
+      <<: *retired_people
+      mother: &filer {person_id: 1, parent_1_id: 3, age: 22, is_tax_unit_head: true, is_in_secondary_school: true, is_in_k12_school: false}
+    tax_units:
+      applicant: {members: [mother, child]}
+      relative: {members: [grandmother]}
+  output: *no_aid
+
+- name: Filing parent in equivalency training at 23 with retired grandmother
+  keywords: [closing_activity]
+  period: 2026
+  input:
+    <<: *training
+    people: {<<: *trainees, mother: {<<: *filer, age: 23}}
+  output: *no_aid
+
+- name: Filing parent in equivalency training at 21 with retired grandmother
+  keywords: [closing_activity]
+  period: 2026
+  input:
+    <<: *training
+    people: {<<: *trainees, mother: {<<: *filer, age: 21}}
+  output: {wa_child_care_subsidies: 7200.0000}
+
+- name: Filing parent in equivalency training at 20 with retired grandmother
+  keywords: [closing_activity]
+  period: 2026
+  input:
+    <<: *training
+    people: {<<: *trainees, mother: {<<: *filer, age: 20}}
+  output: {wa_child_care_subsidies: 7200.0000}
