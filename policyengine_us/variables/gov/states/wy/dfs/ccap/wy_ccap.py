@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.ccap.eligibility.wy_ccap_separate_idle_parent import (
+    payable_days,
+)
 
 
 class wy_ccap(Variable):
@@ -24,7 +27,7 @@ class wy_ccap(Variable):
         # are not modeled.
         person = spm_unit.members
         daily_benefit = person("wy_ccap_daily_benefit", period)
-        care_days = person("childcare_attending_days_per_month", period.this_year)
+        care_days = payable_days(person, period)
         total_reimbursement = spm_unit.sum(daily_benefit * care_days)
         copay = spm_unit("wy_ccap_copay", period)
         return max_(total_reimbursement - copay, 0)

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.ccap.eligibility.wy_ccap_separate_idle_parent import (
+    payable_days,
+)
 from policyengine_us.variables.gov.states.wy.dfs.ccap.wy_ccap_day_length import (
     WYCCAPDayLength,
 )
@@ -40,7 +43,7 @@ class wy_ccap_copay(Variable):
             p.full_day.calc(person_ratio),
             p.part_day.calc(person_ratio),
         )
-        care_days = person("childcare_attending_days_per_month", period.this_year)
+        care_days = payable_days(person, period)
         is_eligible_child = person("wy_ccap_eligible_child", period)
         family_copay = spm_unit.sum(daily_copay * care_days * is_eligible_child)
         # CCDF State Plan §3.1.1: the family copayment does not exceed 7% of
