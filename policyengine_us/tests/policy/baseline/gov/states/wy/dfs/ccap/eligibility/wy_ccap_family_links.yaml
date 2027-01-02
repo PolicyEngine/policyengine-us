@@ -1,0 +1,224 @@
+# Manual §505.B and Table I. Each paid day costs $50, above the daily cap.
+# Even the highest worker income, $18,291 / 12 - $200 = $1,324.25,
+# is below the two-person poverty guideline, so the copay is zero.
+- name: A tax spouse must participate even with separately named children
+  period: 2026
+  input: &home
+    people: &people
+      worker: &counted
+        <<: &worker
+          person_id: &one {2025: 1, 2026: 1}
+          age: {2025: 35, 2026: 35}
+          tax_unit_role_input: &head {2025: HEAD, 2026: HEAD}
+          employment_income_before_lsr: {2025: 18_291, 2026: 18_291}
+          weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+        own_children_in_household: *one
+      idle:
+        <<: &idle
+          person_id: &two {2025: 2, 2026: 2}
+          age: {2025: 36, 2026: 36}
+          tax_unit_role_input: &dependent {2025: DEPENDENT, 2026: DEPENDENT}
+          weekly_hours_worked_before_lsr: &zero {2025: 0, 2026: 0}
+          own_children_in_household: *one
+        tax_unit_role_input: &spouse {2025: SPOUSE, 2026: SPOUSE}
+      young: &young
+        person_id: {2025: 3, 2026: 3}
+        age: *zero
+        tax_unit_role_input: *dependent
+        parent_1_id: *one
+        childcare_hours_per_day: &full {2025: 8, 2026: 8}
+        childcare_attending_days_per_month: {2025: 20, 2026: 20}
+        pre_subsidy_childcare_expenses: &bill {2025: 12_000, 2026: 12_000}
+      older: &older
+        person_id: &four {2025: 4, 2026: 4}
+        age: {2025: 6, 2026: 6}
+        tax_unit_role_input: *dependent
+        parent_2_id: *two
+        childcare_hours_per_day: *full
+        childcare_attending_days_per_month: *four
+        pre_subsidy_childcare_expenses: {2025: 2_400, 2026: 2_400}
+    tax_units: &joint {a: &all {members: &members [worker, idle, young, older]}}
+    families: *joint
+    marital_units: &single
+      w: {members: [worker]}
+      i: {members: [idle]}
+      y: &y {members: [young]}
+      o: &o {members: [older]}
+    spm_units:
+      a: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 14_400, 2026: 14_400}
+    households:
+      a: {members: *members, state_code: {2025: WY, 2026: WY}}
+  # §8(e)(i)(C)-(D): no authorized days for either child, $0.
+  output: {wy_ccap: 0.0000}
+
+- name: A working spouse cannot exclude the idle head
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *counted, tax_unit_role_input: *spouse}
+      idle: {<<: *idle, tax_unit_role_input: *head}
+  # §8(e)(i)(C)-(D): zero authorized days x either rate = $0.
+  output: {wy_ccap: 0.0000}
+
+- name: Married parents on separate returns must both participate
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      idle: {<<: *idle, tax_unit_role_input: *head}
+    tax_units: {w: {members: [worker, young]}, i: {members: [idle, older]}}
+    marital_units: {pair: {members: [worker, idle]}, y: *y, o: *o}
+  # §8(e)(i)(C)-(D): zero authorized days x either rate = $0.
+  output: {wy_ccap: 0.0000}
+
+- name: Unmarried adults with separate children and matching counts
+  period: 2026
+  input: &separate
+    <<: *home
+    people: &apart {<<: *people, idle: *idle}
+  # §505.B: $36.36 x 20 x 12 + $29 x 0 = $8,726.40.
+  output: {wy_ccap: 8726.4000}
+
+- name: A three-person marital unit does not identify a couple
+  period: 2026
+  input:
+    <<: *separate
+    marital_units: {group: {members: [worker, idle, young]}, o: *o}
+  # §505.B: $36.36 x 20 x 12 + $29 x 0 = $8,726.40.
+  output: {wy_ccap: 8726.4000}
+
+- name: The idle parent's only child uses paid care and the worker omits the count
+  period: 2025
+  input: &paid
+    <<: *home
+    people: &paid_people
+      <<: *apart
+      worker: &blank {<<: *worker, employment_income_before_lsr: {2025: 16_702, 2026: 16_702}}
+      older: &school
+        <<: *older
+        age: *full
+        childcare_attending_days_per_month: *one
+        pre_subsidy_childcare_expenses: {2025: 600, 2026: 600}
+    spm_units:
+      a: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2025: 12_600, 2026: 12_600}}
+  # §§505.B, 701.C: $16,702 / 12 - $200 = $1,191.83. Only the infant
+  # qualifies on both sides of September. $36.36 x 20 x (8 + 4) = $8,726.40.
+  output: {wy_ccap: 8726.4000}
+
+- name: Naming the absent co-parent confirms separate paid care
+  period: 2026
+  input:
+    <<: *paid
+    people:
+      <<: *paid_people
+      older: {<<: *school, parent_1_id: &absent {2025: 99, 2026: 99}}
+  # §505.B: $36.36 x 20 x 12 + $29 x 0 = $8,726.40.
+  output: {wy_ccap: 8726.4000}
+
+- name: A worker reporting two children leaves a shared child possible
+  period: 2026
+  input:
+    <<: *paid
+    people:
+      <<: *paid_people
+      worker: {<<: *blank, own_children_in_household: *two}
+  # §701.C: the shared child's idle parent leaves zero days x either rate.
+  output: {wy_ccap: 0.0000}
+
+- name: Four free days for the idle parent's child leave toddler care intact
+  period: 2026
+  input: &free
+    <<: *home
+    people: &free_people
+      <<: *apart
+      worker: *blank
+      young: &toddler {<<: *young, age: *two}
+      older:
+        <<: *older
+        age: &ten {2025: 10, 2026: 10}
+        parent_1_id: *absent
+        pre_subsidy_childcare_expenses: *zero
+    spm_units: {a: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: *bill}}
+  # §505.B: $32 x 20 x 12 + $0 x 4 x 12 = $7,680.
+  output: {wy_ccap: 7680.0000}
+
+- name: A child outside care names only an absent parent
+  period: 2026
+  input: &partial
+    <<: *free
+    people: &partial_people
+      <<: *free_people
+      worker: {<<: *counted, employment_income_before_lsr: {2025: 18_000, 2026: 18_000}}
+      older:
+        person_id: *four
+        age: *ten
+        tax_unit_role_input: *dependent
+        parent_1_id: *absent
+  # §505.B: the idle adult may parent the older child. $32 x 20 x 12 = $7,680.
+  output: {wy_ccap: 7680.0000}
+
+- name: Two resident parents named on the toddler settle the missing relationship
+  period: 2026
+  input:
+    <<: *partial
+    people:
+      <<: *partial_people
+      young: {<<: *toddler, parent_2_id: *two}
+  # §701.C: the idle parent prevents authorization. $32 x 0 x 12 = $0.
+  output: {wy_ccap: 0.0000}
+
+- name: A blank count and four paid days cannot distinguish an unnamed shared child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *apart
+      worker: *blank
+      older: {<<: *older, age: *full}
+  # §505.B: $36.36 x 20 x 12 = $8,726.40 for separate families.
+  # If the older child is shared, naming the worker too gives §701.C's $0.
+  output: {wy_ccap: 8726.4000}
+
+- name: Naming the worker on the shared older child requires both parents to work
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *apart
+      worker: *blank
+      older: {<<: *older, age: *full, parent_1_id: *one}
+  # §701.C: ($36.36 + $29) x 0 authorized days = $0.
+  output: {wy_ccap: 0.0000}
+
+- name: An idle spouse in one home and a separate idle parent in another
+  period: 2026
+  input:
+    people:
+      <<: *people
+      w: *blank
+      i: *idle
+      y: *young
+      o: *school
+    tax_units: &both {a: *all, b: {members: &second [w, i, y, o]}}
+    families: *both
+    marital_units:
+      <<: *single
+      w2: {members: [w]}
+      i2: {members: [i]}
+      y2: {members: [y]}
+      o2: {members: [o]}
+    spm_units:
+      a: *unit
+      b:
+        members: *second
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_600, 2026: 12_600}
+    households:
+      a: {members: *members, state_code: {2025: WY, 2026: WY}}
+      b: {members: *second, state_code: {2025: WY, 2026: WY}}
+  # §8(e)(i)(C)-(D): zero days. §505.B: $36.36 x 20 x 12 = $8,726.40.
+  output: {wy_ccap: [0.0000, 8726.4000]}

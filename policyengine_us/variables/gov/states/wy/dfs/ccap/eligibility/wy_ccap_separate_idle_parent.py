@@ -20,11 +20,12 @@ class wy_ccap_separate_idle_parent(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         count = "own_children_in_household"
-        named = reported(person, count, year) & (person(count, year) > 0)
+        entered = reported(person, count, year)
+        named = entered & (person(count, year) > 0)
         if not np.any(named):
             return named
-        # §505.B: each parent's own children account for the reported
-        # count. A common child would join the families, even outside care.
+        # §505.B: linked children must account for each supplied count.
+        # A common child joins the families, even outside care.
         named &= person(count, year) == linked_child_count(person, year)
         in_care = (
             person("wy_ccap_eligible_child", period)
@@ -38,7 +39,6 @@ class wy_ccap_separate_idle_parent(Variable):
         for row in (first, last):
             local = (row >= 0) & (units[row] == units)
             parents[row[local & in_care]] = True
-        parents &= named
         shared = (
             (first >= 0)
             & (last >= 0)
@@ -46,12 +46,32 @@ class wy_ccap_separate_idle_parent(Variable):
             & (units[last] == units)
         )
         hours = person("weekly_hours_worked_before_lsr", year)
-        worker = parents & person("is_tax_unit_head_or_spouse", year) & (hours > 0)
-        separate = parents & ~worker & unit.any(worker) & ~unit.any(shared)
+        # A child in care can identify the worker without a count. The
+        # idle parent still needs a count exhausted by their own children.
+        worker = (
+            parents
+            & (named | ~entered)
+            & person("is_tax_unit_head_or_spouse", year)
+            & (hours > 0)
+        )
+        separate = parents & named & ~worker & unit.any(worker) & ~unit.any(shared)
         if not np.any(separate):
             return separate
+        # Ch. 1 §8(e)(i)(C)-(D) requires the worker's spouse to participate.
+        # A default marital unit can contain the entire household.
+        head = person("is_tax_unit_head", year)
+        spouse = person("is_tax_unit_spouse", year)
+        married = (
+            (spouse & person.tax_unit.any(worker & head))
+            | (head & person.tax_unit.any(worker & spouse))
+            | (
+                (person.marital_unit.nb_persons() == 2)
+                & person.marital_unit.any(worker)
+            )
+        )
         return (
             separate
+            & ~married
             & _idle_adults(unit.reference_entity, period, hours)
             & ~unit("is_tanf_enrolled", period)
             & ~unit("meets_ccdf_activity_test", year)

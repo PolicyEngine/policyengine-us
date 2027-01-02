@@ -3,7 +3,6 @@ from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
-    has_parent_ids,
     household_member_indices,
     identified_parent,
     is_parent_of_child_in_spm_unit,
@@ -46,12 +45,14 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
         minor = person("is_child", year)
         age = person("age", year)
         young = age < age_limit
-        unlinked = ~has_parent_ids(person, year) & ~in_care
         alternatives = np.zeros(person.count, dtype=int)
         first, last = rows
         both_named = (person("parent_1_id", year) != 0) & (
             person("parent_2_id", year) != 0
         )
+        # A child naming only an absent parent still has an open slot
+        # for the idle adult, just like a child with no parent IDs.
+        unlinked = ~in_care & ~both_named & (first < 0) & (last < 0)
         index = np.arange(person.count)
         care_at_home = np.zeros(person.count, dtype=bool)
         for member in household_member_indices(person):
