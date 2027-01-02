@@ -1,1 +1,1 @@
-Delaware TANF no longer counts a sibling's farm profit as spousal income when the adults share a parent ID and the model pairs them on a joint return.
+Delaware TANF excludes a sibling's farm profit when the model pairs two adults by age, they share a parent ID, and child links or reported parenthood distinguish them. It still counts a spouse's profit and keeps the previous treatment when parenthood is unclear.

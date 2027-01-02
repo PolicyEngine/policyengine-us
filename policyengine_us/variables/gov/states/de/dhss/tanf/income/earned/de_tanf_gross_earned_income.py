@@ -27,6 +27,15 @@ def _parents_farm_profit(person, period):
     indices = np.arange(person.count)
     parent_1 = person("parent_1_id", year)
     parent_2 = person("parent_2_id", year)
+    inferred = person.marital_unit("is_couple_inferred_from_ages", year)
+    linked = linked_child_count(person, year, child) > 0
+    own = person("own_children_in_household", year)
+    entered = reported(person, "own_children_in_household", year)
+    ruled_out = reported(person, "is_parent", year) & ~person("is_parent", year)
+    # A count can refer to a grown child who is the children's parent.
+    grown = linked_child_count(person, year, ~child)
+    identified = adult & (linked | (own > grown))
+    nonparent = ruled_out | (entered & (own == 0))
     for other in group_member_indices(person.marital_unit):
         shares_parent = (
             (parent_1 != 0)
@@ -35,18 +44,19 @@ def _parents_farm_profit(person, period):
             (parent_2 != 0)
             & ((parent_2 == parent_1[other]) | (parent_2 == parent_2[other]))
         )
-        couple &= ~((other >= 0) & (other != indices) & shares_parent)
+        # Spouses can share a stepparent. Even for a pair inferred from
+        # ages, the shared ID alone cannot tell us whose children these are.
+        couple &= ~(
+            inferred
+            & (other >= 0)
+            & (other != indices)
+            & shares_parent
+            & (identified[other] | nonparent)
+        )
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     has_ids = has_parent_ids(person, year)
-    linked = linked_child_count(person, year, child) > 0
-    own = person("own_children_in_household", year)
-    entered = reported(person, "own_children_in_household", year)
-    ruled_out = reported(person, "is_parent", year) & ~person("is_parent", year)
     names_two = (parent_1 != 0) & (parent_2 != 0)
     open_slot = person.spm_unit.any(child & ~names_two)
-    # A count can refer to a grown child who is the children's parent, even
-    # when that adult's own parent IDs are missing.
-    grown = linked_child_count(person, year, ~child)
     candidate = adult & (
         linked | (~ruled_out & ((own > grown) | (possible & ~entered)))
     )
