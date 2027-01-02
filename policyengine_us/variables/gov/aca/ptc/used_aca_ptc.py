@@ -31,8 +31,10 @@ def dated_premium_cap(tax_unit, period, fallback, premium, share):
     yearly = "selected_marketplace_plan_premium_proxy"
     annual_entered = has_input_for_period(sim, yearly, period)
     bronze_quotes = all(has_input_for_period(sim, "lcbp", m) for m in months)
-    if not annual_entered and not bronze_quotes and not all(
-        has_input_for_period(sim, family, m) for m in months
+    if (
+        not annual_entered
+        and not bronze_quotes
+        and not all(has_input_for_period(sim, family, m) for m in months)
     ):
         return fallback
     selected = entered_prices(
@@ -65,15 +67,14 @@ def dated_premium_cap(tax_unit, period, fallback, premium, share):
             & (premium == annual)
         )
         limits = where(infer, where(missing, balance, selected), limits)
-        no_price = no_price | infer
+    else:
+        infer = False
+    eligible = (share == 1) & (fallback > 0) & (no_price | infer)
+    eligible &= (limits >= 0).all(axis=0)
+    if not eligible.any():
+        return fallback
     benchmark = monthly_values(tax_unit, months, "aca_ptc_slcsp")
-    use = (
-        (share == 1)
-        & (fallback > 0)
-        & (np.ptp(benchmark, axis=0) > 0)
-        & no_price
-        & (limits >= 0).all(axis=0)
-    )
+    use = eligible & (np.ptp(benchmark, axis=0) > 0)
     income = max_(0, tax_unit("aca_magi", period))
     rate = tax_unit("aca_required_contribution_percentage", period)
     available = max_(0, benchmark - income * rate / MONTHS_IN_YEAR)
@@ -158,15 +159,19 @@ class used_aca_ptc(Variable):
         "premium. A negative price means missing and permits an estimate. "
         "Zero is a free month. Stored non-enrollment excludes estimated "
         "prices but allows supplied premiums. Elsewhere, "
-        "when positive entered plan months match the months left after family "
-        "Medicaid, or when the benchmark varies without family Medicaid and "
-        "all twelve plan prices are known, sum the lesser of each month's "
+        "use entered plan months matching the months left after family "
+        "Medicaid, including a paid subset identified by dated benchmarks "
+        "and complete prices. Without family Medicaid use twelve known plan "
+        "prices with at least one payment. For varying benchmarks also use "
+        "a single price implied by the annual total, or complete family "
+        "premiums or bronze quotes when plan prices are absent. "
+        "Sum the lesser of each month's "
         "coverage-family premium and "
         "benchmark less one twelfth of the required contribution, floored at zero "
         "(26 USC 36B(b)(1)-(2), 26 CFR 1.36B-3(d)(1)). Otherwise, or if the "
-        "year's aca_ptc, aca_ptc_for_marketplace_months or "
-        "aca_ptc_coverage_family_premium "
-        "is supplied, cap the available credit at the annual family premium "
+        "year's aca_ptc or aca_ptc_for_marketplace_months is supplied, "
+        "or an entered family total lacks matching monthly prices, "
+        "cap the available credit at the annual family premium "
         "(aca_ptc_coverage_family_premium), where a missing premium counts as zero. "
         "The calculated "
         "selected premium is zero without modeled Marketplace enrollment. "

@@ -79,7 +79,7 @@ def matched_monthly_credits(tax_unit, period, annual, share, *, cap_by_month=Fal
             & ((prices == 0) | (benchmarks > 0)).all(axis=0)
         )
         if cap_by_month:
-            matches |= known & (share == 1) & (np.ptp(benchmarks, axis=0) > 0)
+            matches |= known & (share == 1)
     if not matches.any():
         return False, {}
 
