@@ -1,3 +1,10 @@
+## [2.306.58] - 2027-01-02
+
+### Fixed
+
+- Use the approved frozen home value, if it is entered for the collection year, when estimating Washington property tax relief for senior and disabled owners in all three income tiers.
+
+
 ## [2.306.57] - 2027-01-02
 
 ### Fixed
