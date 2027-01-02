@@ -5,7 +5,7 @@ def has_married_case(spm_unit, period):
     """Whether the General Relief case of this home is a married couple's.
 
     Use spouses' residence this month unless they share a return and
-    report living apart or custody all year. A decree still separates
+    report living apart all year or a spouse in custody. A decree still separates
     them. With no marital pair, retain the inferred tax spouse when
     return roles are missing. With a two-person marital unit and an
     eligible applicant outside it, the shared limit follows tax filing.
@@ -35,10 +35,11 @@ def has_married_case(spm_unit, period):
     # year. is_separated itself suppresses the inferred tax spouse.
     tax_unit_id = person.tax_unit.reference_entity.members_entity_id
     same_return = marital_unit.max(tax_unit_id) == marital_unit.min(tax_unit_id)
-    custody_months = person("is_incarcerated", year, options=[ADD])
+    # Custody alone does not establish a separate resident case on a
+    # shared return. Keep the pooled limits regardless of its duration.
     keep_joint = (
         same_return
-        & marital_unit.any(apart_all_year | (custody_months == MONTHS_IN_YEAR))
+        & marital_unit.any(apart_all_year | in_custody)
         & ~marital_unit.any(decree)
     )
     here = (
