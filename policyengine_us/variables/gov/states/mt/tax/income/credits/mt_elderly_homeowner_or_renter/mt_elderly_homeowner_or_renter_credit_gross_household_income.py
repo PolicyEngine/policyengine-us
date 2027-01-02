@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     dependent_uc_exclusion,
 )
@@ -13,6 +14,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    care_benefits_are_open,
     dependent_line_1e,
 )
 
@@ -122,16 +124,40 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # benefits (Form 1040 line 1e, zero while an exclusion is possible).
         # Count them with the IRA deduction they support. If anybody entered
         # one of the calculated amounts, a deduction or an income can be
-        # missing for the others, so the benefits stay out for everybody.
+        # missing for the others, so don't add benefits to calculated income.
         care_benefits = 0
-        if not any(
+        ira = "dependent_traditional_ira_deduction"
+        if has_input_for_period(person.simulation, "dependent_gross_income", period):
+            # Entered gross income already includes taxable care benefits.
+            # Use the ordinary deduction with line 1e unless another dependent's
+            # earnings are missing from this home's stored gross income.
+            entered = reported(person, "dependent_gross_income", period)
+            missing = (
+                is_dependent
+                & ~entered
+                & (
+                    (person("employment_income", period) > 0)
+                    | (person("self_employment_income", period) > 0)
+                    | (person("sstb_self_employment_income", period) > 0)
+                    | (person("farm_operations_income", period) > 0)
+                    | (person("dependent_care_employer_benefits", period) > 0)
+                    | (dependent_line_1e(person, period, parameters) > 0)
+                )
+            )
+            settled = entered & ~care_benefits_are_open(person, period, parameters)
+            if ira in deduction_variables:
+                own[ira] = where(
+                    is_dependent & settled & ~person.household.any(missing),
+                    person(ira, period),
+                    own[ira],
+                )
+        elif not any(
             has_input_for_period(person.simulation, name, period)
             for name in CALCULATED_AMOUNTS
         ):
             # They also stay out of a home where somebody may have another
             # deduction. unrelated_gross_income leaves out a partner's, and an
             # amount that another home enters can set anybody's to zero.
-            ira = "dependent_traditional_ira_deduction"
             entries = DEDUCTION_ENTRIES + deduction_variables
             if "charitable_contributions_ald" in ald.deductions:
                 entries = entries + CHARITABLE_ENTRIES

@@ -738,11 +738,11 @@
       h2: {members: [at, student2], state_name: MT}
       h3: {members: [below, student3], state_name: MT}
   output:
-    # Without the benefits the IRA deduction is 600. The entered total is 600 +
-    # 400 + (200 + 400) = 1,600, and 1,600 - 400 of expenses - 600 = 600. The
-    # entry sets the blank totals to zero, so 0 - 400 - 600 = -1,000.
-    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_200, 600, 34_800, -1_000, 34_799.99, -1_000]
-    # 36,800, 33,800 and 33,799.99. 40% x 1,150 = 460 from 35,000 on. By law
+    # MCA 15-30-2337 counts federal AGI. Taxable benefits support the full
+    # IRA deduction, leaving 1,600 - 1,000 - 400 rental expenses = 200.
+    # The entry sets the blank totals to zero, so 0 - 400 - 600 = -1,000.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [36_200, 200.0000, 34_800, -1_000, 34_799.99, -1_000]
+    # 36,400, 33,800 and 33,799.99. 40% x 1,150 = 460 from 35,000 on. By law
     # each student has 600 + 400 + 200 - 1,000 = 200, and the second
     # household, at 35,000, gets 460.
     mt_elderly_homeowner_or_renter_credit: [460, 0, 1_150, 0, 1_150, 0]
@@ -767,8 +767,9 @@
       h2: {members: [at, student2], state_name: MT}
       h1: {members: [entered, student1], state_name: MT}
   output:
-    # The same three households: 33,799.99, 33,800 and 36,800.
-    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_799.99, -1_000, 34_800, -1_000, 36_200, 600]
+    # The entered student again has 1,600 - 1,000 IRA - 400 expenses = 200.
+    # Only 36,200 + 200 reaches 35,000, giving 40% of 1,150 = 460.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_799.99, -1_000, 34_800, -1_000, 36_200, 200.0000]
     mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0]
 
 - name: A family that enters income and an IRA payment comes after students without care benefits
