@@ -3,3 +3,5 @@ Georgia TANF budgets an adult married stepparent in `parent_2_id` separately whe
 Parent entries matter. In the 2026 example with $674 in monthly stepparent wages and $175 in monthly care costs, reversing the IDs gives $2,820 instead of $2,004 a year. For a stepfamily without earnings in which neither adult is incapacitated, works at least 20 hours a week or has another qualifying connection, omitting `ga_tanf_lives_with_both_parents: false` with both adults named gives $0 instead of $2,820 a year, even when another family supplies an answer.
 
 From 2016, Kentucky K-TAP excludes the earnings of a marked stepparent under 20 attending school when estimating income available to the family.
+
+Another home's entries no longer change these programs' results. A Georgia family's own reported receipt counts when only another home enters enrollment, and a family without an answer about both parents keeps its own default. A Kentucky family keeps its own ages beside a home that enters monthly ages.
