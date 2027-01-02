@@ -429,3 +429,29 @@
     # 12 * 43 * $6 plus only the $60 billed after school.
     sd_cca: 3_156.0000
     sd_cca_after_school_subsidy: 60.0000
+
+- name: After-school care has no reimbursement rate before October 2022.
+  period: 2022-09
+  input:
+    people:
+      parent: {age: {2022: 30}, employment_income: {2022: 24_000}}
+      child:
+        age: {2022: 7}
+        childcare_hours_per_week: {2022: 20}
+        after_school_expenses: {2022: 720}
+    spm_units:
+      unit:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2022: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2022: 2_400}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2022: SD}
+        county_str: {2022: MINNEHAHA_COUNTY_SD}
+  output:
+    # The family is eligible, but the model has hourly rates only from
+    # October 2022, so nothing is payable for September.
+    sd_cca_eligible: true
+    sd_cca: 0.0000
+    sd_cca_after_school_subsidy: 0.0000
