@@ -414,9 +414,9 @@
     tx_ceap_countable_income: [0.0000, 14_000.0000]
     tx_ceap: [1_800.0000, 1_200.0000]
 
-# Keep main's two-person guideline before 2024. In 2018, 14,000 /
-# (12,140 + 4,320) exceeds 75%. Only is_disabled was used then, so
-# severe disability alone gives min(2,200, 3,000 x 6/12) = 1,500.
+# 10 TAC 6.309(d)(1), effective December 4, 2016 through December 31, 2019:
+# 14,000 / (12,140 + 4,320) = 85.1%, above 75%. Even six bills give
+# 3,000 x 6 / 12 = 1,500, so the 1,000 maximum binds.
 - name: CEAP dates - mixed household in 2018
   period: 2018
   input: &mixed_wages
@@ -425,7 +425,7 @@
     spm_units: {ab: *electric_ab}
     households: {ab: *abh}
   output:
-    tx_ceap: 1_500.0000
+    tx_ceap: 1_000.0000
 
 # 14,000 / (14,580 + 5,140) = 71%. All bills count, capped at 2,300.
 - name: CEAP dates - mixed household in 2023

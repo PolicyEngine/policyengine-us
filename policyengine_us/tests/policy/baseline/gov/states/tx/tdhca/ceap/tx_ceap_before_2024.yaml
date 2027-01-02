@@ -248,8 +248,9 @@
     <<: *single
     spm_units:
       single: {<<: *single_spm, electricity_expense: 1_000}
-  # Preserve the model's twelve-bill assumption, min(1,000, 1,200) = 1,000.
-  output: {tx_ceap_eligible: true, tx_ceap: 1_000.0000}
+  # 10 TAC 6.309(d): zero income qualifies. Eight equal bills give
+  # min(1,000 x 8 / 12, 1,200) = 666.6667.
+  output: {tx_ceap_eligible: true, tx_ceap: 666.6667}
 
 - name: 2018 Oklahoma household
   period: 2018
@@ -291,3 +292,71 @@
   output:
     tx_ceap_eligible: [true, true]
     tx_ceap: [1_000.0000, 1_200.0000]
+
+- name: Bill boundary in January 2016 before the eight-bill rule
+  period: 2016
+  input: &equal_bills
+    <<: *single
+    spm_units:
+      single: {<<: *single_spm, electricity_expense: 1_500}
+  # Preserve all twelve bills before December 4, 2016, below 2,400.
+  output: {tx_ceap: 1_500.0000}
+
+- name: Bill boundary in January 2017
+  period: 2017
+  input: *equal_bills
+  # 10 TAC 6.309(d): 8 x 125 = 1,000, below 1,200.
+  output: {tx_ceap: 1_000.0000}
+
+- name: Bill boundary in 2018 for two unrelated homes
+  period: 2018
+  input:
+    people: {adult: *adult, other: {age: 35}}
+    tax_units: {single: *single_tax, other_unit: {members: [other]}}
+    spm_units:
+      single: {<<: *single_spm, electricity_expense: 1_500}
+      other_unit: {members: [other], electricity_expense: 1_500}
+    households:
+      single: *single_home
+      other_home: {members: [other], state_code: TX}
+  # 10 TAC 6.309: 8 x 125 for the older adult, 6 x 125 for the other.
+  output: {tx_ceap: [1_000.0000, 750.0000]}
+
+- name: Bill boundary in January 2019
+  period: 2019
+  input: *equal_bills
+  # 10 TAC 6.309(d): 8 x 125 = 1,000, below 1,200.
+  output: {tx_ceap: 1_000.0000}
+
+- name: Bill boundary in January 2020
+  period: 2020
+  input: *equal_bills
+  # 10 TAC 6.309(e): min(12 x 125, 1,600) = 1,500.
+  output: {tx_ceap: 1_500.0000}
+
+- name: Bill boundary one cent below the annual cost that exhausts the 2018 cap
+  period: 2018
+  input:
+    <<: *single
+    spm_units:
+      single: {<<: *single_spm, electricity_expense: 1_799.99}
+  # 10 TAC 6.309(d): 1,799.99 x 8 / 12 = 1,199.9933.
+  output: {tx_ceap: 1_199.9933}
+
+- name: Bill boundary at the annual cost that exhausts the 2018 cap
+  period: 2018
+  input:
+    <<: *single
+    spm_units:
+      single: {<<: *single_spm, electricity_expense: 1_800}
+  # 10 TAC 6.309(d): 1,800 x 8 / 12 = 1,200.
+  output: {tx_ceap: 1_200.0000}
+
+- name: Bill boundary one cent above the annual cost that exhausts the 2018 cap
+  period: 2018
+  input:
+    <<: *single
+    spm_units:
+      single: {<<: *single_spm, electricity_expense: 1_800.01}
+  # 10 TAC 6.309(d): min(1,800.01 x 8 / 12, 1,200) = 1,200.
+  output: {tx_ceap: 1_200.0000}

@@ -1,0 +1,16 @@
+description: Texas limits utility assistance for vulnerable households to this number of monthly bills under the Comprehensive Energy Assistance Program.
+values:
+  # Preserve all twelve bills before the first documented limit.
+  2015-01-01: 12
+  2016-12-04: 8
+  2020-01-01: 12
+
+metadata:
+  unit: /1
+  period: year
+  label: Texas CEAP vulnerable household bill limit
+  reference:
+    - title: Texas Register Nov 25, 2016 Adopted Rules - 10 TAC 6.309(d)
+      href: https://web.archive.org/web/20170906001749/https://www.sos.state.tx.us/texreg/archive/November252016/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: Texas Register Dec 27, 2019 Adopted Rules - 10 TAC 6.309
+      href: https://web.archive.org/web/20200908122559/https://www.sos.state.tx.us/texreg/archive/December272019/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html

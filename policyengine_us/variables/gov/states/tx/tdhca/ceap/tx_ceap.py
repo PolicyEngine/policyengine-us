@@ -87,16 +87,14 @@ class tx_ceap(Variable):
         )
         energy_expenses = np.sum(fuel_bills[-int(p.max_fuel_sources) :], axis=0)
 
-        # Per 10 TAC 6.309(i)(1)(B)-(C), Vulnerable Population Households
-        # can receive benefits for all remaining bills in the program year,
-        # while other households are limited to six bills. Bills are
-        # monthly, so the limit covers that share of annual energy costs. The
-        # TDHCA CEAP FAQ counts two fuels paid for one month as one
-        # month's payment, so the share applies to both fuels together.
+        # Under 10 TAC 6.309(d) effective December 4, 2016, vulnerable
+        # households could claim the eight highest bills. Annual expenses
+        # do not show which months cost most, so assume equal bills.
+        # The TDHCA FAQ counts two fuels in one month as one payment.
         vulnerable = spm_unit("tx_ceap_vulnerable_household", period)
-        bill_share = min_(p.non_vulnerable_bill_limit / MONTHS_IN_YEAR, 1)
-        payable_expenses = where(
-            vulnerable, energy_expenses, energy_expenses * bill_share
+        bill_limit = where(
+            vulnerable, p.vulnerable_bill_limit, p.non_vulnerable_bill_limit
         )
+        payable_expenses = energy_expenses * min_(bill_limit / MONTHS_IN_YEAR, 1)
 
         return where(spm_unit.any(qualified), min_(max_amount, payable_expenses), 0)
