@@ -493,12 +493,12 @@
       second_home: {members: [second], state_code: KS}
   output:
     ssi_counts_pay_by_month: [false, true]
-    # NOTE: the first home's entry gives the second $0 of countable income, so
-    # its SSI is 12 x 943. That is older than the monthly entries.
-    ssi: [1125, 11316]
-    # 9 x 66 + 3 x 68, and 6 x 67 + 3 x 70 with the minimum of 23 beside SSI
-    # from May to July. Alone, the second home gets 612.
-    snap: [798, 681]
+    # 2024: only the first claimant supplied a budget (12 x 943 - 10191).
+    # 416.1123(a): 3416 - 20 exhausts SSI May-July, leaving 9 x 943.
+    ssi: [1125.0000, 8487.0000]
+    # 9 x 66 + 3 x 68. The other home has 6 x 67 + 3 x 70 and
+    # no SNAP in the three months with 3416 unemployment and no SSI.
+    snap: [798, 612]
 
 - name: Entered countable income in the second of two homes
   period: 2024
@@ -514,8 +514,9 @@
     households: *two_kansas
   output:
     ssi_counts_pay_by_month: [true, false]
-    ssi: [11316, 1125]
-    snap: [681, 798] # as above
+    # 416.1123(a): 9 x 943 without an override, 12 x 943 - 10191 with it.
+    ssi: [8487.0000, 1125.0000]
+    snap: [612, 798] # 6 x 67 + 3 x 70, then 9 x 66 + 3 x 68
 
 # 20 CFR 416.1124(c)(12) takes no $20 off a VA pension based on need.
 - name: VA pension based on need counts in full in the months without unemployment pay
@@ -749,3 +750,12 @@
     households: *pair_homes
   output:
     ssi: [8946.0000, 8946.0000, 0.0000, 11928.0000] # same rates in reverse order
+
+- name: Dated SSI for a Kansas claimant without a supplied yearly budget
+  period: 2024
+  input:
+    people: {adult: *claimant}
+    households: *ks
+  output:
+    ssi: 8487.0000 # 9 x 943, since 3416 - 20 exceeds 943 in May-July
+    snap: 612 # 6 x 67 through September plus 3 x 70
