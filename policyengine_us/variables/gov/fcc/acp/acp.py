@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.fcc.acp.acp_first_month import acp_start
 from policyengine_us.variables.gov.fcc.acp.acp_may_2024_discount import MAY_2024
 from policyengine_us.variables.gov.fcc.ebb.ebb import (
@@ -16,6 +17,12 @@ def monthly_acp_discount(
     acp_discount = min_(monthly_cost, acp_cap)
     if month == MAY_2024:
         passed_through = spm_unit("acp_may_2024_discount", period)
+        if has_input_for_period(spm_unit.simulation, "acp_may_2024_discount", period):
+            passed_through = where(
+                reported(spm_unit, "acp_may_2024_discount", period),
+                passed_through,
+                acp_cap,
+            )
         acp_discount = min_(acp_discount, max_(passed_through, 0))
 
     if ebb_overridden:
