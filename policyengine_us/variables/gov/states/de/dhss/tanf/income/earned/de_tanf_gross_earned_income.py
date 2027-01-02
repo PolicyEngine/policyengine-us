@@ -39,8 +39,9 @@ def _parents_farm_profit(person, period):
     grown = linked_child_count(person, year, ~child)
     identified = adult & (linked | (own > grown))
     nonparent = ruled_out | (entered & (own == 0))
-    # A marriage answer identifies this pair only when they are the
-    # reporting unit's only two adults. A calculated answer can reflect
+    # A marriage answer counts here only when everybody else in the
+    # reporting unit is a dependent child. Beside a grown one it's ignored.
+    # A calculated answer can reflect
     # the very same age pairing we are trying to check.
     marriages = []
     for unit, name in (
