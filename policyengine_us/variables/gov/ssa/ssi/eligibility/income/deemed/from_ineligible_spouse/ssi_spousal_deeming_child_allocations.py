@@ -125,10 +125,15 @@ def ssi_spousal_child_allocation_total(
                 & (first[safe] != own_index)
                 & (second[safe] != own_index)
             )
-            candidates += unassigned & children[safe] & open_slot[safe]
+            # A stepchild can explain the count even with both parents recorded.
+            tied = has_spouse & ((first[safe] == spouse) | (second[safe] == spouse))
+            candidates += unassigned & children[safe] & (open_slot[safe] | tied)
             # A grown child can explain the count without an allocation.
             younger_adults += (
-                unassigned & ~children[safe] & (age - age[safe] >= PARENT_AGE_GAP)
+                unassigned
+                & ~children[safe]
+                & (open_slot[safe] | tied)
+                & (age - age[safe] >= PARENT_AGE_GAP)
             )
         covers_children = (
             (younger_adults == 0) & (candidates > 0) & (remaining >= candidates)
