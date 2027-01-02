@@ -713,3 +713,169 @@
   output:
     ar_sra_countable_income: [10134.7500, 0.0000]
     ar_sra: [0.0000, 770.0000]
+
+- <<: *case
+  name: SRA parental budget with a marked coparent and a third adult
+  input: &marked_home
+    people: &marked_people
+      a: &marked_a {<<: *student_parent, is_parent: true}
+      b: &marked_b {<<: *worker_b, age: 34, is_parent: true}
+      c: {<<: *attendee, is_parent: false}
+      d: &student_d {<<: *student_parent, age: 35, person_id: 4, is_parent: false}
+    families: &four_people
+      first: &abcd {members: [a, b, c, d]}
+    marital_units: &four_single
+      <<: *open_units
+      d: *d_return
+    tax_units:
+      a: &ac {members: [a, c]}
+      b: &b_only {members: [b]}
+      d: *d_return
+    spm_units: *four_people
+    households:
+      first: {<<: [*abcd, *house]}
+  # FSU §4.1. B earns $121,617 / 12 = $10,134.75 > 85% x $90,280 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA parental budget with a school-age child and a marked coparent
+  input:
+    <<: *marked_home
+    people: {<<: *marked_people, c: {<<: *attendee, age: 8, is_parent: false}}
+  # $121,617 > $76,738, so none of the 22 x $28 is payable.
+  output: *over_limit
+
+- <<: *case
+  name: SRA parental budget with three adults and an unidentified second parent
+  input:
+    <<: *marked_home
+    people:
+      <<: *open_people
+      b: {<<: *worker_b, age: 34, employment_income: 138_418}
+      d: {<<: *student_parent, age: 35, person_id: 4}
+  # Keep the parent result while unresolved. $138,418 / 12 > $76,738 / 12.
+  output: {ar_sra_countable_income: 11534.8333, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA parental budget with a disabled student aged 18
+  input: &older_home
+    <<: *open_home
+    people: &older_people
+      a: {<<: *marked_a, age: 43}
+      b: {<<: *marked_b, age: 42, employment_income: 110_000}
+      c: &older_c
+        <<: *attendee
+        age: 18
+        is_disabled: true
+        is_full_time_college_student: true
+        is_parent: false
+    tax_units: {a: *ac, b: *b_only}
+  # CCDF §2.2.1 includes age 18. $110,000 / 12 > 85% x $75,835.20 / 12.
+  output: &older_limit {ar_sra_countable_income: 9166.6667, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA parental budget with a disabled student aged 17
+  input:
+    <<: *older_home
+    people: {<<: *older_people, c: {<<: *older_c, age: 17}}
+  # $110,000 / 12 = $9,166.6667 > $5,371.66.
+  output: *older_limit
+
+- <<: *case
+  name: SRA parental budget with a disabled student aged 19
+  input:
+    <<: *older_home
+    people: {<<: *older_people, c: {<<: *older_c, age: 19}}
+  # CCDF §2.2.1 ends coverage before 19, so zero eligible days x $28.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA parental budget with an itemized bill and omitted days
+  input: &paid_home
+    <<: *marked_home
+    people: &paid_people
+      a: *student_parent
+      b: &working_b {<<: *worker_b, age: 34}
+      c: &closed_c {<<: *attendee, parent_2_id: 9}
+      d: &paid_d
+        age: 12
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12_000
+        ssi: 0
+    tax_units: {a: *ac, b: {members: [b, d]}}
+  # FSU §§4.1 and 4.3. B's $121,617 / 12 exceeds $76,738 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA parental budget with an itemized bill and one day
+  input:
+    <<: *paid_home
+    people: {<<: *paid_people, d: {<<: *paid_d, childcare_attending_days_per_month: 1}}
+  # One day establishes care. $121,617 / 12 = $10,134.75 > $76,738 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA parental budget with a farm and two children in care
+  input: &farm_pair
+    <<: *paid_home
+    people: &farm_people
+      <<: *paid_people
+      b: {<<: *working_b, employment_income: 0, farm_operations_income: 121_617}
+      c: *attendee
+  # FSU §4.3.6. $121,617 farm profit / 12 > $76,738 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA parental budget with a farm and only the nonattending child linked
+  input:
+    <<: *farm_pair
+    people:
+      <<: *farm_people
+      d: &no_care {<<: *paid_d, childcare_hours_per_day: 0, pre_subsidy_childcare_expenses: 0}
+  # Keep the possible parent's profit. $121,617 / 12 > $76,738 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA parental budget with a farmer ruled out by a nonresident parent
+  input:
+    <<: *farm_pair
+    people: {<<: *farm_people, c: *closed_c, d: *no_care}
+  # Only A earns countable income ($0). Pay min($1,000, 22 x $35).
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA parental budget with days omitted in one family and zero in another
+  input:
+    people:
+      <<: *paid_people
+      e: *student_parent
+      f: *working_b
+      g: *closed_c
+      h: {<<: *paid_d, childcare_attending_days_per_month: 0}
+    families: &paired
+      <<: *four_people
+      second: &efgh {members: [e, f, g, h]}
+    marital_units:
+      <<: *four_single
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      a: *ac
+      b: {members: [b, d]}
+      e: {members: [e, g]}
+      f: {members: [f, h]}
+    spm_units: *paired
+    households:
+      first: {<<: [*abcd, *house]}
+      second: {<<: [*efgh, *house]}
+  # B earns $121,617 / 12 > $76,738 / 12. H reports zero days, so
+  # only E's $0 counts and the second family gets 22 x $35.
+  output:
+    ar_sra_countable_income: [10134.7500, 0.0000]
+    ar_sra: [0.0000, 770.0000]

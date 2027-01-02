@@ -18,9 +18,17 @@ def _raises_child(person, period):
     year = period.this_year
     minor = person("is_child", year)
     # FSU §4.1 asks for the parents of the children who need the care.
-    child = person("is_ar_sra_age_eligible", period) & (
-        person("childcare_attending_days_per_month", year) > 0
+    eligible = person("is_ar_sra_age_eligible", period)
+    days = person("childcare_attending_days_per_month", year)
+    # An individual bill and hours document care when days are blank.
+    # Neither an allocated family bill nor an explicit zero days does so.
+    paid_care = (
+        ~reported(person, "childcare_attending_days_per_month", year)
+        & reported(person, "pre_subsidy_childcare_expenses", year)
+        & (person("pre_subsidy_childcare_expenses", year) > 0)
+        & (person("childcare_hours_per_day", year) > 0)
     )
+    child = eligible & ((days > 0) | paid_care)
     first, second = co_resident_parent_indices(person, year)
     unlinked_child = child & (first < 0) & (second < 0)
     custodian = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(
@@ -40,15 +48,28 @@ def _raises_child(person, period):
         ((first >= 0) & (person("parent_2_id", year) == 0))
         | ((second >= 0) & (person("parent_1_id", year) == 0))
     )
+    # A parent flag identifies the missing parent only if there is just
+    # one possible child. The attendee can be an adult at age 18.
+    possible_parent = ~minor & ~raises_child & ~child & person.spm_unit.any(open_slot)
+    parent_answer = reported(person, "is_parent", year)
+    is_parent = person("is_parent", year)
+    marked = (
+        possible_parent
+        & (person.spm_unit.sum(minor | child) == 1)
+        & parent_answer
+        & is_parent
+    )
     unresolved = (
-        ~minor
-        & ~raises_child
-        & ~open_slot
-        & (person.household.sum(~minor) == 2)
-        & person.household.any(open_slot)
+        possible_parent
+        & ~person.spm_unit.any(marked)
+        & (~parent_answer | is_parent)
         & ~reported(person, "own_children_in_household", year)
     )
-    return raises_child, linked & ~person.spm_unit.any(unresolved)
+    # Keep profits that counted through another age-eligible minor when
+    # the owner may also be a parent of the child in care (FSU §4.3.6).
+    other_parent = unresolved & (linked_child_count(person, year, minor & eligible) > 0)
+    raises_child = raises_child | marked | other_parent
+    return raises_child, linked & ~unresolved
 
 
 class ar_sra_countable_income(Variable):
