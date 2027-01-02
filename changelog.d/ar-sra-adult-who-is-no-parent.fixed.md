@@ -1,5 +1,7 @@
 Arkansas School Readiness Assistance now leaves adults identified as neither parents nor their spouses out of the income test, the family size and the work and study hours. A full-time college student stays in the family when the student is on a parent's return, or files an own return and is claimed by an identified parent. Minors who belong only to a separate group also leave the family size unless they qualify by age for care or are themselves parents. A full-time student living with her father can receive $9,240 a year for her toddler in 2026 even if he earns $90,000.
 
+In the first year after cash aid ends, the earnings test now counts only the family's share of earnings when another adult is assessed separately.
+
 Entered and calculated median incomes use the same family size. Eligible 18-year-olds in care count even when they report no children or both parents are named. In 2026, full-time school-age care pays $5,592 for one parent earning $45,000 or $5,032 for two parents earning $59,000 together.
 
 An explicit zero for monthly days still means no attendance. When monthly days are missing, the model uses weekly days or divides weekly hours by daily hours. A weekly zero means no care unless the other weekly entry is positive. With weekly hours alone, the model estimates seven-hour days up to 22 days a month. Paid care without a schedule defaults to 22 days. In 2026 a parent earning $55,000 with a toddler and an eligible 18-year-old receives $11,408 a year for three days a week of school-age care or $14,432 for full-time care.

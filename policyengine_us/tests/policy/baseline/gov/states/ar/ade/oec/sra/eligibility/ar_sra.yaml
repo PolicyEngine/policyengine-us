@@ -313,3 +313,70 @@
   # 94,627 x .68 = 64,346.36. 59,000 exceeds 85%, 29,000 exceeds 40%.
   # $35 x 22 x 12 - .04 x 29,000 = $8,080.
   output: {ar_sra: [0.0000, 8080.0000]}
+
+- <<: *case
+  name: SRA former recipient cannot qualify on her father's earnings
+  period: 2026
+  input: &former
+    <<: *home
+    people: &former_people
+      mother: &working_mother {<<: *mother, is_full_time_college_student: false, weekly_hours_worked: 8, employment_income: 5_000}
+      toddler: {<<: *child, pre_subsidy_childcare_expenses: 12_000}
+      grandfather: {<<: *earner, employment_income: 80_000}
+    spm_units:
+      one:
+        <<: *one
+        ar_was_tea_recipient: true
+        ar_months_since_tea_exit: {2026-01: 6, 2026-02: 6, 2026-03: 6, 2026-04: 6, 2026-05: 6, 2026-06: 6, 2026-07: 6, 2026-08: 6, 2026-09: 6, 2026-10: 6, 2026-11: 6, 2026-12: 6}
+        ar_tea: 0
+  # FSU 4.1.5.1: eight hours and .80 x 5,000 / 12 = 333.3333
+  # below the $513 TEA limit leave no qualifying activity.
+  output:
+    is_ar_sra_ess_eligible: {2026-01: false}
+    ar_sra: 0.0000
+
+- <<: *case
+  name: SRA former recipient qualifies on her own earnings
+  period: 2026
+  input:
+    <<: *former
+    people:
+      <<: *former_people
+      mother: {<<: *working_mother, employment_income: 16_000}
+  # FSU 4.1.5.1: .80 x 16,000 / 12 = 1,066.6667 > 513.
+  # Below 40% of 61,390.40, the full statewide rate pays 35 x 264.
+  output:
+    is_ar_sra_ess_eligible: {2026-01: true}
+    ar_sra: 9240.0000
+
+- <<: *case
+  name: SRA former recipient one cent below the monthly earnings boundary
+  input: &boundary
+    <<: *former
+    people: &boundary_people
+      <<: *former_people
+      # Exercise the share even when TEA already omits this relative by default.
+      grandfather: {<<: *earner, employment_income: {2026: 80_000}, ar_tea_gross_earned_income: 6666.6667}
+      mother: {<<: *working_mother, employment_income: {2026: 7694.88}, ar_tea_gross_earned_income: 641.24}
+  # FSU 4.1.5.1 requires more than 513 / .80 = 641.25.
+  output: {is_ar_sra_ess_eligible: false}
+
+- <<: *case
+  name: SRA former recipient exactly at the monthly earnings boundary
+  input:
+    <<: *boundary
+    people:
+      <<: *boundary_people
+      mother: {<<: *working_mother, employment_income: {2026: 7695}, ar_tea_gross_earned_income: 641.25}
+  # .80 x 7,695 / 12 = 513 does not exceed the TEA limit.
+  output: {is_ar_sra_ess_eligible: false}
+
+- <<: *case
+  name: SRA former recipient one cent above the monthly earnings boundary
+  input:
+    <<: *boundary
+    people:
+      <<: *boundary_people
+      mother: {<<: *working_mother, employment_income: {2026: 7695.12}, ar_tea_gross_earned_income: 641.26}
+  # .80 x 641.26 = 513.0080 exceeds the TEA limit.
+  output: {is_ar_sra_ess_eligible: true}

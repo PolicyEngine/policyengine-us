@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.ade.oec.sra.income.ar_sra_countable_income import (
+    _excluded_adult,
     sra_adult,
 )
 
@@ -34,6 +35,18 @@ class is_ar_sra_ess_eligible(Variable):
         # input to earned income — unearned income (pension, child support,
         # Social Security) does not count toward this specific test.
         tea_earned = spm_unit("ar_tea_countable_earned_income", period)
+        # Apply the TEA deductions only to the SRA group's share of earnings.
+        gross = person("ar_tea_gross_earned_income", period)
+        total = spm_unit.sum(gross)
+        included = ~_excluded_adult(person, period, parameters)
+        group_gross = spm_unit.sum(gross * included)
+        share = np.divide(
+            group_gross,
+            total,
+            out=np.ones_like(total, dtype=np.float64),
+            where=total != 0,
+        )
+        tea_earned = tea_earned * share
         tea_limit = parameters(period).gov.states.ar.dhs.tea.income.income_limit
         earnings_make_tea_ineligible = tea_earned > tea_limit
         year_1_active = (
