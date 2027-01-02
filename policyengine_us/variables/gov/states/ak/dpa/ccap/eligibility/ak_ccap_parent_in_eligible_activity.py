@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
     ccap_family,
     ccap_parent_activity,
@@ -31,7 +32,6 @@ class ak_ccap_parent_in_eligible_activity(Variable):
         counted = adult & (person("own_children_in_household", year) == 1)
         unlinked = (
             ~adult
-            & person("ak_ccap_child_eligible", period)
             & (person("parent_1_id", year) == 0)
             & (person("parent_2_id", year) == 0)
         )
@@ -41,7 +41,10 @@ class ak_ccap_parent_in_eligible_activity(Variable):
             & spm_unit.any(unlinked)
             & (spm_unit("spm_unit_size", year) == 3)
         )
-        required |= counted & spm_unit.project(shared)
+        # As in ccap_family, the age limits are unavailable before 2015.
+        if period.start.year >= FIRST_MODELED_YEAR and np.any(shared):
+            shared &= spm_unit.any(person("ak_ccap_child_eligible", period))
+            required |= counted & spm_unit.project(shared)
         individually_eligible = ccap_parent_activity(person, period)
         n_parents = spm_unit.sum(required)
         n_failing_parents = spm_unit.sum(required & ~individually_eligible)
