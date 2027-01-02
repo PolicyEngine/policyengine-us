@@ -55,17 +55,31 @@ def _other_parent_active(person, period, active):
     )
     linked_parent = np.zeros(person.count, dtype=bool)
     related = np.zeros(person.count, dtype=bool)
+    parent_in_marriage = np.zeros(person.count, dtype=bool)
     for index in (first, second):
         local = (index >= 0) & (units[index] == units)
         linked_parent[index[local & ~adult]] = True
         related |= local & adult & adult[index]
+        parent_in_marriage |= local & (marriages[index] == marriages)
+    working_spouse = reports_spouse & active
     beside |= (
         reports_spouse
         & (unit.sum(adult) == 2)
         & (unit.sum(reports_spouse) == 2)
-        & unit.any(linked_parent & reports_spouse & active)
-        & ~person.tax_unit.any(linked_parent)
+        & unit.any(linked_parent & reports_spouse)
+        & (unit.sum(working_spouse) - working_spouse > 0)
         & ~unit.any(related)
+    )
+    # An explicit marital pair can identify the spouse across returns even
+    # with other adults present. Check both homes and links within that pair.
+    couple = person.marital_unit
+    beside |= (
+        filer
+        & (couple.nb_persons() == 2)
+        & (couple.sum(units) == 2 * units)
+        & (couple.sum(returns) != 2 * returns)
+        & ~couple.any(parent_in_marriage)
+        & (couple.sum(active_filer) - active_filer > 0)
     )
     for own, other in ((first, second), (second, first)):
         pair = child & (own >= 0) & (other >= 0)

@@ -138,3 +138,91 @@
   output:
     wi_shares_parent_in_approved_activity:
       2026-06: [true, false, true, true, false, false, true, false, false]
+
+- name: Dated spouse repair, certified mother and working stepparent reporting each other
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &reverse_roles
+      m1: &idle_mother {<<: *certified, person_id: 1}
+      c1: *child
+      a1: &working_step {<<: *higher, person_id: 3}
+    tax_units:
+      t1: &reports {members: [m1, c1], cohabitating_spouses: true}
+      s1: &also_reports {members: [a1], cohabitating_spouses: true}
+    marital_units: &separate
+      p1: {members: [m1]}
+      k1: {members: [c1]}
+      q1: {members: [a1]}
+    spm_units: {u1: *one}
+    households: {h1: *h1}
+  output:
+    # DCF 201.039(4)(a). $30,000 / $27,320 falls in the 105% row.
+    # 12 x ($1,000 - 152 x $0.90) = $10,358.40.
+    wi_child_care_subsidies: 10358.4000
+
+- name: Dated spouse repair, certified stepparent shares a marital unit across returns
+  period: 2026
+  input:
+    people: &shared_roles {m2: *mother, c2: *child, a2: *certified}
+    tax_units:
+      t2: &return_m {members: [m2, c2]}
+      s2: &return_a {members: [a2]}
+    marital_units: &married
+      p2: {members: [m2, a2]}
+      k2: {members: [c2]}
+    spm_units: {u2: *two}
+    households: {h2: *h2}
+  output:
+    # $18,000 / $27,320 is below the fee schedule. 12 x $1,000 = $12,000.
+    wi_child_care_subsidies: 12000.0000
+
+- name: Dated spouse repair, both couples beside an idle mother with only one spouse report
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &spouse_batch
+    people: &spouse_people
+      <<: *reverse_roles
+      m2: *mother
+      c2: *child
+      a2: *certified
+      m3: *idle_mother
+      c3: *child
+      a3: *working_step
+    tax_units:
+      t1: *reports
+      s1: *also_reports
+      t2: *return_m
+      s2: *return_a
+      t3: {members: [m3, c3], cohabitating_spouses: true}
+      s3: {members: [a3], cohabitating_spouses: false}
+    marital_units:
+      <<: [*separate, *married]
+      p3: {members: [m3]}
+      k3: {members: [c3]}
+      q3: {members: [a3]}
+    spm_units: {u1: *one, u2: *two, u3: *three}
+    households: {h1: *h1, h2: *h2, h3: *h3}
+  output:
+    # One report cannot identify the working adult as the spouse. No activity, $0.
+    wi_child_care_subsidies: [10358.4000, 12000.0000, 0.0000]
+
+- name: Dated spouse repair, one report first then shared marriage then certified mother
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *spouse_batch
+    people:
+      m3: *idle_mother
+      c3: *child
+      a3: *working_step
+      m2: *mother
+      c2: *child
+      a2: *certified
+      m1: *idle_mother
+      c1: *child
+      a1: *working_step
+    spm_units: {u3: *three, u2: *two, u1: *one}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  output:
+    wi_child_care_subsidies: [0.0000, 12000.0000, 10358.4000]
