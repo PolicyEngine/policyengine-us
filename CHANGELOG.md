@@ -1,3 +1,14 @@
+## [2.306.88] - 2027-01-02
+
+### Fixed
+
+- Count Illinois AABD cash once in household benefits, SPM benefits and CBO means-tested transfers. For a single Cook County renter receiving SSI in 2026, annual household state benefits rise from $0 to $342.96. Apply the $1 monthly minimum to community awards and preserve smaller qualifying facility payments. A resident of a long-term care facility now has a personal allowance of $30 a month and no $25 income exemption. The grant adjustment and the allowances for a home stop, except in months with `ssi_temporary_institutionalization_applies` if no spouse or dependent child lives there. Spouses with one or both in a facility for good count their SSI on separate budgets.
+
+  Count a non-applying spouse's or parent's income above their own needs, excluding SSI. This stops while the relative or the applicant is in custody or lives in a long-term care facility. For a child in hospital for a whole month it goes on for now. When a child has parent IDs, count only those parents and their spouses who live with the child. Without IDs, use the SSI-ineligible parents in the same SPM unit.
+
+  An SSI medical facility entry alone means a hospital stay for a child under 18 and long-term care for an adult. A disabled 12-year-old without parents at home, with $30 of SSI in hospital in March 2026 and $994 in each other month keeps $874.33 of annual AABD cash. Entering Medicaid facility residence or institutional long-term care for March makes the award $0.
+
+
 ## [2.306.87] - 2027-01-02
 
 ### Changed
