@@ -93,6 +93,8 @@ class me_tanf_is_assistance_unit_member(Variable):
         none_here = reported(person, "own_children_in_household", year) & (
             own_children == 0
         )
+        # A household filled entirely with zeros gives no individual evidence.
+        none_here = none_here & person.household.any(~none_here)
         aging_out = (
             started_minor
             & left_school
