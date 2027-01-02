@@ -1,3 +1,16 @@
+## [2.307.14] - 2027-01-02
+
+### Fixed
+
+- Georgia TANF budgets an adult married stepparent in `parent_2_id` separately when the child is reported to live with only one parent. Every minor and dependent child in the SPM unit must have two distinct nonzero parent IDs. Every dependent child must have a resident parent who receives no SSI. No other dependent child may name the stepparent as their own parent. The remaining parent must meet citizenship rules and receive no SSI, and neither spouse may be pregnant. From 2020, an applicant family with no allocation to the stepparent must also have income before the work deduction, less care costs, below the standard of need. In 2026, $674 a month gives $2,004 a year whether the stepparent or the applicant mother earns it.
+
+  Parent entries matter. In the 2026 example with $674 in monthly stepparent wages and $175 in monthly care costs, reversing the IDs gives $2,820 instead of $2,004 a year. For a stepfamily without earnings in which neither adult is incapacitated, works at least 20 hours a week or has another qualifying connection, omitting `ga_tanf_lives_with_both_parents: false` with both adults named gives $0 instead of $2,820 a year, even when another family supplies an answer.
+
+  From 2016, Kentucky K-TAP excludes the earnings of a marked stepparent under 20 attending school when estimating income available to the family.
+
+  Another home's entries no longer change these programs' results. A Georgia family's own reported receipt counts when only another home enters enrollment, and a family without an answer about both parents keeps its own default. A Kentucky family keeps its own ages beside a home that enters monthly ages.
+
+
 ## [2.307.13] - 2027-01-02
 
 ### Fixed
