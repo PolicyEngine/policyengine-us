@@ -72,9 +72,8 @@
       <<: *people
       spouse: {<<: *spouse, disability_benefits: {2026: 4_764.01}}
   output:
-    # 4764.01 - 4764 = 0.01 but 5964 covers it. No certain budget.
-    # Only the other worker's count fixes an allocation, 5964 / 12.
-    ms_wd_ineligible_child_allocations: [0.0000, 0.0000, 0.0000, 0.0000, 497.0000, 497.0000, 0.0000, 0.0000]
+    # The smaller allocation is (5964 - 1200) / 12. The other home gets 5964 / 12.
+    ms_wd_ineligible_child_allocations: [397.0000, 397.0000, 0.0000, 0.0000, 497.0000, 497.0000, 0.0000, 0.0000]
 
 - name: Mandated support leaves one cent less than one allocation.
   period: 2026-06
@@ -107,9 +106,8 @@
       <<: *supported
       spouse: {<<: *payer, disability_benefits: {2026: 9_564.01}}
   output: &uncertain
-    # 9564.01 - 3600 > 5964. One versus two adoptions matters.
-    # Only the other worker's count fixes an allocation, 5964 / 12.
-    ms_wd_ineligible_child_allocations: [0.0000, 0.0000, 0.0000, 0.0000, 497.0000, 497.0000, 0.0000, 0.0000]
+    # 9564.01 - 3600 > 5964. Both homes have one certain child, 5964 / 12.
+    ms_wd_ineligible_child_allocations: [497.0000, 497.0000, 0.0000, 0.0000, 497.0000, 497.0000, 0.0000, 0.0000]
 
 - name: Court-ordered alimony leaves exactly one allocation.
   period: 2026-06
@@ -128,5 +126,5 @@
     people:
       <<: *supported
       spouse: {<<: *alimony, alimony_is_court_ordered: {2026: false}}
-  # 9564 - 0 > 5964, so adoption IDs are needed.
+  # Chapter 400 p. 48 excludes no agreement-only support. One child still gives 5964 / 12.
   output: *uncertain

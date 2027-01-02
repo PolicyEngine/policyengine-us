@@ -102,8 +102,8 @@
       <<: *family
       spouse: {<<: *reporter, disability_benefits: {2026: 11_928.01}}
   output:
-    # Unresolved overlap retains only the linked deduction (17400 + 11928.01 - 5964) / 12.
-    ms_wd_countable_unearned_income: [1947.0008, 1947.0008, 0, 0, 0]
+    # One linked and one certain child. (17400 + 11928.01 - 2 x 5964) / 12.
+    ms_wd_countable_unearned_income: [1450.0008, 1450.0008, 0, 0, 0]
 
 - name: An adult eleven years younger cannot explain the count.
   period: 2026-06

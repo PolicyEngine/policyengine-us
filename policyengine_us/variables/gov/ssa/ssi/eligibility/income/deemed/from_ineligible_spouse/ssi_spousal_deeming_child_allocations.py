@@ -59,15 +59,14 @@ class ssi_spousal_deeming_child_allocations(Variable):
 
 
 def ssi_spousal_child_allocation_total(
-    person, period, allocation, include_siblings=True, available_annual_income=None
+    person, period, allocation, include_siblings=True
 ):
     """Sum the children's monthly allocations from an ineligible spouse's income.
 
     Callers can supply allocations after applying their program's child
     definition, as for ssi_parental_child_allocation_total, while keeping the
     same relationship scope. A state whose rule names only the couple's
-    children passes include_siblings=False. It can supply a function returning
-    each person's annual income available for child allocations.
+    children passes include_siblings=False.
     """
     # In 416.1160(d), SSA defines an ineligible child as a co-resident
     # child, not eligible for SSI, of you, of your spouse, or 'of your
@@ -117,6 +116,7 @@ def ssi_spousal_child_allocation_total(
         candidates = np.zeros(person.count, dtype=int)
         minors = np.zeros(person.count, dtype=int)
         younger_adults = np.zeros(person.count, dtype=int)
+        grown_full = np.zeros(person.count, dtype=int)
         for member in household_member_indices(person):
             safe = np.maximum(member, 0)
             unassigned = (
@@ -135,6 +135,13 @@ def ssi_spousal_child_allocation_total(
                 unassigned
                 & ~children[safe]
                 & (open_slot[safe] | tied)
+                & (age - age[safe] >= PARENT_AGE_GAP)
+            )
+            grown_full += (
+                unassigned
+                & ~children[safe]
+                & ~open_slot[safe]
+                & ~tied
                 & (age - age[safe] >= PARENT_AGE_GAP)
             )
         covers_all = (younger_adults == 0) & (minors > 0) & (remaining >= minors)
@@ -165,6 +172,7 @@ def ssi_spousal_child_allocation_total(
         # Only a person with a co-resident spouse has income deemed, so
         # only that person's total takes their siblings.
         sibling = include_siblings & has_spouse & (shares_parent | names_parent_spouse)
+        possible = False
         if not include_siblings:
             # The spouse's row refers to the same household member.
             possible = (
@@ -180,6 +188,19 @@ def ssi_spousal_child_allocation_total(
             # A full count also identifies a child with no sibling link.
             sibling = possible & (covers_children | covers_children[safe_spouse])
             # Both birth parents may be recorded for an adopted sibling.
+            related = shares_parent | names_parent_spouse
+            full = (
+                has_spouse
+                & (child >= 0)
+                & (child != own_index)
+                & (child != spouse)
+                & children[safe]
+                & ~open_slot[safe]
+                & ~named
+                & ~named_spouse
+                & (related | related[safe_spouse])
+                & (candidates == 0)
+            )
             sibling |= (
                 has_spouse
                 & children[safe]
@@ -190,6 +211,9 @@ def ssi_spousal_child_allocation_total(
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
+        if not include_siblings:
+            # A count covering every candidate also reaches another return.
+            presumed |= possible & (covers_children | covers_children[safe_spouse])
         counts = (
             (child >= 0)
             & (child != own_index)
@@ -200,7 +224,7 @@ def ssi_spousal_child_allocation_total(
         if not include_siblings:
             # A minor without a sibling link can also fill the reported
             # count. Never allocate again for a child already counted.
-            unknown = possible & ~counts
+            unknown = (possible | full) & ~counts
             equal &= ~unknown | (unresolved == 0) | (common_cents == annual_cents[safe])
             common_cents = where(unknown, annual_cents[safe], common_cents)
             unresolved += unknown
@@ -210,8 +234,15 @@ def ssi_spousal_child_allocation_total(
         partial = (
             (younger_adults == 0)
             & (remaining > 0)
-            & (remaining < candidates)
-            & (candidates == unresolved)
+            & (
+                ((remaining < candidates) & (candidates == unresolved))
+                | (
+                    (candidates == 0)
+                    & (grown_full == 0)
+                    & (remaining < minors)
+                    & (minors == unresolved)
+                )
+            )
         )
         single = partial & (remaining[safe_spouse] <= 0)
         count = where(single & equal, remaining, 0)
@@ -231,13 +262,11 @@ def ssi_spousal_child_allocation_total(
             | (partial & ~partial[safe_spouse] & (remaining[safe_spouse] > 0))
             | (~partial & partial[safe_spouse] & (remaining > 0))
         )
-        if available_annual_income is not None and np.any(uncertain):
+        if np.any(uncertain):
             minimum = np.maximum(worker_sure, spouse_sure)
             guaranteed = np.zeros(person.count)
             for rank, cents in enumerate(np.sort(candidate_cents, axis=0)):
                 guaranteed += where(uncertain & (rank < minimum), cents, 0)
-            income_cents = np.rint(available_annual_income()[safe_spouse] * 100)
-            covered = guaranteed + np.rint(total * MONTHS_IN_YEAR * 100) >= income_cents
-            deduction = where(uncertain & covered, guaranteed, deduction)
+            deduction = where(uncertain, guaranteed, deduction)
         total += deduction / (100 * MONTHS_IN_YEAR)
     return total
