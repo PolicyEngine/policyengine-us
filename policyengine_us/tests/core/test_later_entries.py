@@ -995,3 +995,24 @@ def test_hbwd_copied_months_after_a_year_fills_remaining_months():
     # The first two months keep $501. The other ten get $5,009.98 / 10,
     # less than $501 even though each share rounds to $501.00.
     assert simulation.calculate("il_hbwd_premium", YEAR).tolist() == [2 * 13 + 10 * 6]
+
+
+@pytest.mark.parametrize("charge, payment", [(-0.0, 2_210.0000), (0.0, 1_105.0000)])
+def test_delaware_list_charge(charge, payment):
+    def child(age):
+        return {
+            "age": {YEAR: age},
+            "is_tax_unit_dependent": {YEAR: True},
+            "childcare_hours_per_day": {YEAR: 8},
+        }
+
+    parent = {"age": {YEAR: 35}, WAGES: {YEAR: 24_000}}
+    records = families("DE", {"parent": parent, "younger": child(3), "older": child(4)})
+    unit = records["spm_units"]["home_0"]
+    records["tax_units"] = {"home_0": dict(unit)}
+    unit["spm_unit_pre_subsidy_childcare_expenses"] = {YEAR: 12_000}
+    simulation = Simulation(situation=records)
+    simulation.set_input("pre_subsidy_childcare_expenses", YEAR, [0.0, 5_000.0, charge])
+    # No copay at $24,000. Each billed preschooler gets $255 x 52 / 12 = $1,105.
+    # -0.0 leaves the second bill unknown ($2,210 total), +0.0 means free care.
+    assert simulation.calculate("de_poc", MONTHS[0]).tolist() == [payment]
