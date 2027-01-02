@@ -10,7 +10,11 @@ With one different parent named per child and no counts or other links, two retu
 
 Incomplete entries can still hide a fee. With one count and no parent IDs, Head Start can waive both sisters’ fees in 2025 even though the sister earning $54,000 owes $903.60. A shared parent would make $0 correct.
 
-D.C. uses the entered monthly income for eligibility and fees when no one outside the applicant family reports earnings. In 2026 a student parent reporting $3,500 a month pays $417.60 a year for ten full days a month. If the student earns $18,000 and a grandparent earns the remaining $24,000, the student pays $0. Enter individual earnings to separate their incomes.
+Adults whom the applicant claims as dependents count in the family size. The family also includes children claimed by the other parent. When two parents each count both children and only one child attends care, they share the fee and either parent’s waiver. The model treats an unmarried partner who is the other caregiver as a domestic partner.
+
+The model uses the entered monthly income for the applicant family. It uses individual incomes instead when the entry equals the whole home's income. In 2026 a student parent reporting $3,500 a month pays $417.60 a year for ten full days a month. If the student earns $18,000 and a grandparent earns the remaining $24,000, the student pays $0.
+
+For two identified families, individual earnings separate their incomes. Without individual earnings, the model charges one combined fee. Two student sisters reporting $5,000 a month together in 2026 pay $537.60 a year for ten full days a month per child. Their actual fees depend on how they divide the income.
 
 When each adult counts one child but no one names a parent, the combined fee can be $1,179.60 in 2025 for sisters who owe $1,167.60. With one parent named per child and the shared parent missing, half siblings can pay $867.60 in 2026 or $906 when a waiver should reduce the latter fee to $0. A dependent student without a link or child count can leave a $584.40 fee in 2025 despite a domestic violence waiver. Enter both parent IDs for each child, or the student’s own-child count when it identifies the other parent.
 
