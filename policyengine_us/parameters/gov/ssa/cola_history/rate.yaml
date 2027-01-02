@@ -51,20 +51,23 @@ values:
   2023-12-01: 0.032
   2024-12-01: 0.025
   2025-12-01: 0.028
+  2026-12-01: 0.036
 metadata:
   unit: /1
   label: Social Security historical statutory COLA rate
   economy: false
   historical_start: 1975-06-01
-  historical_end: 2025-12-01
+  historical_end: 2026-12-01
   reference:
     - title: Social Security Cost-Of-Living Adjustments
       href: https://www.ssa.gov/OACT/COLA/colaseries.html
+    - title: 2027 Cost-of-Living Adjustment (COLA) Fact Sheet
+      href: https://www.ssa.gov/news/en/cola/factsheets/2027.html
 documentation: |
   Dates are effective benefit months, not payment months. The June 1975-1982
   adjustments were first paid in July of the same year; adjustments from
   December 1983 were first paid the following January. There was no December
   1982 or June 1983 adjustment. Explicit zero entries retain the 2009, 2010,
   and 2015 determinations. December 1999 includes the statutory correction to
-  2.5 percent. This audited series ends with December 2025, first paid January
-  2026; later payment-year rates use the existing gov.ssa.uprating schedule.
+  2.5 percent. This audited series ends with December 2026, first paid January
+  2027; later payment-year rates use the existing gov.ssa.uprating schedule.

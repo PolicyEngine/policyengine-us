@@ -133,17 +133,21 @@ def test_audited_history_timing_corrected_1999_and_future_horizon(parameters):
     assert apply_colas("1000", 2057, "2059-01", events) >= D("1000")
 
 
-def test_canonical_history_stops_before_projected_2027_check(parameters):
-    # Canonical authored history ends December2025. January2027 uses runtime
-    # Q3 levels317.265 and328.746, giving a statutory rounded rate3.6%.
+def test_canonical_history_stops_before_projected_2028_check(parameters):
+    # Canonical authored history ends December 2026 (3.6%, first paid January
+    # 2027). January 2028 uses runtime Q3 levels 328.746 and 336.945, giving a
+    # statutory rounded rate of 2.5%.
     assert (
         str(parameters.gov.ssa.cola_history.rate.metadata["historical_end"])
-        == "2025-12-01"
+        == "2026-12-01"
     )
-    events = read_parameter_events(parameters, 2027)
-    projected = next(event for event in events if event.payment_month == "2027-01")
-    assert projected.effective_month == "2026-12"
-    assert projected.rate == D(".036")
+    events = read_parameter_events(parameters, 2028)
+    by_payment = {event.payment_month: event for event in events}
+    assert by_payment["2027-01"].effective_month == "2026-12"
+    assert by_payment["2027-01"].rate == D(".036")
+    projected = by_payment["2028-01"]
+    assert projected.effective_month == "2027-12"
+    assert projected.rate == D(".025")
 
 
 def test_projection_explicitly_rejects_after_runtime_frozen_horizon(parameters):

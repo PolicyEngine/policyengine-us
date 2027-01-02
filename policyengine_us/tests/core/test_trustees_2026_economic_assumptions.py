@@ -821,14 +821,15 @@ def test_cola_lever_reads_the_new_path():
         for event in cola_events(_reformed(), COLA_THROUGH)
         if event["source"] == "gov.ssa.uprating"
     }
-    assert sorted(reformed) == list(range(2027, COLA_THROUGH + 1))
+    # The December 2026 historical COLA covers the January 2027 payment.
+    assert sorted(reformed) == list(range(2028, COLA_THROUGH + 1))
 
     def default_uprating(year):
         return _value(system.parameters, UPRATING, year)
 
     for year, rate in reformed.items():
         assert rate == _cola_rate(_tr_uprating, year), year
-    assert reformed[2027] == _cola_rate(default_uprating, 2027)
+    assert reformed[2028] == _cola_rate(default_uprating, 2028)
     assert reformed[2029] != _cola_rate(default_uprating, 2029)
 
 

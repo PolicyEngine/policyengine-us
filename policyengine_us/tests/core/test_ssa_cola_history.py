@@ -20,9 +20,9 @@ def test_history_preserves_effective_dates_payment_timing_and_correction():
     history = ParameterNode("cola_history", directory_path=str(history_path))
     events = {event.instant_str: event.value for event in history.rate.values_list}
 
-    assert len(events) == 51
+    assert len(events) == 52
     assert min(events) == "1975-06-01"
-    assert max(events) == "2025-12-01"
+    assert max(events) == "2026-12-01"
     assert "1982-12-01" not in events
     assert "1983-06-01" not in events
     assert history("1982-06-01").effective_month == 6
