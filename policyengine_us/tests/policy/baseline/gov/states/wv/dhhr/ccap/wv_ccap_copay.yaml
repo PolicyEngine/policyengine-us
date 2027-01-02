@@ -195,7 +195,7 @@
     # Family size 5, FPL ratio = 2_500 / 3_048.33 = 0.8201.
     # Appendix A 5-person "90%" row daily fee = $2.50/child.
     # 4 eligible children × 22 monthly days = 88 monthly days.
-    # Three-child cap scales billed days by 3/4: 88 × 3/4 = 66.
+    # The three youngest attend 3 × 22 = 66 days.
     # copay = $2.50 × 66 = $165.
     wv_ccap_copay: 165
 

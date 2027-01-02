@@ -464,7 +464,8 @@
     people: &unlinked_workers
       <<: *sibling_workers
       a: {age: 38, employment_income: 48_000, person_id: 1}
-  # With no link, 3.111(J)(1) treats the teen as a sibling. On $4,000,
+  # With no parent entry, the model takes the teen for a sibling, whose
+  # wages 3.111(J)(1) leaves out. On $4,000,
   # floor($40 + 14% x ($4,000 - FPG)) gives $289 then $281 in October.
   # $9,600 - 9 x $289 - 3 x $281 = $6,156.
   output:
