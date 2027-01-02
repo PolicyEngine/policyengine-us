@@ -64,6 +64,7 @@ def _raises_child(person, period):
     marked = (
         possible_parent
         & (person.spm_unit.sum(minor | child) == 1)
+        & (linked_child_count(person, year) == 0)
         & parent_answer
         & is_parent
     )
