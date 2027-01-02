@@ -75,6 +75,16 @@ def family_fees(spm_unit, period, parameters, fees):
     siblings = one_each & ~unit.any(child & (first | second))
     if siblings.any():
         siblings &= sibling_caregivers(person, period, caregiver)
+    # A count of one does not identify a missing second parent. Without
+    # adult links, keep the original schedule for these unresolved returns.
+    unlinked_adults = two_returns & ~unit.any(~child & (first | second))
+    one_link_each = (unit.sum(child & (first ^ second)) == 2) & (
+        unit.sum(caregiver & (linked_child_count(person, period, child) == 1)) == 2
+    )
+    uncertain = unlinked_adults & (
+        (one_each & ~unit.any(first | second))
+        | (one_link_each & unit.any(counted) & ~unit.any(own_children > 1))
+    )
     if head_start.any():
         # Two returns with one child each can describe sisters or the
         # parents of both children. Keep the combined schedule until a
@@ -84,7 +94,7 @@ def family_fees(spm_unit, period, parameters, fees):
             & (unit.sum(head_start) == 1)
             & ~unit.any(first | second | counted)
         )
-        head_start = head_start & ~unclear
+        head_start = head_start & ~unclear & ~uncertain
     reported = (
         head_start
         | ((child | caregiver) & person("is_experiencing_domestic_violence", year))
@@ -117,12 +127,22 @@ def family_fees(spm_unit, period, parameters, fees):
             & (linked_child_count(person, period, ~child) == 0)
         )
     )
-    # With no counts or adult links, keep the joint schedule on two returns.
-    incomplete = (
-        (both | (two_returns & ~unit.any(counted | (~child & (first | second)))))
-        & (unit.sum(child & (first ^ second)) == 2)
-        & (unit.sum(caregiver & (linked_child_count(person, period, child) == 1)) == 2)
+    # An unlinked dependent student may be the other parent or a relative.
+    # Keep the original family size until a link or count settles it.
+    possible_parent = (
+        (unit.nb_persons() == 3)
+        & unit.any(child & (first ^ second))
+        & unit.any(
+            dependent_adult
+            & person("is_full_time_student", year)
+            & ~counted
+            & ~first
+            & ~second
+        )
     )
+    # With no counts or adult links, keep the joint schedule on two returns.
+    incomplete = one_link_each & (both | (unlinked_adults & ~unit.any(counted)))
+    incomplete |= uncertain | possible_parent
     remaining = caregiver & separate & (settled | siblings) & ~shared & ~incomplete
     if not remaining.any():
         return result

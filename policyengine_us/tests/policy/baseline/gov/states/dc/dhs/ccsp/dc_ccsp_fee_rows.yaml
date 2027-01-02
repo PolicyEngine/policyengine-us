@@ -1263,3 +1263,46 @@
   # Sisters pay 10 × $9.73. The student's $48,000 / $21,150 = 227.0%,
   # so the student pays 10 × $5.33 despite the lower annual wages.
   output: {dc_ccsp_copay: {2025-01: [97.3000, 53.3000]}}
+
+- name: A missing shared parent leaves the two partial links on the joint schedule
+  keywords: &missing_parent [dc-missing-parent]
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &missing_shared
+    <<: *partial_links
+    people: &missing_people
+      <<: *partial_people
+      sister1: {<<: *first_adult, employment_income: 14000, own_children_in_household: 1}
+      sister2: {<<: *second_adult, employment_income: 60000, own_children_in_household: 1}
+  # §§2.5.5 and 5.1. $74,000 / $33,000 = 224.2%. 120 × ($5.33 + $1.90).
+  output: {dc_ccsp_copay: 867.6000}
+
+- name: Naming both nonresident parents establishes separate families instead
+  keywords: *missing_parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *missing_shared
+    people:
+      <<: *missing_people
+      pupil1: {<<: *older, parent_2_id: 8}
+      baby2: *other_baby
+  # §5.1. $14,000 < 150% × $21,640. $60,000 / $21,640 = 277.3%.
+  # Only the second family pays 120 × $9.73.
+  output: {dc_ccsp_copay: 1167.6000}
+
+- name: A second parent ID gives the dependent student's family its waiver
+  keywords: *missing_parent
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_home
+    people:
+      mother: {<<: *working, employment_income: 55500}
+      father: {<<: *student, is_tax_unit_dependent: true, own_children_in_household: 0, is_experiencing_domestic_violence: true}
+      baby: {<<: *one_link, parent_2_id: 4}
+    tax_units:
+      first: {members: *trio}
+  # §§2.5.5 and 5.2. $55,500 / $26,650 = 208.3%. The other parent's
+  # domestic violence waiver removes 120 × $4.87 = $584.40.
+  output: {dc_ccsp_copay: 0.0000}

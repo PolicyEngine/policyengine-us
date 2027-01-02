@@ -12,4 +12,6 @@ Incomplete entries can still hide a fee. With one count and no parent IDs, Head 
 
 D.C. uses the entered monthly income for eligibility and fees when no one outside the applicant family reports earnings. In 2026 a student parent reporting $3,500 a month pays $417.60 a year for ten full days a month. If the student earns $18,000 and a grandparent earns the remaining $24,000, the student pays $0. Enter individual earnings to separate their incomes.
 
-Other incomplete entries can still change annual fees. Without parent links, a waiver can leave sisters paying $0 when one owes $938.40. Half siblings whose shared parent is missing can pay $868.80 despite a family waiver. A dependent student who is the other parent can be left out of a waiver, leaving $903.60 payable. Enter both parent IDs for each child.
+When each adult counts one child but no one names a parent, the combined fee can be $1,179.60 in 2025 for sisters who owe $1,167.60. With one parent named per child and the shared parent missing, half siblings can pay $867.60 in 2026 or $906 when a waiver should reduce the latter fee to $0. A dependent student without a link or child count can leave a $584.40 fee in 2025 despite a domestic violence waiver. Enter both parent IDs for each child, or the student’s own-child count when it identifies the other parent.
+
+The income test can still combine two applicants’ earnings. In 2026 this can leave a $1,800 annual fee instead of $0 when one family exceeds the entry ceiling.
