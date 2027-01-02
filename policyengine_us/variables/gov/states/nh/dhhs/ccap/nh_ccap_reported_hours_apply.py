@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_filers_are_parents import (
-    nh_ccap_filers_are_parents,
+    calculated_filers_are_parents,
 )
 
 
@@ -41,7 +41,7 @@ def reported_hours_apply(spm_unit, period, parameters):
         period,
         parameters,
         "nh_ccap_reported_hours_apply",
-        nh_ccap_reported_hours_apply.formula,
+        calculated_reported_hours_apply,
     )
 
 
@@ -75,30 +75,32 @@ class nh_ccap_reported_hours_apply(Variable):
     reference = "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     def formula(spm_unit, period, parameters):
-        from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level import (
-            NHCCAPServiceLevel,
-        )
+        return calculated_reported_hours_apply(spm_unit, period, parameters)
 
-        p = parameters(period).gov.states.nh.dhhs.ccap
-        person = spm_unit.members
-        year = period.this_year
-        is_self_employed, cents = _self_employment(person, period, parameters)
-        # He-C 6910.07(o)(2): weekly net income over the federal minimum wage,
-        # rounded up. One cent a year is 0.00003 hours, so six decimals keep it.
-        monthly_income = cents / 100 / MONTHS_IN_YEAR
-        weekly_income = monthly_income / p.cost_share.weeks_per_month
-        hours = weekly_income / parameters(period).gov.dol.minimum_wage
-        level = p.service_level.authorized_hours.calc(
-            max_(np.ceil(np.round(hours, 6)), 0)
-        )
-        falls_short = is_self_employed & (level != NHCCAPServiceLevel.FULL_TIME.index)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
-        has_shortfall = spm_unit.any(is_head_or_spouse & falls_short)
-        filers_are_parents = _monthly_flag(
-            spm_unit,
-            period,
-            parameters,
-            "nh_ccap_filers_are_parents",
-            nh_ccap_filers_are_parents.formula,
-        )
-        return filers_are_parents & ~has_shortfall
+
+def calculated_reported_hours_apply(spm_unit, period, parameters):
+    from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level import (
+        NHCCAPServiceLevel,
+    )
+
+    p = parameters(period).gov.states.nh.dhhs.ccap
+    person = spm_unit.members
+    year = period.this_year
+    is_self_employed, cents = _self_employment(person, period, parameters)
+    # He-C 6910.07(o)(2): weekly net income over the federal minimum wage,
+    # rounded up. One cent a year is 0.00003 hours, so six decimals keep it.
+    monthly_income = cents / 100 / MONTHS_IN_YEAR
+    weekly_income = monthly_income / p.cost_share.weeks_per_month
+    hours = weekly_income / parameters(period).gov.dol.minimum_wage
+    level = p.service_level.authorized_hours.calc(max_(np.ceil(np.round(hours, 6)), 0))
+    falls_short = is_self_employed & (level != NHCCAPServiceLevel.FULL_TIME.index)
+    is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    has_shortfall = spm_unit.any(is_head_or_spouse & falls_short)
+    filers_are_parents = _monthly_flag(
+        spm_unit,
+        period,
+        parameters,
+        "nh_ccap_filers_are_parents",
+        calculated_filers_are_parents,
+    )
+    return filers_are_parents & ~has_shortfall
