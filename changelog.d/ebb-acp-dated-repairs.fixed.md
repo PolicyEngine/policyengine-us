@@ -2,10 +2,10 @@ Use each household's own annual net broadband cost and qualifying month for EBB 
 
 Identical entries can still describe different families. For Tribal households with December SNAP, earlier results sometimes matched the correct annual amount only because another household supplied the missing entry.
 
-- With January enrollment, 2021 EBB can fall from the correct $600 to $75 and 2022–2023 ACP from $900 to $75. Enter ebb_first_month=1 or acp_first_month=1.
+- With January enrollment, 2021 EBB can fall from the correct $600 to $75 and 2022–2023 ACP from $900 to $75. Outside Tribal lands the same omission lowers 2021 EBB from $400 to $50 and 2022-2023 ACP from $360 to $30. Enter ebb_first_month=1 or acp_first_month=1.
 - An unreported 2023 Pell Grant can reduce ACP from the correct $900 to $75. Supply pell_grant or the college facts that establish eligibility.
 - A migratory child outside school can raise 2023 ACP from the correct $75 to $900. Enter is_in_k12_school=false.
-- For a child attending school with independent meal approval left blank beside another household's approval, 2022 or 2023 ACP can fall from the correct $900 to $75. Enter is_approved_for_free_or_reduced_price_school_meals=true.
+- For a child with independent meal approval, or a child in a Community Eligibility Provision school, 2022 or 2023 ACP can fall from the correct $900 to $75 on Tribal lands or from $360 to $30 elsewhere, if approval is left blank beside another household's approval. Enter is_approved_for_free_or_reduced_price_school_meals=true.
 
 If the provider passed through nothing in May 2024, a blank beside another household's May discount can raise annual ACP from the correct $300 to $335 on Tribal lands or from $120 to $134 elsewhere. Enter acp_may_2024_discount=0.
 
@@ -16,4 +16,10 @@ For the January 15, 2027 repairs, annual totals still cannot show when prices ch
 
 Monthly bills alone can also leave 2025 Lifeline at $0 instead of $111 for twelve $50 bills. Enter broadband_cost=600.
 
-Annual EBB and ACP eligibility still can miss a family's only qualifying Pell Grant or school meal approval when another household supplies Pell or attendance information. Entries for TANF, Head Start, SNAP, SSI or WIC can still obscure another household's benefit timing.
+Three combinations of entries affect households with a gross bill or a blank meal approval.
+
+- Beside a net bill and zero TANF or SNAP, a household first receiving SNAP in December 2022 now gets $75 on Tribal lands or $30 elsewhere instead of $0. With only the zero benefit entered next door, the same correction reduces $900 to $75 or $360 to $30.
+- Beside reported meal approval and household meal category, January and July TANF give $360 of 2023 ACP outside Tribal lands. April and July TANF give $270 instead of $360.
+- Beside a net bill, first SNAP in February 2024 with no May discount can raise ACP from $0 to $300 on Tribal lands or $120 elsewhere. Enrollment by February 7 warrants $225 or $90. First qualification after February 7 warrants $0. Enter is_acp_eligible for every household to flag those excluded by the cutoff.
+
+Annual EBB and ACP eligibility still can miss a family's only qualifying Pell Grant or school meal approval when another household supplies Pell, attendance or meal approval information. Entries for TANF, Head Start, SNAP, SSI or WIC can still obscure another household's benefit timing.
