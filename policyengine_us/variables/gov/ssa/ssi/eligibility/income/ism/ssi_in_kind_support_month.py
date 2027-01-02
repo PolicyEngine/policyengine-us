@@ -214,11 +214,12 @@ class ssi_in_kind_support_restart_schedule(Variable):
         return _calculate_stops(person, period, parameters, explicit=True)
 
 
-def _parental_inside_counts(person, period):
-    uncertain = _ssi_resident_parent_status(person, period)[1]
-    away = person("ssi_lives_in_another_persons_household", period)
+def _parental_inside_counts(person, income_month):
+    """Use the household in the month of receipt, including prior-year months."""
+    uncertain = _ssi_resident_parent_status(person, income_month)[1]
+    away = person("ssi_lives_in_another_persons_household", income_month)
     unit_without_parent = ~person.tax_unit.any(
-        person("is_ssi_ineligible_parent", period.this_year)
+        person("is_ssi_ineligible_parent", income_month.this_year)
     )
     return (away & ~uncertain) | unit_without_parent
 
