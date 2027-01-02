@@ -365,7 +365,15 @@ def get_wa_pregnancy_income_members(person, period, parameters):
         return partner, partner
     couple = person.spm_unit("wa_tanf_two_member_couple", period.this_year)
     spouse = couple != couple.possible_values.NONE
-    return partner & ~spouse, partner & spouse
+    # If the applicant cannot receive TANF or SFA, keep a possible RCA
+    # recipient in the unit used for the payment standard.
+    eligible = person("wa_tanf_immigration_status_eligible", period) | person(
+        "wa_sfa_immigration_status_eligible", period
+    )
+    applicant_eligible = person.spm_unit.any(
+        person("is_pregnant", period.this_year) & eligible
+    )
+    return partner & ~spouse & applicant_eligible, partner & spouse
 
 
 def get_wa_income_left_out(person, period, parameters):
