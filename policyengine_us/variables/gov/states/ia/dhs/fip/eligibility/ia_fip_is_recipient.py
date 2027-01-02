@@ -14,7 +14,8 @@ class ia_fip_is_recipient(Variable):
         "person was ineligible. In the month being tested, true marks the unit as a "
         "current recipient for the resource limit, as is_tanf_enrolled does. In the "
         "month before the month of application, true gives an applicant unit the "
-        "recipient resource limit. The income tests read only is_tanf_enrolled."
+        "recipient resource limit. When enrolled families are budgeted separately, "
+        "current receipt identifies which family skips the initial net income test."
     )
     definition_period = MONTH
     reference = (

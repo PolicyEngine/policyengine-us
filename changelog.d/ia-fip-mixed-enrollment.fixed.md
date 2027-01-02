@@ -1,0 +1,1 @@
+Iowa's Family Investment Program now applies income and resource tests separately to applicants sharing a home with recipients. When only household enrollment is known, it keeps one budget for the household.
