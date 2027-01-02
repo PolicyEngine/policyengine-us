@@ -1171,3 +1171,57 @@
   output:
     medicaid_household_size: [2, 1, 3, 1, 2, 2]
     medicaid: [7266.6659, 0.0000, 0.0000, 0.0000, 7266.6659, 5742.4732]
+
+- name: A student on the listed parent's return has siblings living with both parents
+  period: 2026
+  input: &siblings_home
+    people: &student_family
+      grandparent: {<<: *grandparent, age: 61, employment_income: 17000}
+      parent: {<<: *parent, age: 40, employment_income: 21500}
+      student: *student
+      younger: &younger {<<: *child, person_id: 4, parent_2_id: 6, age: 4}
+      older: {<<: *younger, person_id: 5, age: 6}
+      other: {person_id: 6, age: 38, employment_income: 33500, is_tax_unit_head: true}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      student: {members: [student]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+      other: {members: [other]}
+    tax_units:
+      first: {members: [grandparent, parent, student, younger, older]}
+      second: {members: [other]}
+    families: &student_members
+      home: {members: [grandparent, parent, student, younger, older, other]}
+    spm_units: *student_members
+    households:
+      home: {members: [grandparent, parent, student, younger, older, other], state_code: PA}
+  # 42 CFR 435.603(f)(1)-(3). The parent claims all three children.
+  # The younger two count both parents and each other. 21,500 + 33,500
+  # = 55,000 exceeds both 33,000 x 162% = 53,460 and 33,000 x 138% = 45,540.
+  output: &two_parents
+    people:
+      parent: {medicaid_household_size: 4}
+      student: {medicaid_household_size: 4}
+      younger: &both_parents {medicaid_tax_dependent_exception_living_with_both_parents: true, medicaid_household_size: 4, medicaid_household_income: 55000.0000, medicaid: 0.0000}
+      older: *both_parents
+
+- name: At 18 the student still counts in each younger sibling's household
+  period: 2026
+  input:
+    <<: *siblings_home
+    people: {<<: *student_family, student: {<<: *student, age: 18}}
+  # For five, 38,680 x 138% < 55,000 < 38,680 x 162%. Only the
+  # four-year-old qualifies of these two. 5,126.28 x 16,486/15,474 x 13,082/12,442.
+  output:
+    people:
+      younger: {medicaid_household_size: 5, medicaid: 5742.4732}
+      older: {medicaid_household_size: 5, medicaid: 0.0000}
+
+- name: At 20 the student still shares the return but not the siblings' household
+  period: 2026
+  input:
+    <<: *siblings_home
+    people: {<<: *student_family, student: {<<: *student, age: 20}}
+  output: *two_parents

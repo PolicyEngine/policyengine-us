@@ -98,8 +98,13 @@ def listed_student_household(person, period, values, household):
     )
     new_return = parent | claimed
     unique = person.tax_unit.sum(parent) == 1
+    # Under 42 CFR 435.603(f)(2)(ii) a younger sibling still counts
+    # on the return but uses both parents for their own household.
+    both_parents = person(
+        "medicaid_tax_dependent_exception_living_with_both_parents", period
+    )
     return where(
-        unique & person.tax_unit.any(student) & new_return,
+        unique & person.tax_unit.any(student) & new_return & ~both_parents,
         person.tax_unit.sum(values * new_return),
         household,
     )

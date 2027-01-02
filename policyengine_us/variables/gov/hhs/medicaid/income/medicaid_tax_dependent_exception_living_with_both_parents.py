@@ -74,6 +74,9 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             & joint[first]
             & person.tax_unit("medicaid_expects_to_file", period)[first]
         )
+        # A listed parent can claim the child on their own return even
+        # though the original return named neither parent as its filer.
+        listed_claim = person("medicaid_claimed_by_listed_parent", period)
         # A known claiming tax unit elsewhere claims the child by a parent when
         # a co-resident parent is its head or spouse.
         tax_unit_id = person.tax_unit("tax_unit_id", period)
@@ -99,7 +102,7 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
                 claimed_child
                 | (
                     person("medicaid_non_filer_child_age_eligible", period)
-                    & claimed_elsewhere_by_parent
+                    & (claimed_elsewhere_by_parent | listed_claim)
                 )
             )
             & two_parents
