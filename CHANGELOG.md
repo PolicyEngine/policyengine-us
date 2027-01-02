@@ -1,3 +1,10 @@
+## [2.306.80] - 2027-01-02
+
+### Fixed
+
+- Use each person's age in the month of care, where it is entered, for Oregon ERDC eligibility, filing group membership and provider rates. Otherwise the yearly age still counts. A child who turns 13 later in the year can still qualify at age 12.
+
+
 ## [2.306.79] - 2027-01-02
 
 ### Fixed
