@@ -1,3 +1,18 @@
+## [2.306.110] - 2027-01-02
+
+### Fixed
+
+- Fixed HUD income limits, income factors and housing assistance when family size is blank, including when another family enters a size. Foster children and foster adults who are entered as such no longer count in the inferred family size. A placement that isn't entered still counts, which can add up to $2,130 a year in the tested households. Bedroom counts and payment standards stay the same.
+- From January 2018, Louisiana cash aid (FITAP) leaves out support that belongs to a brother or sister outside the grant and counts an included child's entered share, whoever holds it.
+
+  In 2026, when an excluded sibling receives $180 a month, a parent and child with no other income get $4,512 a year if it all belongs to that sibling, $3,312 if $100 belongs to the younger child and $2,352 if all $180 belongs to the child. Enter the yearly share on the beneficiary as `child_support_for_beneficiary`. Only families with multiple holders need to enter `child_support_holder_id`. Support a parent holds for an excluded sibling does not reduce the grant once it is entered on that sibling as `child_support_for_beneficiary`. Without that entry all of it counts. When a parent holds the support of a child on SSI, entering both the parent's flag and the child's share excludes it once. A grown brother or sister holding it should enter the child's share and no flag.
+- From January 2018, Louisiana's cash assistance program (FITAP) excludes family members without the required immigration status when calculating grant size. A parent's income still counts, but that of a brother or sister without the status usually does not. In 2026, an undocumented parent with a citizen child and no income receives $2,928 a year instead of $4,512. When the model counts an undocumented adult with $180 a month of countable income as a possible parent, a parent and child can receive $2,352 instead of $4,512 a year until both of the child's parent IDs rule that adult out.
+
+  A shared parent ID identifies a sibling even if the sibling files the tax return and the other parent is unknown. A family whose only children lack qualifying status receives no grant unless it qualifies through pregnancy. Caretakers of children on SSI keep their separate eligibility rule.
+
+  In 2026, missing parent IDs can leave an aunt with $180 in monthly pension income at $768 a year instead of $2,928. An unrelated adult or grown sibling mistaken for a second parent can leave a family at $2,352 instead of $4,512. Enter both parent IDs to rule out those adults. An unidentified 17-year-old parent with $180 in monthly survivor benefits can receive $2,928 instead of $768. A parent ID or an own-child count identifies that parent. The separate SSI exclusion dates to February 2000.
+
+
 ## [2.306.109] - 2027-01-02
 
 ### Fixed
