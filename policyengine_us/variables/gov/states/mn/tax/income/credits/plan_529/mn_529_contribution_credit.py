@@ -97,7 +97,7 @@ def own_dependents(tax_unit, period):
         | (person("partnership_income", period) != 0)
         | (person("capital_gains", period) != 0)
         | (person("taxable_ira_distributions", period) != 0)
-        | (person("unemployment_compensation", period) != 0)
+        | (person("total_unemployment_compensation", period) != 0)
     )
     outside_adult = ~candidate & ~person("is_child", period) & outside_income
     first, second = tax_unit_parent_indices(person, period)
