@@ -89,6 +89,10 @@ def parent_by_count(person, period, child, linked, first, second):
     index = np.arange(person.count)
     linked_outside = person.filled_array(False)
     possible_grown = np.zeros(person.count, dtype=int)
+    possible_sibling = np.zeros(person.count, dtype=int)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    parent_of_filer = person("is_parent_of_filer_or_spouse", year)
+    filer = person("is_tax_unit_head_or_spouse", year)
     # Every named child uses one count, even across units or at close ages.
     resident_first, resident_second = co_resident_parent_indices(person, year)
     named_count = linked_child_count(person, year)
@@ -99,24 +103,27 @@ def parent_by_count(person, period, child, linked, first, second):
         gap = age - age[member]
         named = (resident_first[member] == index) | (resident_second[member] == index)
         same_unit = unit[member] == unit
-        grown = same_unit & linked[member] & (gap >= 11)
+        known_child = parent_of_filer & (tax_unit[member] == tax_unit) & filer[member]
+        grown = same_unit & linked[member] & (gap >= 11) & ~known_child
         option = (
             (member >= 0)
             & (member != index)
             & ~named
             & ~(same_unit & child[member])
             & (open_slot[member] | (parent_1[member] == parent_2[member]))
-            & (eligible[member] | (gap >= PARENT_AGE_GAP) | grown)
+            & (eligible[member] | (gap >= PARENT_AGE_GAP) | grown | known_child)
         )
-        return option, option & grown
+        sibling = option & same_unit & eligible[member] & ~known_child
+        return option, option & grown & ~sibling, sibling
 
     for member in household_member_indices(person):
         same_unit = (member >= 0) & (unit[member] == unit)
         in_family = child[member] & same_unit
         named = (first[member] == index) | (second[member] == index)
         linked_outside |= same_unit & eligible[member] & ~in_family & named
-        option, grown = outside_option(member)
+        option, grown, sibling = outside_option(member)
         possible_grown += grown
+        possible_sibling += sibling
         outside += option
         available += in_family & open_slot[member] & ~named & (member != index)
 
@@ -126,14 +133,15 @@ def parent_by_count(person, period, child, linked, first, second):
     if np.any(needs_all):
         slots = (parent_1 == 0).astype(int) + (parent_2 == 0)
         for member in household_member_indices(person):
-            option, grown = outside_option(member)
+            option, grown, sibling = outside_option(member)
             taken = person.household.sum(needs_all & option)
             reserved = option & ~needs_all & (taken == slots[member]) & (taken > 0)
             outside -= reserved
             possible_grown -= reserved & grown
-    # When the missing link could be to either generation, retain a
-    # parent already named by another eligible child in this unit.
-    required = outside - where(linked_outside, possible_grown, 0)
+            possible_sibling -= reserved & sibling
+    # A possible link to a grown child or sibling does not displace
+    # a parent already named by another eligible child in this unit.
+    required = outside - where(linked_outside, possible_grown + possible_sibling, 0)
     return (
         (count > named_count)
         & (count > required)
@@ -156,6 +164,7 @@ class tx_ccs_work_requirement_eligible(Variable):
         "When either generation could explain the count, an adult named "
         "by another eligible child still counts. Enter the missing parent "
         "ID on the grown parent or on the child in care to resolve this. "
+        "Enter 0 care days for a child who isn't in care. "
         "In Dallas in 2026, a working mother in her mother's home and a couple "
         "with is_part_time_college_student can each receive $5,563.10 a year. "
         "Two grandparents' hours no longer qualify their dependent daughter "
@@ -187,24 +196,32 @@ class tx_ccs_work_requirement_eligible(Variable):
             care_child,
             person("tx_ccs_eligible_child", period),
         )
+        # A count can refer to a child whose care days were left out.
+        reported = care_child & (days > 0)
+        count_child = where(person.spm_unit.any(reported), reported, care_child)
         parents = np.concatenate((first[care_child], second[care_child]))
         # Siblings can name the same parent. Count their hours only once.
         linked = np.bincount(parents[parents >= 0], minlength=person.count) > 0
+        eligible = person("tx_ccs_eligible_child", period)
+        all_parents = np.concatenate((first[eligible], second[eligible]))
+        linked_any = (
+            np.bincount(all_parents[all_parents >= 0], minlength=person.count) > 0
+        )
         excluded = ruled_out_for_all_children(
             person, year, care_child, first, second, linked
         )
         filer = ccs_head_or_spouse(person, year) & ~excluded
         known = filer | linked
         counted = (
-            parent_by_count(person, period, care_child, linked, first, second)
+            parent_by_count(person, period, count_child, linked, first, second)
             & ~excluded
             & ~known
         )
-        # Preserve the fallback if more than one adult could fill the slot.
+        # If several adults qualify, keep those named by eligible children.
         second_parent = (
             counted
             & (person.spm_unit.sum(known) == 1)
-            & (person.spm_unit.sum(counted) == 1)
+            & ((person.spm_unit.sum(counted) == 1) | linked_any)
         )
         is_parent = where(teen_family, teen_family_parent, known | second_parent)
         school = person("tx_ccs_school_attendance", period)

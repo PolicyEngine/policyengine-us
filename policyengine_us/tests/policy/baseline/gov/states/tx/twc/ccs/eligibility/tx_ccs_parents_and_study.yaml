@@ -726,9 +726,9 @@
     <<: *five_people
     people: {<<: *five, oldest: {<<: *ten, parent_2_id: 0}}
   output:
-    # Both children outside care can explain the count. §809.50(a)(1):
-    # 35 >= 25. §809.19(a)(2)(B): 12 × (300 - 29.72).
-    tx_ccs: 3_243.3600
+    # The eight-year-old names the second parent. Treat the preschooler
+    # as their other child despite the open slot. §809.50(a)(2): 35 + 0 < 50.
+    tx_ccs: 0.0000
 
 - name: Dallas constrained counts reserve the last outside slot in only one home
   period: 2026
@@ -763,9 +763,9 @@
       b: {<<: *home, members: *alternative}
   output:
     # Only the first worker needs the ten-year-old's open slot.
-    # §809.50(a): 35 + 0 < 50, but 35 >= 25 with one identified parent.
-    # §809.19: 12 × (2,400 / 12 - 29.72).
-    tx_ccs: [0.0000, 2_043.3600]
+    # In both homes the eight-year-old names the second parent, whose
+    # count includes the preschooler. §809.50(a)(2): 35 + 0 < 50 in each.
+    tx_ccs: [0.0000, 0.0000]
 
 - name: Dallas constrained counts identify both parents at fifty hours
   period: 2020
@@ -853,3 +853,148 @@
   output:
     # §809.50(a)(2): 21 + 30 = 51 > 50. §809.19: 12 × (200 - 29.72).
     tx_ccs: 2_043.3600
+
+- name: Dallas parent count could refer to the baby with omitted days
+  period: 2026
+  input: &omitted
+    <<: *one_in_care
+    people: &with_baby
+      worker: *two_children
+      other: *adult_b
+      child: &six {<<: *preschool, age: 6}
+      sibling: &baby
+        age: 1
+        person_id: 4
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_citizen_or_legal_immigrant: true
+    spm_units:
+      a: &january {members: *group, spm_unit_pre_subsidy_childcare_expenses: 2_400, tx_ccs_fee_set_at_review: {2026-01: 29.72}}
+  output:
+    # §809.50(a)(2): 35 >= 25. §809.19: 12 × (2,400 / 12 - 29.72).
+    tx_ccs: 2_043.3600
+
+- name: Dallas parent count with omitted days and no parent IDs
+  period: 2026
+  input:
+    <<: *omitted
+    people:
+      <<: *with_baby
+      child: {<<: *six, parent_1_id: 0}
+      sibling: {<<: *baby, parent_1_id: 0}
+  output:
+    # §809.50(a)(2): 35 >= 25. §809.19: 12 × (200 - 29.72).
+    tx_ccs: 2_043.3600
+
+- name: Dallas parent count with omitted days excludes the other adult's hours
+  period: 2026
+  input:
+    <<: *omitted
+    people:
+      <<: *with_baby
+      worker: {<<: *two_children, weekly_hours_worked: 20}
+      other: &earning {<<: *adult_b, weekly_hours_worked: 30, self_employment_income: 1_800}
+  output:
+    # §809.50(a)(2): only the worker's 20 hours count, below 25.
+    tx_ccs: 0.0000
+
+- name: Dallas parent count requires both children despite omitted days
+  period: 2026
+  input:
+    <<: *omitted
+    people: {<<: *with_baby, other: &both_children {<<: *adult_b, own_children_in_household: 2}}
+  output:
+    # §809.50(a)(2): 35 + 0 < 50.
+    tx_ccs: 0.0000
+
+- name: Dallas parent count could refer to the baby with zero days
+  period: 2026
+  input:
+    <<: *omitted
+    people: {<<: *with_baby, sibling: {<<: *baby, childcare_attending_days_per_month: 0}}
+  output:
+    # §809.50(a)(2): 35 >= 25. §809.19: 12 × (200 - 29.72).
+    tx_ccs: 2_043.3600
+
+- name: Dallas parent count of one before a count of two with omitted days
+  period: 2026
+  input: &paired_counts
+    people: &paired_people
+      <<: *with_baby
+      adult: *two_children
+      guest: *both_children
+      kid: *six
+      infant: *baby
+    marital_units:
+      <<: *separate
+      e: {members: [adult]}
+      f: {members: [guest]}
+      g: {members: [kid]}
+      h: {members: [infant]}
+    tax_units:
+      a: {members: *group}
+      b: {members: &infant_home [adult, guest, kid, infant]}
+    spm_units:
+      a: *january
+      b: {<<: *january, members: *infant_home}
+    households:
+      a: *dallas
+      b: {<<: *home, members: *infant_home}
+  output:
+    # §809.50(a)(2): 35 >= 25, then 35 + 0 < 50. §809.19: 12 × (200 - 29.72).
+    tx_ccs: [2_043.3600, 0.0000]
+
+- name: Dallas parent count of two before a count of one with omitted days
+  period: 2026
+  input:
+    <<: *paired_counts
+    people: {<<: *paired_people, other: *both_children, guest: *adult_b}
+  output:
+    # §809.50(a)(2): 35 + 0 < 50, then 35 >= 25. §809.19: 12 × (200 - 29.72).
+    tx_ccs: [0.0000, 2_043.3600]
+
+- name: Dallas parent counts require two adults named by the child outside care
+  period: 2026
+  input:
+    people:
+      worker: {<<: *worker, weekly_hours_worked: 35, employment_income: 30_000}
+      other: {<<: *second, age: 31}
+      third: {<<: *second, age: 32, person_id: 3}
+      child: {<<: *child, age: 3}
+      sibling: {<<: *child, person_id: 5}
+      oldest: {<<: *no_care, age: 7, person_id: 6, parent_1_id: 2, parent_2_id: 3}
+    marital_units:
+      <<: *separate
+      e: {members: [third]}
+      f: {members: [oldest]}
+    tax_units: {a: {members: &all_six [worker, other, third, child, sibling, oldest]}}
+    spm_units: {a: {<<: *january, members: *all_six}}
+    households: {a: {<<: *home, members: *all_six}}
+  output:
+    # §809.50(a)(2): both counts need a child in care, 35 + 0 + 0 < 50.
+    tx_ccs: 0.0000
+
+- name: Dallas parent count includes the filer ten years younger
+  period: 2026
+  input: &explicit_grandparent
+    <<: *three_people
+    people: &generations
+      worker: *sole
+      other: &adoptive {<<: *adult_b, age: 45, is_parent_of_filer_or_spouse: true}
+      child: *preschool
+    spm_units: {a: {<<: *january, members: *members}}
+  output:
+    # §809.50(a)(2): 35 >= 25. §809.19: 12 × (200 - 29.72).
+    tx_ccs: 2_043.3600
+
+- name: Dallas parent count excludes the filer's parent's thirty hours
+  period: 2026
+  input:
+    <<: *explicit_grandparent
+    people:
+      <<: *generations
+      worker: {<<: *sole, weekly_hours_worked: 20}
+      other: {<<: *adoptive, weekly_hours_worked: 30, self_employment_income: 1_800}
+  output:
+    # §809.50(a)(2): the filer's 20 hours alone fall below 25.
+    tx_ccs: 0.0000
