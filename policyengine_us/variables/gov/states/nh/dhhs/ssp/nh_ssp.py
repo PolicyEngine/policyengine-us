@@ -56,8 +56,8 @@ class nh_ssp(Variable):
     defined_for = "nh_ssp_eligible"
     documentation = (
         "For age-based aid only, the birth month and day determine "
-        "which half months qualify for payment. Without a birth day, the "
-        "whole month is paid."
+        "which half months qualify for payment. Without a birth day or an "
+        "exact birth date for this year, the whole month is paid."
     )
     reference = (
         # PDF pages 14-16
