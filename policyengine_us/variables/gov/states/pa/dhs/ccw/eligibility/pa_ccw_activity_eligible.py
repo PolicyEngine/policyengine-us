@@ -18,10 +18,16 @@ class pa_ccw_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.pa.dhs.ccw.activity_requirements
         person = spm_unit.members
+        # A link to the working adult accounts for one of a grandparent's
+        # own children without making them responsible for the care case.
+        in_care = person("pa_ccw_eligible_child", period) & (
+            person("childcare_attending_days_per_month", period) > 0
+        )
+        linked_elsewhere = linked_child_count(person, period, ~in_care)
         is_parent = (
             person("is_tax_unit_head_or_spouse", period)
-            | (person("own_children_in_household", period) > 0)
-            | (linked_child_count(person, period) > 0)
+            | (person("own_children_in_household", period) > linked_elsewhere)
+            | (linked_child_count(person, period, in_care) > 0)
         )
         hours_worked = person("weekly_hours_worked", period)
         meets_work_requirement = hours_worked >= p.weekly_hours
@@ -49,7 +55,12 @@ class pa_ccw_activity_eligible(Variable):
             person.simulation, "pre_subsidy_childcare_expenses", period
         ):
             dependent = person("is_tax_unit_dependent", period)
-            possible_parent = dependent & person("is_adult", period) & ~is_parent
+            possible_parent = (
+                dependent
+                & person("is_adult", period)
+                & ~is_parent
+                & (linked_elsewhere == 0)
+            )
             child_bill = person("pa_ccw_eligible_child", period) & (
                 person("pre_subsidy_childcare_expenses", period) > 0
             )

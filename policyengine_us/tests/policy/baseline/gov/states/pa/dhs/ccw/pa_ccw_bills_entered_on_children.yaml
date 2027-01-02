@@ -652,3 +652,35 @@
     people: {<<: *one_link, father: {<<: *father, age: 19}}
   output:
     pa_ccw: 0.0000  # Section 3042.33, zero hours < 20.
+
+- name: Care case, the grandmother's only child is the working mother.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &grandfamily
+    people: &generations
+      mother: {<<: *mother, age: 35, person_id: 1, parent_1_id: 2, own_children_in_household: 2}
+      grandmother: {<<: *father, age: 61, own_children_in_household: 1}
+      toddler: {<<: *toddler, person_id: 3, parent_1_id: 1, pre_subsidy_childcare_expenses: 11_688}
+      pupil: &grandchild {<<: *pupil, person_id: 4, parent_1_id: 1, pre_subsidy_childcare_expenses: 7_700}
+    tax_units:
+      tax: &generations_unit {members: [mother, grandmother, toddler, pupil]}
+    spm_units:
+      unit: {<<: *generations_unit, spm_unit_pre_subsidy_childcare_expenses: 19_388}
+    households:
+      home: {<<: *generations_unit, state_code: PA, pa_ccw_region: 1, is_homeless: true}
+  output:
+    # Section 3042.33, mother works 40 >= 20. No copay.
+    pa_ccw_activity_eligible: true
+    pa_ccw: 1_615.6667  # (min(11688, 48.70 * 240) + min(7700, 32.18 * 240)) / 12
+
+- name: Care case, the nonworking adult is also named by the pupil.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandfamily
+    people:
+      <<: *generations
+      pupil: {<<: *grandchild, parent_2_id: 2}
+  output:
+    pa_ccw_activity_eligible: false
+    pa_ccw: 0.0000  # Section 3042.33, the second parent works 0 < 20.
