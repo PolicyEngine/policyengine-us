@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    tax_unit_parent_indices,
+)
 
 
 def credit_limit(tax_unit, period, parameters):
@@ -55,9 +58,24 @@ def own_dependents(tax_unit, period):
     # parents can be the oldest pair without being the filing couple.
     candidate = pair & ~marital_unit.any(person("is_parent_of_filer_or_spouse", period))
     only_pair = tax_unit.sum(candidate) == 2
-    # With no status, the earner supporting a married pair may file alone.
-    other_earner = tax_unit.any(~candidate & (person("earned_income", period) != 0))
-    inferred = candidate & tax_unit.project(only_pair & (stated | ~other_earner))
+    # An adult supporting the return may have pension or interest income
+    # instead of wages. Resolve their parent IDs within this return.
+    income = (
+        (person("earned_income", period) != 0)
+        | (person("taxable_pension_income", period) != 0)
+        | (person("taxable_interest_income", period) != 0)
+    )
+    outside_adult = ~candidate & ~person("is_child", period) & income
+    first, second = tax_unit_parent_indices(person, period)
+    names_pair = ((first >= 0) & candidate[first]) | ((second >= 0) & candidate[second])
+    pair_income = tax_unit.any(candidate & income)
+    supported_parents = ~pair_income & tax_unit.any(outside_adult & names_pair)
+    # Without status, require support from the pair when a nonspouse
+    # entry would otherwise exclude them. A minor's wages do not veto it.
+    identifiable = ~tax_unit.any(outside_adult) & (pair_income | ~tax_unit.any(entered))
+    inferred = candidate & tax_unit.project(
+        only_pair & ~supported_parents & (stated | identifiable)
+    )
     couple = (
         pair
         & tax_unit.project(~stated | joint)

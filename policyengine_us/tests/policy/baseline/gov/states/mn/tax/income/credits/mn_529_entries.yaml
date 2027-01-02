@@ -598,3 +598,105 @@
   output:
     # Only the second return's spouse paid. 50% x [$0, $1,000] = [$0, $500].
     mn_529_contribution_credit: [0.0000, 500.0000]
+
+- name: Filing spouse identification - pension and interest support linked parents
+  period: 2026
+  input: &supported_by_income
+    people: &income_people
+      filer: &pensioner {person_id: 1, age: 47, taxable_pension_income: 62_500, parent_1_id: 3, parent_2_id: 4}
+      child: {<<: *minor11, person_id: 2}
+      father: {age: 72, person_id: 3}
+      mother: &pension_mother {<<: *mother70, person_id: 4}
+      investor: &investor {person_id: 5, age: 45, taxable_interest_income: 60_000, parent_1_id: 7, parent_2_id: 8}
+      minor: {age: 10, person_id: 6, is_tax_unit_spouse: false}
+      dad: {age: 72, person_id: 7}
+      mom: &interest_mother {age: 69, person_id: 8, investment_in_529_plan_indv: 980}
+    marital_units:
+      filer: {members: [filer]}
+      child: {members: [child]}
+      parents: {members: [father, mother]}
+      investor: {members: [investor]}
+      minor: {members: [minor]}
+      relatives: {members: [dad, mom]}
+    families: &income_homes
+      pension: &pension_home {members: [filer, child, father, mother]}
+      interest: &interest_home {members: [investor, minor, dad, mom]}
+    spm_units: *income_homes
+    tax_units:
+      pension: {<<: *pension_home, mn_529_benefit_choice: CREDIT}
+      interest: {<<: *interest_home, mn_529_benefit_choice: CREDIT}
+    households:
+      pension: {<<: *pension_home, state_code: MN}
+      interest: {<<: *interest_home, state_code: MN}
+  output:
+    # M1529 line 1 excludes both mothers' $1,000 and $980. min(50% x $0, $500) = $0.
+    mn_529_contribution_credit: [0.0000, 0.0000]
+
+- name: Filing spouse identification - linked parents cannot supply a subtraction
+  period: 2026
+  input: &income_subtraction
+    <<: *supported_by_income
+    people: &income_savers
+      <<: *income_people
+      mother: {<<: *pension_mother, investment_in_529_plan_indv: 3_000}
+      mom: {<<: *interest_mother, investment_in_529_plan_indv: 1_450}
+    tax_units:
+      pension: {<<: *pension_home, mn_529_benefit_choice: SUBTRACTION}
+      interest: {<<: *interest_home, mn_529_benefit_choice: SUBTRACTION}
+  output:
+    # M1529 lines 1-4 exclude $3,000 and $1,450. Each gets min($0, $1,500) = $0.
+    mn_529_contribution_subtraction: [0.0000, 0.0000]
+
+- name: Filing spouse identification - no parent IDs or status for credit
+  period: 2026
+  input:
+    <<: *supported_by_income
+    people:
+      <<: *income_people
+      filer: &unlinked_pensioner {age: 47, taxable_pension_income: 62_500}
+      investor: &unlinked_investor {age: 45, taxable_interest_income: 60_000}
+  output:
+    # Neither filer paid. min(50% x $0, $500) = $0 for each.
+    mn_529_contribution_credit: [0.0000, 0.0000]
+
+- name: Filing spouse identification - no parent IDs or status for subtraction
+  period: 2026
+  input:
+    <<: *income_subtraction
+    people:
+      <<: *income_savers
+      filer: *unlinked_pensioner
+      investor: *unlinked_investor
+  output:
+    # Neither filer paid. min($0, $1,500) = $0 for each.
+    mn_529_contribution_subtraction: [0.0000, 0.0000]
+
+- name: Filing spouse identification - a child's wages do not exclude the spouse
+  period: 2026
+  input: &working_child
+    <<: *child_flags
+    people: &working_people
+      a: &worker44 {age: 44, employment_income: 62_500}
+      b: {age: 40, investment_in_529_plan_indv: 547}
+      c: &teen16 {age: 16, is_tax_unit_spouse: false}
+      d: *worker44
+      e: *saver40
+      f: {<<: *teen16, employment_income: 500}
+    tax_units:
+      child: {<<: *child_flag, mn_529_benefit_choice: CREDIT}
+      payer: {<<: *payer_flag, mn_529_benefit_choice: CREDIT}
+  output:
+    # M1529 line 1 includes the spouse. 50% x $547 = $273.50 and 50% x $1,000 = $500.
+    mn_529_contribution_credit: [273.5000, 500.0000]
+
+- name: Filing spouse identification - spouse pays the full qualifying amount
+  period: 2026
+  input:
+    <<: *working_child
+    people:
+      <<: *working_people
+      b: *saver40
+      f: *teen16
+  output:
+    # Both spouses paid $1,000. min(50% x $1,000, $500) = $500.
+    mn_529_contribution_credit: [500.0000, 500.0000]
