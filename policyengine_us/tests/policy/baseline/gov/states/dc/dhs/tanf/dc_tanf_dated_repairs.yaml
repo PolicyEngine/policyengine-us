@@ -67,3 +67,48 @@
   output:
     dc_tanf: {2026-10: [529, 0]}
     dc_tanf_payment_withheld: {2026-10: [false, true]}
+
+- name: TANF and POWER families with a pupil turning nineteen in July beside an eighteen-year-old pupil
+  period: 2026
+  input: &pupils
+    people:
+      worker: &worker {age: 40, weekly_hours_worked: 40}
+      little: &little {age: 7, is_tax_unit_dependent: true}
+      pupil: &pupil
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 19, 2026-08: 19, 2026-09: 19, 2026-10: 19, 2026-11: 19, 2026-12: 19}
+      senior: {age: 60}
+      younger: *little
+      older: *pupil
+      adult: *worker
+      junior: *little
+      student: {age: 18, is_tax_unit_dependent: true, is_in_k12_school: true}
+    tax_units:
+      working: &working {members: [worker, little, pupil]}
+      power: &power {members: [senior, younger, older]}
+      control: &control {members: [adult, junior, student]}
+    spm_units:
+      working: &enrolled {<<: *working, is_tanf_enrolled: true}
+      power: *power
+      control: &stays {<<: *control, is_tanf_enrolled: true}
+    households:
+      working: &working_dc {<<: *working, state_code: DC}
+      power: &power_dc {<<: *power, state_code: DC}
+      control: &control_dc {<<: *control, state_code: DC}
+  output:
+    # § 4-201.01(5A)(B). Six months each at 803 and 629 = 8,592.
+    # The pupil still 18 in December counts all year, 12 x 803.
+    dc_tanf: [8_592, 0, 9_636]
+    dc_power: [0, 8_592, 0]
+
+- name: An eighteen-year-old pupil beside POWER and TANF pupils turning nineteen
+  period: 2026
+  input:
+    <<: *pupils
+    spm_units: {control: *stays, power: *power, working: *enrolled}
+    households: {control: *control_dc, power: *power_dc, working: *working_dc}
+  output:
+    dc_tanf: [9_636, 0, 8_592]
+    dc_power: [0, 8_592, 0]

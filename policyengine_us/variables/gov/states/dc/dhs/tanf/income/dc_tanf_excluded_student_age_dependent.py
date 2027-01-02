@@ -12,7 +12,16 @@ def outside_unit_by_student_age(person, period, parameters):
     """
     p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
     age = person("age_in_month", period)
-    student_age = (age >= p.minor_child) & (age < p.student_dependent)
+    # A secondary pupil ages out at 19 (§ 4-201.01(5A)(B)). They do
+    # not rejoin the unit as an adult on their birthday.
+    pupil = (
+        person("is_in_k12_school", period.this_year)
+        | person("is_in_secondary_school", period.this_year)
+        | (person("dc_pap_full_time_secondary_student", period) == 1)
+    )
+    student_age = (age >= p.minor_child) & (
+        (age < p.student_dependent) | ((age == p.student_dependent) & pupil)
+    )
     # An is_parent entry in another home stores false for everybody without one.
     # Parent ids and a count of own children still show who is a parent.
     year = period.this_year
