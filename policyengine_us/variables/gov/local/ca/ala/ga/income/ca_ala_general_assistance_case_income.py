@@ -113,10 +113,16 @@ def allocate(person, period, counts, maximum, total, amount, base):
     remaining = amount - person.spm_unit.sum(counts * base)
     share = base + np.floor(remaining * maximum / max_(total, 1))
     residual = amount - person.spm_unit.sum(counts * share)
-    room = counts & (share + residual < maximum)
-    candidates = where(person.spm_unit.any(room), room, counts)
     row = np.arange(person.count)
-    last = candidates & (row == person.spm_unit.max(where(candidates, row, -1)))
+    room = counts & (share + 1 < maximum)
+    while np.any(room & (residual > 0)):
+        last = room & (row == person.spm_unit.max(where(room, row, -1)))
+        penny = last & (residual > 0)
+        share = share + case_total(person, period, penny)
+        residual = residual - person.spm_unit.sum(penny)
+        room = room & ~last
+    # Only units with no remaining candidate need the fallback.
+    last = counts & (row == person.spm_unit.max(where(counts, row, -1)))
     return share + case_total(person, period, last * residual)
 
 
