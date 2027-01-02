@@ -2079,3 +2079,52 @@
     de_liheap_income_band: [4, 5]
     de_liheap_eligible: [true, true]
     de_liheap: [362, 273]
+
+- name: LIHEAP boundary - Wilmington students filing separately, two claimed elsewhere and one independent
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, employment_income: 30_000}
+      student1:
+        age: 20
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: true
+        employment_income: 10_000
+        self_employment_income: -10_000
+      parent2: {age: 45, employment_income: 30_000}
+      student2:
+        age: 20
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: true
+        employment_income: 10_000
+        self_employment_income: -10_000
+      parent3: {age: 45, employment_income: 30_000}
+      student3:
+        age: 20
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: false
+        employment_income: 10_000
+        self_employment_income: -10_000
+    tax_units:
+      adult1: {members: [parent1]}
+      filer1: {members: [student1]}
+      adult2: {members: [parent2]}
+      filer2: {members: [student2]}
+      adult3: {members: [parent3]}
+      filer3: {members: [student3]}
+    spm_units:
+      first: {members: [parent1, student1], heating_type: NATURAL_GAS, gas_expense: 1_000, spm_unit_paycheck_withholdings: 4_200}
+      second: {members: [parent2, student2], heating_type: NATURAL_GAS, gas_expense: 1_000, spm_unit_paycheck_withholdings: 3_700}
+      third: {members: [parent3, student3], heating_type: NATURAL_GAS, gas_expense: 1_000, spm_unit_paycheck_withholdings: 4_200}
+    households:
+      first: {members: [parent1, student1], state_code: DE, in_wilmington: true}
+      second: {members: [parent2, student2], state_code: DE, in_wilmington: true}
+      third: {members: [parent3, student3], state_code: DE, in_wilmington: true}
+  output:
+    # Manual 418 excludes dependent students under 22. Remove their
+    # 10,000 x (7.65% + 0.4%) = 805 payroll tax and 125 city tax.
+    # 30,000 - (4,200 or 3,700 - 805) - 375. Independent student's
+    # wages offset the loss, but both taxes remain: 30,000 - 4,200 - 500.
+    de_liheap_countable_income: [26_230.0000, 26_730.0000, 25_300.0000]
+    # FY2026 gas bands 5, 5, 4; band 4 ends at floor(51,448 x .5024995).
+    de_liheap: [318, 318, 476]

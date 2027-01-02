@@ -39,7 +39,10 @@ class de_liheap_countable_income_person(Variable):
         # college students under 22. The FY2026 plan is silent on this rule.
         student_exempt = (
             person("is_full_time_college_student", period)
-            & person("is_tax_unit_dependent", period)
+            & (
+                person("is_tax_unit_dependent", period)
+                | person("claimed_as_dependent_on_another_return", period)
+            )
             & (age < p.student_income_exclusion_age)
         )
         # add() aggregates monthly SSI over the year. Net business income is
