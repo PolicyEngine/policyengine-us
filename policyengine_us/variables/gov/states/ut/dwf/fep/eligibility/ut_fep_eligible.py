@@ -53,7 +53,7 @@ def payment_income_cents(spm_unit, period, parameters):
     if has_input_for_period(sim, "ut_fep_child_support_deduction", period):
         support = cents(spm_unit("ut_fep_child_support_deduction", period))
     else:
-        support = support_cents(spm_unit, period)
+        support = support_cents(spm_unit, period, parameters)
     return earned + spm_unit.sum(unearned) - support
 
 

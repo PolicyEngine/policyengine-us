@@ -1,6 +1,7 @@
 from policyengine_core.errors import ParameterNotFoundError
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.ut.dwf.fep.ut_fep_excluded import family_child
 
 
 class ut_fep_child_support_deduction(Variable):
@@ -9,8 +10,10 @@ class ut_fep_child_support_deduction(Variable):
     label = "Child support deducted for Utah FEP"
     documentation = (
         "Calculated result, not an input. Deduct the year's child support "
-        "only when all adults appear to belong to the case. From March 2009 an "
-        "amount in ut_fep_child_support_paid, zero included, counts for its "
+        "when all adults appear to belong to the case. From March 2009 the "
+        "sole included adult can also deduct their own support if the other "
+        "adults file separately. An amount in ut_fep_child_support_paid, "
+        "zero included, counts for its "
         "month. The other months share the rest of the year's support."
     )
     unit = USD
@@ -28,7 +31,7 @@ class ut_fep_child_support_deduction(Variable):
         return where(in_case, add(spm_unit, period, ["child_support_expense"]), 0)
 
     def formula_2009_03_01(spm_unit, period, parameters):
-        return support_cents(spm_unit, period) / 100
+        return support_cents(spm_unit, period, parameters) / 100
 
 
 def ssi_in_month(spm_unit, period):
@@ -53,10 +56,18 @@ def cents(amount):
     return where((whole / 100).astype(amount.dtype) == amount, whole, raw)
 
 
-def support_cents(spm_unit, period):
+def support_cents(spm_unit, period, parameters):
     person = spm_unit.members
     in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
-    allowed = spm_unit.project(in_case & ~ssi_in_month(spm_unit, period))
+    # DWS 441-4. Keep the existing treatment of a shared return. For
+    # separate returns use only the remaining adult's own annual expense.
+    adult = ~family_child(person, period, parameters)
+    included = adult & ~person("ut_fep_excluded", period)
+    separate = ~spm_unit.any(adult & (person.tax_unit.sum(adult) > 1))
+    sole = included & spm_unit.project((spm_unit.sum(included) == 1) & separate)
+    allowed = (spm_unit.project(in_case) | sole) & ~spm_unit.project(
+        ssi_in_month(spm_unit, period)
+    )
     entered, share = months_without_entry(person, period)
     paid = cents(person("ut_fep_child_support_paid", period))
     return spm_unit.sum(where(entered, paid, where(allowed, share, 0)))
