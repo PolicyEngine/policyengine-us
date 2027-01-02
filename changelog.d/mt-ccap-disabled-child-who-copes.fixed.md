@@ -1,1 +1,0 @@
-Montana Best Beginnings now uses a reported inability to manage self-care to determine eligibility for children who are 13 through 18 in the year. When families leave the question blank, disability still serves as the proxy. Court supervision still qualifies independently.

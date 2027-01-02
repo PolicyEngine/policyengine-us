@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.gov.states.ks.dcf.ccap.eligibility.ks_ccap_is_outside_case import (
     case_membership,
 )
@@ -32,7 +35,7 @@ class ks_ccap_is_caretaker(Variable):
         p = parameters(period).gov.states.ks.dcf.ccap.eligibility
         year = period.this_year
         filer = person("is_tax_unit_head_or_spouse", year)
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         # KEESM 2835, Teen Parent: no work hours while completing high school.
         pupil = person("is_in_secondary_school", year) | person(
             "is_in_k12_school", year

@@ -60,3 +60,77 @@
         state_code: VT
   output:
     vt_eitc: 600
+
+# 32 V.S.A. § 5828b(a) disregards the federal number restriction.
+- name: Vermont waiver for a nine-year-old without a qualifying SSN
+  period: 2025
+  input:
+    people:
+      parent: &parent {age: 30, employment_income: 9_500}
+      child: &no_number_child {age: 9, ssn_card_type: NONE}
+    tax_units:
+      a: &a {members: [parent, child], filing_status: SINGLE}
+    households:
+      a: &home_a {members: [parent, child], state_code: VT}
+  output:
+    eitc: 649.0000  # Federal childless maximum.
+    vt_eitc: 1_227.4000  # 9,500 × 0.34 × 0.38
+
+- name: Vermont waiver for a single parent without a qualifying SSN
+  period: 2025
+  input:
+    people:
+      filer: &no_number_parent {<<: *parent, ssn_card_type: NONE}
+      minor: &minor {age: 9}
+    tax_units:
+      b: &b {members: [filer, minor], filing_status: SINGLE}
+    households:
+      b: &home_b {members: [filer, minor], state_code: VT}
+  output:
+    eitc: 0.0000  # Filer fails the federal number test.
+    vt_eitc: 1_227.4000  # 9,500 × 0.34 × 0.38
+
+- name: Vermont waiver leaves a childless worker with a valid SSN unchanged
+  period: 2025
+  input:
+    people:
+      worker: &worker {age: 30, employment_income: 5_000}
+    tax_units:
+      c: &c {members: [worker], filing_status: SINGLE}
+    households:
+      c: &home_c {members: [worker], state_code: VT}
+  output:
+    vt_eitc: 382.5000  # 5,000 × 0.0765 × 1
+
+- name: Vermont waiver for child and parent before an unrelated worker
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      child: *no_number_child
+      filer: *no_number_parent
+      minor: *minor
+      worker: *worker
+    tax_units:
+      a: &zero_count {<<: *a, eitc: 649, eitc_child_count: 0}
+      b: *b
+      c: &worker_return {<<: *c, eitc: 382.50}
+    households: {a: *home_a, b: *home_b, c: *home_c}
+  output:
+    # Both families get 9,500 × 0.34 × 0.38. Worker gets 5,000 × 0.0765.
+    vt_eitc: [1_227.4000, 1_227.4000, 382.5000]
+
+- name: Vermont waiver for parent and child after an unrelated worker
+  period: 2025
+  input:
+    people:
+      worker: *worker
+      filer: *no_number_parent
+      minor: *minor
+      parent: *parent
+      child: *no_number_child
+    tax_units: {c: *worker_return, b: *b, a: *zero_count}
+    households: {c: *home_c, b: *home_b, a: *home_a}
+  output:
+    # Worker gets 5,000 × 0.0765. Both families get 9,500 × 0.34 × 0.38.
+    vt_eitc: [382.5000, 1_227.4000, 1_227.4000]

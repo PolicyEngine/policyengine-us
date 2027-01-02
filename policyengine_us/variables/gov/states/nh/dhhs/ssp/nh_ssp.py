@@ -41,6 +41,8 @@ def _paid_share_of_month(person, period, parameters):
         return 1
     attained = ssi_age_attainment_month(person, period, parameters)
     turning = (day > 0) & (period.start.month == attained)
+    # He-W 642.02(b): disability aid continues through the month of turning 65.
+    turning = turning & ~person("nh_ssp_disability_eligible", year)
     second_half = (day >= 2) & (day <= 16)
     return where(turning, where(second_half, 0.5, 0), 1)
 
@@ -53,14 +55,14 @@ class nh_ssp(Variable):
     unit = USD
     defined_for = "nh_ssp_eligible"
     documentation = (
-        "In the month a person turns 65, the birth month and day determine "
+        "For age-based aid only, the birth month and day determine "
         "which half months qualify for payment. Without a birth day, the "
         "whole month is paid."
     )
     reference = (
         # PDF pages 14-16
         "https://www.medicaid.gov/medicaid/spa/downloads/NH-26-0001.pdf#page=14",
-        "https://gc.nh.gov/rules/state_agencies/he-w600.html",  # He-W 642.02(a) and 670.04(c), (d) and (i).
+        "https://gc.nh.gov/rules/state_agencies/he-w600.html",  # He-W 642.02(a)-(b) and 670.04(c), (d) and (i).
         "https://www.dhhs.nh.gov/sr_htm/html/sr_26-01_dated_01_26.htm",
     )
 

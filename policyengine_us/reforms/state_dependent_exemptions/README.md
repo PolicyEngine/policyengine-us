@@ -17,13 +17,13 @@ When you enable the reform, PolicyEngine makes these changes.
 - In Kentucky, count filers toward the family size credit threshold.
 - In Louisiana, remove the dependent exemption.
 - In Maine, remove the dependent exemption credit.
-- In Maryland, use the filing-status count for personal exemptions, including filers who can be claimed on another return.
+- In Maryland, use the filing-status count for personal exemptions, including filers who can be claimed on another return, such as the $3,200 exemption for a low-income single filer who can be claimed.
 - In Massachusetts, exclude dependents from the no-tax-status threshold and remove their exemptions from Part B taxable income.
 - In Michigan, remove dependent personal exemptions, including those a claimable filer can take under the filing exception. Keep the claimable-filer allowance and the stillbirth, disability and disabled veteran exemptions where they apply.
 - In Minnesota, remove the dependent exemptions.
 - In Mississippi, remove the dependent exemption.
 - In Montana, remove the per-person dependent exemption.
-- In Nebraska, use the filing-status count for the exemption credit, including filers who can be claimed on another return.
+- In Nebraska, keep the personal exemption credit for each filer who does not qualify for a federal child or dependent credit on another return.
 - In New Jersey, remove the dependent exemption.
 - In New Mexico, remove the deduction for certain dependents.
 - In New York, remove the child dependent exemptions.

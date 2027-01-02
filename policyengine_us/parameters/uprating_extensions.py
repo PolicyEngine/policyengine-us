@@ -854,6 +854,16 @@ def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None
             amount = 100 * (adjusted / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
             parameter.update(start=instant(date), value=int(amount))
 
+    # MCL 211.27a(2)(a) caps annual growth at 5%. Use CPI-U as a proxy
+    # after the last published State Tax Commission multiplier.
+    index = credit.taxable_value_index
+    last_year = int(index.values_list[0].instant_str[:4])
+    for year in range(last_year + 1, end_year + 1):
+        date = f"{year}-01-01"
+        prior = f"{year - 1}-01-01"
+        multiplier = min(1.05, cpi(date) / cpi(prior))
+        index.update(start=instant(date), value=index(prior) * multiplier)
+
     # Table B's resource limit is the upper end of the last band with a
     # positive credit under the phase-out in MCL 206.520(8).
     limit = credit.household_resources_limit

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class KSCCAPCenterAgeGroup(Enum):
@@ -21,6 +24,6 @@ class ks_ccap_center_age_group(Variable):
     )
 
     def formula(person, period, parameters):
-        age_in_months = person("age", period.this_year) * MONTHS_IN_YEAR
+        age_in_months = each_age_in_month(person, period) * MONTHS_IN_YEAR
         p = parameters(period).gov.states.ks.dcf.ccap.age_group
         return p.center_months.calc(age_in_months)

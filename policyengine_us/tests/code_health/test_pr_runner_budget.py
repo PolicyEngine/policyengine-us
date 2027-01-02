@@ -100,6 +100,21 @@ def test_pr_runner_budget_keeps_the_heavy_suites_separate():
     assert (shards.MIN_SHARDS, shards.MAX_SHARDS) == (4, 14)
 
 
+def test_baseline_runs_five_state_shards_and_one_rest_pair():
+    for job in (GROUP_WORKFLOWS["Baseline"]["jobs"]["Baseline"], PUSH_JOBS["Baseline"]):
+        entries = job["strategy"]["matrix"]["include"]
+        commands = {entry["group"]: entry["cmd"] for entry in entries}
+        assert len(commands) == len(entries) == 11
+        assert commands["rest"] == "make test-yaml-no-structural-other-rest"
+        assert "rest-a" not in commands and "rest-b" not in commands
+        for i in range(1, 6):
+            assert commands[f"states-shard-{i}"] == (
+                "python policyengine_us/tests/test_batched.py "
+                "policyengine_us/tests/policy/baseline/gov/states "
+                f"--mode per-subdir --workers 1 --shard {i}/5"
+            )
+
+
 def test_a_draft_holds_two_runners():
     # Drafts were 31 of 42 pull request runs on 23 December 2026, when a full
     # run took about 40 jobs and 950 machine-minutes and the organization was

@@ -1,0 +1,193 @@
+- name: A parent twelve years older than the child files separately beside an unidentified adult
+  period: 2026
+  input: &parents
+    people:
+      mother: &mother {age: 35, is_parent: true}
+      father: {age: 23, is_parent: true}
+      child: &child {age: 11, is_tax_unit_dependent: true}
+      filer: *mother
+      adult: {age: 23}
+      sibling: *child
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [father]}
+      third: {members: [filer, sibling]}
+      fourth: {members: [adult]}
+    spm_units:
+      family: &family {members: [mother, father, child], is_tanf_enrolled: true, dc_tanf_work_sanction: IMPOSED}
+      other: &other {<<: *family, members: [filer, adult, sibling]}
+    households:
+      home: &home {members: [mother, father, child], state_code: DC}
+      away: &away {members: [filer, adult, sibling], state_code: DC}
+  output:
+    # § 4-205.19f(g) keeps 6% through September 2027. 12 x floor(803 x .94).
+    # Without a parent entry retain 9 x 754 + 3 x floor(803 x .75).
+    dc_tanf: [9_048, 8_592]
+
+- name: An unidentified adult beside a separately filing young parent
+  period: 2026
+  input:
+    <<: *parents
+    spm_units: {other: *other, family: *family}
+    households: {away: *away, home: *home}
+  output:
+    dc_tanf: [8_592, 9_048]
+
+- name: A nephew living with his mother and claiming aunt beside a nephew with only his aunt
+  period: 2026
+  input: &aunts
+    people:
+      aunt: {age: 45, person_id: 1}
+      parent: {age: 35, person_id: 2}
+      nephew: {age: 9, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 99, social_security_survivors: 7_488}
+      caretaker: {age: 45, person_id: 4}
+      boy: {age: 9, person_id: 5, is_tax_unit_dependent: true, parent_1_id: 97, parent_2_id: 98, social_security_survivors: 1_200}
+    tax_units:
+      claim: {members: [aunt, nephew]}
+      separate: {members: [parent]}
+      pair: &pair {members: [caretaker, boy]}
+    spm_units:
+      trio: &trio {members: [aunt, nephew, parent]}
+      pair: *pair
+    households:
+      trio: &trio_dc {<<: *trio, state_code: DC}
+      pair: &pair_dc {<<: *pair, state_code: DC}
+  output:
+    # §§ 4-205.15, 4-205.51. Mother and child get 629 - 7488/12 = 5,
+    # withheld below $10. The lone caretaker's grant stays 629 - 1200/12.
+    dc_tanf: {2026-10: [0, 529]}
+    dc_tanf_payment_withheld: {2026-10: [true, false]}
+
+- name: A lone aunt beside an aunt claiming a nephew who lives with his mother
+  period: 2026
+  input:
+    <<: *aunts
+    spm_units: {pair: *pair, trio: *trio}
+    households: {pair: *pair_dc, trio: *trio_dc}
+  output:
+    dc_tanf: {2026-10: [529, 0]}
+    dc_tanf_payment_withheld: {2026-10: [false, true]}
+
+- name: TANF and POWER families with a pupil turning nineteen in July beside an eighteen-year-old pupil
+  period: 2026
+  input: &pupils
+    people:
+      worker: &worker {age: 40, weekly_hours_worked: 40}
+      little: &little {age: 7, is_tax_unit_dependent: true}
+      pupil: &pupil
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 19, 2026-08: 19, 2026-09: 19, 2026-10: 19, 2026-11: 19, 2026-12: 19}
+      senior: {age: 60}
+      younger: *little
+      older: *pupil
+      adult: *worker
+      junior: *little
+      student: {age: 18, is_tax_unit_dependent: true, is_in_k12_school: true}
+    tax_units:
+      working: &working {members: [worker, little, pupil]}
+      power: &power {members: [senior, younger, older]}
+      control: &control {members: [adult, junior, student]}
+    spm_units:
+      working: &enrolled {<<: *working, is_tanf_enrolled: true}
+      power: *power
+      control: &stays {<<: *control, is_tanf_enrolled: true}
+    households:
+      working: &working_dc {<<: *working, state_code: DC}
+      power: &power_dc {<<: *power, state_code: DC}
+      control: &control_dc {<<: *control, state_code: DC}
+  output:
+    # § 4-201.01(5A)(B). Six months each at 803 and 629 = 8,592.
+    # The pupil still 18 in December counts all year, 12 x 803.
+    dc_tanf: [8_592, 0, 9_636]
+    dc_power: [0, 8_592, 0]
+
+- name: A nonworking applicant due in April beside a working applicant in her first month in October
+  period: 2026
+  input: &pregnancies
+    people:
+      due: {age: 30, is_pregnant: true, current_pregnancy_month: {2026-01: 6}}
+      early: {age: 30, is_pregnant: true, weekly_hours_worked: 40, current_pregnancy_month: {2026-01: 0, 2026-10: 1}}
+      undated: {age: 30, is_pregnant: true, weekly_hours_worked: 40}
+    tax_units: &returns
+      due: &due {members: [due]}
+      early: &early {members: [early]}
+      undated: &undated {members: [undated]}
+    spm_units: *returns
+    households:
+      due: &due_dc {<<: *due, state_code: DC}
+      early: &early_dc {<<: *early, state_code: DC}
+      undated: &undated_dc {<<: *undated, state_code: DC}
+  output:
+    # ESA manual IV.6.3. Months 6–9 pay 4 x $504. No grant in month
+    # one or after month nine. With no date the hours test stays in place.
+    dc_tanf:
+      2026-01: [504, 0, 504]
+      2026-04: [504, 0, 504]
+      2026-05: [0, 0, 504]
+      2026-10: [0, 0, 504]
+
+- name: An undated pregnancy beside an October first month and a January sixth month
+  period: 2026
+  input:
+    <<: *pregnancies
+    spm_units: {undated: *undated, early: *early, due: *due}
+    households: {undated: *undated_dc, early: *early_dc, due: *due_dc}
+  output:
+    dc_tanf:
+      2026-01: [504, 0, 504]
+      2026-04: [504, 0, 504]
+      2026-05: [504, 0, 0]
+      2026-10: [504, 0, 0]
+
+- name: January NONE beside July NONE and an imposed January sanction
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &sanctions
+    people:
+      a: &head {age: 40}
+      b: *little
+      c: *child
+      d: *head
+      e: *little
+      f: *child
+      g: *head
+      h: *little
+      i: *child
+    tax_units:
+      jan: &jan {members: [a, b, c]}
+      jul: &jul {members: [d, e, f]}
+      cut: &cut {members: [g, h, i]}
+    spm_units:
+      jan: &jan_none {<<: *jan, is_tanf_enrolled: true, dc_tanf_work_sanction: {2026-01: NONE}}
+      jul: &jul_none {<<: *jul, is_tanf_enrolled: true, dc_tanf_work_sanction: {2026-07: NONE}}
+      cut: &jan_cut {<<: *cut, is_tanf_enrolled: true, dc_tanf_work_sanction: {2026-01: IMPOSED}}
+    households:
+      jan: &jan_dc {<<: *jan, state_code: DC}
+      jul: &jul_dc {<<: *jul, state_code: DC}
+      cut: &cut_dc {<<: *cut, state_code: DC}
+  output:
+    # January NONE pays 12 x 803. July NONE leaves six inferred cuts,
+    # 6 x (803 x .94 + 803). IMPOSED pays 12 x floor(803 x .94).
+    dc_tanf: [9_636, 9_346.9200, 9_048]
+
+- name: An imposed January sanction beside July NONE and January NONE
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *sanctions
+    spm_units: {cut: *jan_cut, jul: *jul_none, jan: *jan_none}
+    households: {cut: *cut_dc, jul: *jul_dc, jan: *jan_dc}
+  output:
+    dc_tanf: [9_048, 9_346.9200, 9_636]
+
+- name: An eighteen-year-old pupil beside POWER and TANF pupils turning nineteen
+  period: 2026
+  input:
+    <<: *pupils
+    spm_units: {control: *stays, power: *power, working: *enrolled}
+    households: {control: *control_dc, power: *power_dc, working: *working_dc}
+  output:
+    dc_tanf: [9_636, 0, 8_592]
+    dc_power: [0, 8_592, 0]

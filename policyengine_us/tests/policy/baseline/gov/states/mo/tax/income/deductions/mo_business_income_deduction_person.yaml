@@ -1,0 +1,70 @@
+# 2018 MO-A line 17: 5% of $100,000 = $5,000 on either Schedule E entry.
+# $100,000 - $5,000 - $5,000 federal tax - $12,000 standard = $78,000.
+# Nine brackets of width 1,028 (one extra dollar at 3%), then 5.9%:
+# 1,028 x .315 + .03 + (78,000 - 9,253) x .059 = 4,379.923.
+- name: Missouri S corporation owner beside a filer reporting combined income
+  period: 2018
+  input:
+    people:
+      a: &owner {age: 40, s_corp_income: 100_000, qualified_business_income: 100_000, mo_federal_adjusted_gross_income: 100_000}
+      b: &combined {age: 40, partnership_s_corp_income: 100_000, mo_federal_adjusted_gross_income: 100_000}
+    tax_units:
+      first: &a {members: [a], mo_federal_income_tax_deduction: 5_000}
+      second: &b {members: [b], mo_federal_income_tax_deduction: 5_000}
+    households:
+      one: &one {members: [a], state_code: MO}
+      two: &two {members: [b], state_code: MO}
+  output: &amounts
+    mo_business_income_deduction_person: [5_000.0000, 5_000.0000]
+    mo_income_tax_before_credits: [4_379.9230, 4_379.9230]
+
+- name: Missouri combined income filer before the S corporation owner
+  period: 2018
+  input:
+    people: {b: *combined, a: *owner}
+    tax_units: {second: *b, first: *a}
+    households: {two: *two, one: *one}
+  output: *amounts
+
+# 2025 MO-A line 17 uses the complete Schedule E Part II amount once.
+# 20% x ($37,000 + $49,000) = $17,200 and 20% x ($21,000 + $46,000) = $13,400.
+# 20% x max(0, $48,000 - $48,000) = $0. One cent below and above zero
+# give 20% x max(0, -$0.01) = $0 and 20% x $0.01 = $0.002.
+- name: Missouri reported Schedule E totals include omitted profits and losses
+  period: 2025
+  input:
+    people:
+      a: &filer {age: 39, employment_income: 64_000, partnership_income: 37_000, partnership_s_corp_income: 86_000}
+      b: {<<: *filer, partnership_income: 21_000, partnership_s_corp_income: 67_000}
+      c: &offset {<<: *filer, partnership_income: 48_000, partnership_s_corp_income: 0}
+      d: {<<: *offset, partnership_s_corp_income: -0.01}
+      e: {<<: *offset, partnership_s_corp_income: 0.01}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+      fifth: {members: [e]}
+    households:
+      one: *one
+      two: *two
+      three: {members: [c], state_code: MO}
+      four: {members: [d], state_code: MO}
+      five: {members: [e], state_code: MO}
+  output:
+    mo_business_income_deduction_person: [17_200.0000, 13_400.0000, 0.0000, 0.0000, 0.0020]
+
+# 2023 MO-A line 17 gives each filer 20% of their own profit.
+# $42,000 x 20% = $8,400 and $10,000 x 20% = $2,000.
+- name: Missouri reported Schedule E total affects only its own filer
+  period: 2023
+  input:
+    people:
+      a: {age: 40, s_corp_income: 42_000, mo_federal_adjusted_gross_income: 42_000}
+      b: {age: 40, partnership_s_corp_income: 10_000, mo_federal_adjusted_gross_income: 10_000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households: {one: *one, two: *two}
+  output:
+    mo_business_income_deduction_person: [8_400.0000, 2_000.0000]

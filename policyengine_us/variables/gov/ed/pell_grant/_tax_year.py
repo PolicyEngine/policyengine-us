@@ -275,12 +275,22 @@ def return_agi(tax_unit, period, year, parameters, *, separated=False):
                         "farm_operations_income",
                     )
                 ]
-                rest = unit("loss_ald", year) - unit.sum(filer * sum(losses))
-                line = whole_dollars(cents(rest))
+                allowed = unit("loss_ald", year)
+                signed = whole_dollars(
+                    unit.sum(filer * (losses[0] + losses[1]))
+                ) + whole_dollars(unit.sum(filer * losses[2]))
+                # An entered deduction is a return total. Remove the losses
+                # already on the signed lines in the same whole dollars.
+                # For a computed deduction isolate the remainder in cents.
+                rest = allowed - unit.sum(filer * np.sum(losses, axis=0))
+                line = where(
+                    entered(unit, "loss_ald", year),
+                    whole_dollars(cents(allowed)) - signed,
+                    whole_dollars(cents(rest)),
+                )
                 if has_input_for_period(unit.simulation, "irs_gross_income", year):
                     # An entered gross amount is before every loss.
-                    signed = sum(whole_dollars(loss) for loss in losses)
-                    line = where(supplied, line + unit.sum(filer * signed), 0)
+                    line = where(supplied, line + signed, 0)
                 gross = gross - line
                 continue
             if name == "self_employment_tax_ald" and not has_input_for_period(

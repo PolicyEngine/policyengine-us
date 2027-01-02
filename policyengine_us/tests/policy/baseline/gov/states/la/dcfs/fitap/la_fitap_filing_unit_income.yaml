@@ -1,0 +1,77 @@
+# DCFS B-620-8 counts the included child's share. B-620-49 excludes
+# the SSI child's income. Each family has two recipients under C-120.
+- name: Sole holders and overlapping SSI declarations before the grant increase
+  period: 2021
+  input: &homes
+    people: &people
+      p: &parent {person_id: 1, age: 40}
+      c: &child {person_id: 2, age: 7, parent_1_id: 1, parent_2_id: 9, child_support_for_beneficiary: 2160}
+      s: &adult {person_id: 3, age: 20, parent_1_id: 1, child_support_received: 2160}
+      q: {<<: *parent, person_id: 4}
+      d: {<<: *child, person_id: 5, parent_1_id: 4}
+      t: {person_id: 6, age: 16, parent_1_id: 4, immigration_status: UNDOCUMENTED, child_support_received: 2160}
+      r: {<<: *parent, person_id: 7, child_support_received: 2160}
+      e: {person_id: 8, age: 7, parent_1_id: 7, parent_2_id: 9}
+      u: {person_id: 10, age: 16, parent_1_id: 7, immigration_status: UNDOCUMENTED, child_support_for_beneficiary: 2160}
+      a: &caretaker {person_id: 11, age: 33, survivor_benefits: 1200, child_support_received: 1200, la_fitap_support_for_excluded_recipient: true}
+      b: {person_id: 12, age: 5, parent_1_id: 11}
+      f: {person_id: 13, age: 10, parent_1_id: 11, ssi: 6000, child_support_for_beneficiary: 1200, child_support_holder_id: 11}
+    tax_units:
+      first: {members: [p, c]}
+      adult: {members: [s]}
+      second: {members: [q, d, t]}
+      third: {members: [r, e, u]}
+      fourth: {members: [a, b, f]}
+    marital_units:
+      p1: {members: [p]}
+      c1: {members: [c]}
+      s1: {members: [s]}
+      q1: {members: [q]}
+      d1: {members: [d]}
+      t1: {members: [t]}
+      r1: {members: [r]}
+      e1: {members: [e]}
+      u1: {members: [u]}
+      a1: {members: [a]}
+      b1: {members: [b]}
+      f1: {members: [f]}
+    spm_units:
+      one: {members: [p, c, s], is_tanf_enrolled: true}
+      two: {members: [q, d, t], is_tanf_enrolled: true}
+      three: {members: [r, e, u], is_tanf_enrolled: true}
+      four: {members: [a, b, f], is_tanf_enrolled: true}
+    households:
+      h1: {members: [p, c, s], state_code: LA}
+      h2: {members: [q, d, t], state_code: LA}
+      h3: {members: [r, e, u], state_code: LA}
+      h4: {members: [a, b, f], state_code: LA}
+  # Both siblings hold 2160 / 12 = 180 for an included child.
+  # The third parent holds only excluded support. The fourth keeps
+  # 1200 / 12 = 100 in survivor benefits after removing support once.
+  output:
+    la_fitap_filing_unit_income: {"2021-01": [180.0000, 180.0000, 0.0000, 100.0000]}
+    # B-641-1: 188 - 180 = 8 < 10, 12 x 188, 12 x (188 - 100).
+    la_fitap: [0, 0, 2256, 1056]
+
+- name: Sole holders and overlapping SSI declarations after the grant increase
+  period: 2022
+  input: *homes
+  output:
+    # 2160 / 12 for the first two, zero for the third, 1200 / 12 for the fourth.
+    la_fitap_filing_unit_income: {"2022-01": [180.0000, 180.0000, 0.0000, 100.0000]}
+    # 12 x (376 - 180) twice, 12 x 376, 12 x (376 - 100).
+    la_fitap: [2352, 2352, 4512, 3312]
+
+- name: Zero, one and two possible holders in separate families
+  period: 2023
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      s: {<<: *adult, child_support_received: 0}
+      e: {person_id: 8, age: 7, parent_1_id: 7, parent_2_id: 9, child_support_received: 0.12}
+      a: {<<: *caretaker, la_fitap_support_for_excluded_recipient: false}
+  output:
+    # No receipts, sole holder (2160 / 12), two holders (no transfer,
+    # 2160.12 / 12), and SSI share alone (1200 / 12 pension).
+    la_fitap_filing_unit_income: {"2023-01": [0.0000, 180.0000, 180.0100, 100.0000]}

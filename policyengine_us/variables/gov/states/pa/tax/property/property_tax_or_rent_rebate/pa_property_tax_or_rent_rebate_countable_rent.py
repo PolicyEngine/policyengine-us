@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.pa.tax.property.property_tax_or_rent_rebate.pa_property_tax_or_rent_rebate_income import (
+    _cents,
+)
 from policyengine_us.variables.gov.states.pa.tax.property.property_tax_or_rent_rebate.pa_property_tax_or_rent_rebate_claimant_eligible import (
     _personal_exception,
     _separate_spouses,
@@ -55,7 +58,10 @@ def _shared_claim(tax_unit, period, parameters):
         pair
         & (income <= p.income_limit)
         & person("pa_property_tax_or_rent_rebate_claimant_eligible", period)
-        & ((balance > 0) | (combined_tax > 0))
+        & (
+            ((balance > 0) & (_cents(income) <= p.rent_income_limit))
+            | (combined_tax > 0)
+        )
     )
     chosen = candidate & person(
         "pa_property_tax_or_rent_rebate_designated_claimant", period
@@ -137,6 +143,9 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
         # A shared balance already accounts for the claimant's assistance
         # months, which can differ from those of the spouse carrying it.
         can_claim = claimant_eligible & (shared | (months < MONTHS_IN_YEAR))
-        return tax_unit.max(
+        claimed_rent = tax_unit.max(
             where(allowed & can_claim, where(shared, balance, countable_rent), 0)
         )
+        p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
+        income = tax_unit("pa_property_tax_or_rent_rebate_income", period)
+        return where(_cents(income) <= p.rent_income_limit, claimed_rent, 0)

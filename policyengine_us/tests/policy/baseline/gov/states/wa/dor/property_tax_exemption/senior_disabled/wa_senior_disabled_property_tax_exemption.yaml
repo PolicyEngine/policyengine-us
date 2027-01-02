@@ -2464,6 +2464,55 @@
     wa_pte_combined_disposable_income: [60000]
     wa_senior_disabled_property_tax_exemption: [5760]
 
+- name: Dated inputs - King County survivor alone with ownership and partner facts from 2024
+  period: 2025
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 59
+    wa_pte_partner_death_year: {2024: 2023}
+    wa_pte_late_partner_received_exemption: {2024: true}
+    wa_pte_owner_occupant: {2024: true}
+    adjusted_gross_income: 25_000
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+  output:
+    # Age at death 59 - 2 = 57. Tier 1 saves 30% of 5,000 plus
+    # 60% of 500,000 at 3,500 / 500,000 = 1,500 + 2,100.
+    wa_senior_disabled_property_tax_exemption: 3600.0000
+
+- name: Dated inputs - King County survivor before a survivor who moved out in 2025
+  period: 2025
+  input:
+    people:
+      owner: {age: 59, wa_pte_partner_death_year: {2024: 2023}, wa_pte_late_partner_received_exemption: {2024: true}, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      moved: {age: 59, wa_pte_partner_death_year: {2025: 2023}, wa_pte_late_partner_received_exemption: {2025: true}, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      u1: {members: [owner], adjusted_gross_income: 25_000, wa_pte_owner_occupant: {2024: true}}
+      u2: {members: [moved], adjusted_gross_income: 25_000, wa_pte_owner_occupant: {2024: true, 2025: false}}
+    households:
+      h1: {members: [owner], state_code: WA, county: KING_COUNTY_WA}
+      h2: {members: [moved], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Both were 57 at death. Only the owner-occupant saves 1,500 + 0.6 * 3,500.
+    wa_senior_disabled_property_tax_exemption: [3600.0000, 0.0000]
+
+- name: Dated inputs - survivor who moved out before King County survivor with 2024 answers
+  period: 2025
+  input:
+    people:
+      moved: {age: 59, wa_pte_partner_death_year: {2025: 2023}, wa_pte_late_partner_received_exemption: {2025: true}, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+      owner: {age: 59, wa_pte_partner_death_year: {2024: 2023}, wa_pte_late_partner_received_exemption: {2024: true}, real_estate_taxes: 5_000, assessed_property_value: 500_000}
+    tax_units:
+      u2: {members: [moved], adjusted_gross_income: 25_000, wa_pte_owner_occupant: {2024: true, 2025: false}}
+      u1: {members: [owner], adjusted_gross_income: 25_000, wa_pte_owner_occupant: {2024: true}}
+    households:
+      h2: {members: [moved], state_code: WA, county: KING_COUNTY_WA}
+      h1: {members: [owner], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Moving out ends eligibility. The other survivor keeps 1,500 + 0.6 * 3,500.
+    wa_senior_disabled_property_tax_exemption: [0.0000, 3600.0000]
+
 - name: Frozen valuation for a King County tier 2 owner at the exemption cap
   period: 2026
   input:
