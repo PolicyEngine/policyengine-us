@@ -316,3 +316,324 @@
     # SI 00820.102. Assuming unchanged premiums, net pay is 2000 - 2400/12.
     # 12 x (1491 - (1800 - 85)/2) = 7602.
     ssi: [7602.0000, 0.0000]
+
+- name: Spouse budgets with extra Friday paydays and missing prior wages
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      weekly: &weekly
+        age: 50
+        employment_income: 23400
+        monthly_employment_income: &fridays {2026-01: 2250, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 2250, 2026-06: 1800, 2026-07: 2250, 2026-08: 1800, 2026-09: 1800, 2026-10: 2250, 2026-11: 1800, 2026-12: 1800}
+      b: {age: 70}
+      biweekly:
+        <<: *weekly
+        monthly_employment_income: {<<: *fridays, 2026-01: 2700, 2026-05: 1800, 2026-07: 2700, 2026-10: 1800}
+      c: {age: 70}
+      alternate:
+        <<: *weekly
+        monthly_employment_income: {<<: *fridays, 2026-01: 1800, 2026-05: 2700, 2026-07: 1800, 2026-10: 2700}
+    marital_units:
+      m1: {members: [a, weekly]}
+      m2: {members: [b, biweekly]}
+      m3: {members: [c, alternate]}
+    households:
+      h1: {members: [a, weekly], state_code: TX}
+      h2: {members: [b, biweekly], state_code: TX}
+      h3: {members: [c, alternate], state_code: TX}
+  output:
+    # 20 CFR 416.420 and 416.1163. Both prior months have four Fridays.
+    # Each schedule gives 12 x 1491 - (23400 - 12 x 85)/2 = 6702.
+    ssi: [6702.0000, 0.0000, 6702.0000, 0.0000, 6702.0000, 0.0000]
+
+- name: Spouse budgets with a December bonus and unknown or reported prior pay
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      bonus: &bonus
+        age: 50
+        employment_income: 22612
+        monthly_employment_income: &bonus_pay {2026-01: 1801, 2026-02: 1801, 2026-03: 1801, 2026-04: 1801, 2026-05: 1801, 2026-06: 1801, 2026-07: 1801, 2026-08: 1801, 2026-09: 1801, 2026-10: 1801, 2026-11: 1801, 2026-12: 2801}
+      b: {age: 70}
+      known:
+        <<: *bonus
+        monthly_employment_income: {<<: *bonus_pay, 2025-11: 1801, 2025-12: 1801}
+    marital_units:
+      m1: {members: [a, bonus]}
+      m2: {members: [b, known]}
+    households:
+      h1: {members: [a, bonus], state_code: TX}
+      h2: {members: [b, known], state_code: TX}
+  output:
+    # 416.420 and 416.1163. 1491 - (1801 - 85)/2 = 633.
+    # Recurring bonus costs 1000/2 once. Reported prior pay gives 12 x 633.
+    ssi: [7096.0000, 0.0000, 7596.0000, 0.0000]
+
+- name: Spouse budgets keep pension entries separate
+  period: 2026
+  input:
+    people:
+      a: &older {age: 70}
+      worker: &current_pension
+        age: 50
+        employment_income: 18012
+        taxable_private_pension_income: {2026: 6000}
+        monthly_employment_income: {2026-01: 1501, 2026-02: 1501, 2026-03: 1501, 2026-04: 1501, 2026-05: 1501, 2026-06: 1501, 2026-07: 1501, 2026-08: 1501, 2026-09: 1501, 2026-10: 1501, 2026-11: 1501, 2026-12: 1501}
+      b: *older
+      other: &prior_pension
+        <<: *current_pension
+        taxable_private_pension_income: {2025: 1200, 2026: 0}
+    marital_units: &pairs
+      m1: {members: [a, worker]}
+      m2: {members: [b, other]}
+    households: &texas
+      h1: {members: [a, worker], state_code: TX}
+      h2: {members: [b, other], state_code: TX}
+  output:
+    # 416.420 and 416.1163. With a pension, 1491 - (pension - 20)
+    # - (1501 - 65)/2 gives 293 or 693. Without it, 1491 - (1501 - 85)/2
+    # gives 783. First gets 12 x 293, second 2 x 693 + 10 x 783.
+    ssi: [3516.0000, 0.0000, 9216.0000, 0.0000]
+
+- name: Spouse budgets with only the current pension alone
+  period: 2026
+  input:
+    people: {a: *older, worker: *current_pension}
+    marital_units: &pair {m: {members: [a, worker]}}
+    households: &tx_pair {h: {members: [a, worker], state_code: TX}}
+  output:
+    # Same 12 x 293 under 416.1163.
+    ssi: [3516.0000, 0.0000]
+
+- name: Spouse budgets with only the prior pension alone
+  period: 2026
+  input:
+    people: {a: *older, worker: *prior_pension}
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # Same 2 x 693 + 10 x 783 under 416.420.
+    ssi: [9216.0000, 0.0000]
+
+- name: Spouse budgets keep premium entries separate
+  period: 2026
+  input:
+    people:
+      a: *older
+      worker: &insured
+        age: 50
+        employment_income: {2026: 24012}
+        pre_tax_health_insurance_premiums: {2026: 2400}
+        monthly_employment_income: {2025-11: 2001, 2025-12: 2001, 2026-01: 2001, 2026-02: 2001, 2026-03: 2001, 2026-04: 2001, 2026-05: 2001, 2026-06: 2001, 2026-07: 2001, 2026-08: 2001, 2026-09: 2001, 2026-10: 2001, 2026-11: 2001, 2026-12: 2001}
+      b: *older
+      other: &other_insured {age: 50, pre_tax_health_insurance_premiums: {2025: 1200}}
+    marital_units: *pairs
+    households: *texas
+  output:
+    # SI 00820.102. Unchanged premium gives 2001 - 2400/12 = 1801.
+    # 12 x (1491 - (1801 - 85)/2) = 7596. No wages gives 12 x 994.
+    ssi: [7596.0000, 0.0000, 11928.0000, 0.0000]
+
+- name: Spouse budgets with only the current premium alone
+  period: 2026
+  input:
+    people: {a: *older, worker: *insured}
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # Same 12 x 633 after the monthly premium.
+    ssi: [7596.0000, 0.0000]
+
+- name: Spouse budgets with only the prior premium alone
+  period: 2026
+  input:
+    people: {a: *older, worker: *other_insured}
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # No wages to reduce, 12 x 994.
+    ssi: [11928.0000, 0.0000]
+
+- name: Spouse budgets keep December eligibility entries separate
+  period: 2026
+  input:
+    people:
+      a: *older
+      worker: &winter_worker
+        age: 50
+        employment_income: {2026: 22812}
+        monthly_employment_income: {<<: *bonus_pay, 2025-11: 2401, 2025-12: 2401, 2026-11: 2401, 2026-12: 2401}
+      b: &eligible_december {age: 70, is_ssi_eligible: {2025-12: true}}
+      other: &younger {age: 50}
+    marital_units: *pairs
+    households: *texas
+  output:
+    # 416.420. Two budgets at 1491 - (2401 - 85)/2 = 333, then
+    # ten at 633. The other claimant gets 12 x 994.
+    ssi: [6996.0000, 0.0000, 11928.0000, 0.0000]
+
+- name: Spouse budgets without a December eligibility entry alone
+  period: 2026
+  input:
+    people: {a: *older, worker: *winter_worker}
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # Same 2 x 333 + 10 x 633 under 416.420.
+    ssi: [6996.0000, 0.0000]
+
+- name: Spouse budgets with a December eligibility entry alone
+  period: 2026
+  input:
+    people: {a: *eligible_december, worker: *younger}
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # No deemed income, 12 x 994.
+    ssi: [11928.0000, 0.0000]
+
+- name: Spouse budgets restart in July after age deferral
+  period: 2026
+  input:
+    people:
+      a: {age: 65, social_security_birth_month: 6}
+      worker: &summer
+        age: 50
+        employment_income: 26412
+        monthly_employment_income: {2026-01: 4001, 2026-02: 4001, 2026-03: 1301, 2026-04: 1301, 2026-05: 1301, 2026-06: 1301, 2026-07: 2201, 2026-08: 2201, 2026-09: 2201, 2026-10: 2201, 2026-11: 2201, 2026-12: 2201}
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # 416.420(b). June is deferred, then 6 x (1491 - (2201 - 85)/2).
+    ssi: [2598.0000, 0.0000]
+
+- name: Spouse budgets restart in July after failed resource tests
+  period: 2026
+  input:
+    people:
+      a:
+        age: 70
+        meets_ssi_resource_test: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      worker: *summer
+    marital_units: *pair
+    households: *tx_pair
+  output:
+    # 416.420(b). June is unpaid. July pay sets the first three payments,
+    # then the same wages continue. 6 x (1491 - (2201 - 85)/2) = 2598.
+    ssi: [2598.0000, 0.0000]
+
+- name: Spouse budgets deduct the child allocation in force when wages were paid
+  period: 2026
+  input:
+    people:
+      a: {age: 70, person_id: 1}
+      worker:
+        age: 50
+        person_id: 2
+        employment_income: {2025: 28996, 2026: 30004}
+        monthly_employment_income: {2025-01: 2400, 2025-02: 2400, 2025-03: 2400, 2025-04: 2400, 2025-05: 2400, 2025-06: 2400, 2025-07: 2400, 2025-08: 2400, 2025-09: 2400, 2025-10: 2400, 2025-11: 2498, 2025-12: 2498, 2026-01: 2498, 2026-02: 2498, 2026-03: 2498, 2026-04: 2498, 2026-05: 2498, 2026-06: 2498, 2026-07: 2498, 2026-08: 2498, 2026-09: 2498, 2026-10: 2498, 2026-11: 2512, 2026-12: 2512}
+      child: {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      m: {members: [a, worker]}
+      single: {members: [child]}
+    households:
+      h: {members: [a, worker, child], state_code: TX}
+  output:
+    # 416.1163(b) and 416.420. Deduct 1450 - 967 = 483 in 2025,
+    # 1491 - 994 = 497 in 2026. 1491 - (2498 - allocation - 85)/2
+    # gives 2 x 526 + 10 x 533 = 6382.
+    ssi: [6382.0000, 0.0000, 0.0000]
+
+- name: Spouse budgets compare February and December to regular pay to the cent
+  period: 2026
+  input:
+    people:
+      a: *older
+      lower:
+        age: 50
+        employment_income: 21611.99
+        monthly_employment_income: {<<: *bonus_pay, 2026-02: 1800.99, 2026-12: 1801}
+      b: *older
+      same: &steady
+        age: 50
+        employment_income: 21612
+        monthly_employment_income: &regular {<<: *bonus_pay, 2026-12: 1801}
+      c: *older
+      higher:
+        <<: *steady
+        employment_income: 21612.01
+        monthly_employment_income: {<<: *regular, 2026-02: 1801.01}
+      d: *older
+      dip:
+        <<: *steady
+        employment_income: 21611.99
+        monthly_employment_income: {<<: *regular, 2026-12: 1800.99}
+      e: *older
+      peak:
+        <<: *steady
+        employment_income: 21612.01
+        monthly_employment_income: {<<: *regular, 2026-12: 1801.01}
+    marital_units:
+      m1: {members: [a, lower]}
+      m2: {members: [b, same]}
+      m3: {members: [c, higher]}
+      m4: {members: [d, dip]}
+      m5: {members: [e, peak]}
+    households:
+      h1: {members: [a, lower], state_code: TX}
+      h2: {members: [b, same], state_code: TX}
+      h3: {members: [c, higher], state_code: TX}
+      h4: {members: [d, dip], state_code: TX}
+      h5: {members: [e, peak], state_code: TX}
+  output:
+    # 416.1163. Each cent changes 12 x 633 by half a cent per budget.
+    # Lower February pay counts three times, higher pay once. Only the
+    # December peak enters the average as an assumed recurring bonus.
+    ssi: [7596.0150, 0.0000, 7596.0000, 0.0000, 7595.9950, 0.0000, 7596.0000, 0.0000, 7595.9950, 0.0000]
+
+- name: Spouse budgets distinguish an October rise from a December bonus
+  period: 2026
+  input:
+    people:
+      a: *older
+      below:
+        <<: *bonus
+        employment_income: 22611.99
+        monthly_employment_income: {<<: *bonus_pay, 2026-10: 1800.99}
+      b: *older
+      equal: *bonus
+      c: *older
+      above:
+        <<: *bonus
+        employment_income: 22612.01
+        monthly_employment_income: {<<: *bonus_pay, 2026-10: 1801.01}
+    marital_units:
+      m1: {members: [a, below]}
+      m2: {members: [b, equal]}
+      m3: {members: [c, above]}
+    households:
+      h1: {members: [a, below], state_code: TX}
+      h2: {members: [b, equal], state_code: TX}
+      h3: {members: [c, above], state_code: TX}
+  output:
+    # 416.420 and 416.1163. At or below January pay, subtract half the
+    # annual increase from 7596. Above it, only October's cent is budgeted.
+    ssi: [7096.0050, 0.0000, 7096.0000, 0.0000, 7595.9950, 0.0000]
+
+- name: Spouse budgets a year below and above the June age threshold
+  period: 2026
+  input:
+    people:
+      a: {age: 64, social_security_birth_month: 6}
+      worker: *summer
+      b: {age: 66, social_security_birth_month: 6}
+      other: *summer
+    marital_units: *pairs
+    households: *texas
+  output:
+    # No aged claim at 64. At 66 the income gap ends in March.
+    # 416.420(b). March through August use 1301, then 2201.
+    # 6 x (1491 - (1301 - 85)/2) + 4 x 433 = 7030.
+    ssi: [0.0000, 0.0000, 7030.0000, 0.0000]
