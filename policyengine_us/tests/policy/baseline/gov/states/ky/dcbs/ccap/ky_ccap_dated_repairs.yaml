@@ -735,3 +735,29 @@
     # $43,439.99, $43,440 and $43,440.01. Only the first two meet
     # 200% of $21,720 and receive 240 x ($30 - $13) under Section 11.
     ky_ccap: [4_080.0000, 4_080.0000, 0.0000]
+
+- name: Jefferson renewal with one cent of interest, wages alone or a hundred dollars of interest.
+  keywords: [covered_charge]
+  period: 2020
+  input:
+    people:
+      p: {<<: *working, age: 35, employment_income: 43_440.24, interest_income: 0.01}
+      c: *renewal
+      older: *ten
+      q: {<<: *working, age: 35, employment_income: 43_440.24}
+      d: *renewal
+      second: *ten
+      r: {<<: *working, age: 35, employment_income: 43_340.24, interest_income: 100}
+      e: *renewal
+      third: *ten
+    tax_units: *savers
+    spm_units: *savers
+    households:
+      a: {<<: *home_a, members: [p, c, older]}
+      b: {<<: *home_a, members: [q, d, second]}
+      c: {<<: *home_a, members: [r, e, third]}
+  output:
+    # 922 KAR 2:160 §8(6)(b)1.b rounds wages only. $43,440.01 exceeds
+    # 2 x $21,720. Both $43,440 and $43,340 + $100 meet the limit.
+    # Section 11 pays 20 x 12 x ($7,200 / 240 - $13) = $4,080.
+    ky_ccap: [0.0000, 4_080.0000, 4_080.0000]

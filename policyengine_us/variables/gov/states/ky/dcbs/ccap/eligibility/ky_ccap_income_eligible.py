@@ -8,6 +8,23 @@ from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility._limit import
     cents,
     income_limit,
 )
+from policyengine_us.variables.gov.usda.snap.income.snap_gross_self_employment_income_person import (
+    partnership_profit,
+)
+
+
+def _wages_only(spm_unit, period, parameters, counted):
+    person = spm_unit.members
+    p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
+    # Even a cent of interest matters. Deductions cannot cancel other entries.
+    other = np.zeros(person.count, dtype=np.float64)
+    for source in p.sources:
+        if source != "employment_income":
+            other += np.abs(person(source, period))
+    other += np.abs(person("sstb_self_employment_income", period))
+    other += np.abs(partnership_profit(person, period))
+    other += np.abs(person("child_support_expense", period))
+    return family_total(spm_unit, period, counted * other) == 0
 
 
 class ky_ccap_income_eligible(Variable):
@@ -67,7 +84,7 @@ class ky_ccap_income_eligible(Variable):
                 counted
                 * ((cents(person("employment_income", period.this_year)) + 50) // 100),
             )
-            wages_only = np.abs(eligibility_income - wages) < 0.03
+            wages_only = _wages_only(spm_unit, period, parameters, counted)
             eligibility_income += where(direct | exclusion_applies, 0, rounded - wages)
             # Allow for float32 drift only on monthly entries or wages alone.
             limit_cents = limit_cents + where(direct | wages_only, 2, 0)
