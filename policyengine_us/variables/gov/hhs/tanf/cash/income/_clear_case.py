@@ -2,6 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    FIRST_PUPIL_AGE,
+    LAST_PUPIL_AGE,
+    has_entry,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -20,6 +25,21 @@ def unless_total_entered(person, total, period, amount):
         return amount
     entered = reported(person, total, period) | (person(total, period) > 0)
     return where(entered, 0, amount)
+
+
+def school_status_for_earnings(person, period):
+    """Use completed years for the Hawaii and New Hampshire pupil defaults."""
+    year = period.this_year
+    age = person("age", year)
+    school_age = (age >= FIRST_PUPIL_AGE) & (age < LAST_PUPIL_AGE + 1)
+    in_school = person("is_in_k12_school", year) | (
+        school_age & ~has_entry(person, "is_in_k12_school", period)
+    )
+    full_time = person("is_full_time_student", year) | (
+        (in_school | person("is_full_time_college_student", year))
+        & ~has_entry(person, "is_full_time_student", period)
+    )
+    return in_school, full_time
 
 
 def income_is_in_case(person, year):

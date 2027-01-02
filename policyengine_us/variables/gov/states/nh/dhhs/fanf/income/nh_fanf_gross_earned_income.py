@@ -1,14 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
+    school_status_for_earnings,
     unless_total_entered,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
-)
-from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
-    full_time_student,
-    in_k12_school,
 )
 
 
@@ -58,14 +55,9 @@ class nh_fanf_gross_earned_income(Variable):
         # Current RSA 167:80 IV(b) and He-W 654.04(a)(5). Earlier years were not checked.
         # K-12 attendance and full-time status default to true at ages 5-17, also
         # beside another home that enters them.
-        in_school = in_k12_school(person, period) | person(
-            "is_in_secondary_school", period.this_year
-        )
-        exclude = (
-            person("nh_fanf_dependent_child", period)
-            & full_time_student(person, period)
-            & in_school
-        )
+        in_k12, full_time = school_status_for_earnings(person, period)
+        in_school = in_k12 | person("is_in_secondary_school", period.this_year)
+        exclude = person("nh_fanf_dependent_child", period) & full_time & in_school
         earned = person("tanf_gross_earned_income", period) + monthly_profit(
             person, period
         )

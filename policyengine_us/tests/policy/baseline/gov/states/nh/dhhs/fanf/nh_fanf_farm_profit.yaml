@@ -408,3 +408,18 @@
     spm_units: {unit: {members: &everybody [gran, adult, a, b], childcare_expenses: 2_400}}
     households: {home: {members: *everybody, state_code: NH}}
   output: {nh_fanf: 16_332}
+
+# RSA 167:80 IV(b). Only the second child has reported leaving school.
+- name: School status at age 17.5 in two unrelated families
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      adult: *idle
+      a: &teen {age: 17.5, farm_operations_income: 12_000}
+      b: {age: 9}
+      other: *idle
+      c: {<<: *teen, is_in_k12_school: false, is_full_time_student: false}
+      d: {age: 9}
+  # 16,392 / 12 = 1,366. Only the worker loses 50% * (12,000 / 12).
+  output: {nh_fanf: {2026-06: [1_366.0000, 866.0000]}}

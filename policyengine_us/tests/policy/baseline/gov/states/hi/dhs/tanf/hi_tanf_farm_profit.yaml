@@ -325,3 +325,24 @@
     people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
   output:
     hi_tanf: 0  # The head can be the other parent. 2,000 a month is over the limit.
+
+# HAR 17-676-80(1) excludes full-time pupils' earnings until age 18.
+- name: School status omitted at age 17.5
+  period: 2026
+  input: &school_home
+    <<: *home
+    people: &school_family
+      parent: {age: 42}
+      older: &teen {age: 17.5, farm_operations_income: 12_000}
+      younger: {age: 9}
+  output: *full  # 12 * (788 - 0).
+
+- name: School status entered as false at age 17.5
+  period: 2026
+  input:
+    <<: *school_home
+    people:
+      <<: *school_family
+      older: {<<: *teen, is_in_k12_school: false, is_full_time_student: false}
+  # 12,000 / 12 - 200 - 200 = 600. Disregard 36% * 600 = 216.
+  output: {hi_tanf: 4_848}  # 12 * (788 - 384).
