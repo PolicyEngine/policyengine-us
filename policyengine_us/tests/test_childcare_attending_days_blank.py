@@ -1,9 +1,11 @@
 """An omitted number of attendance days is not a reported zero.
 
 `childcare_attending_days_per_month` stores an omitted entry as -0.0, which
-equals zero in arithmetic. Nebraska reads the sign.
+equals zero in arithmetic. Arkansas and Nebraska read the sign. Arkansas's School
+Readiness Assistance pays by the day, so zero days pay nothing, and days left out are
+estimated from the schedule.
 
-1. In every state but Nebraska, a household gets the same child care subsidies
+1. In every state but Arkansas and Nebraska, a household gets the same child care subsidies
    whether it reports zero days or leaves the days out.
 2. In Nebraska, a family that reports a child at zero days draws what it would
    if it reported that child as having no provider, whatever care the child's
@@ -87,14 +89,15 @@ def subsidies(households, year=YEAR, variable="child_care_subsidies", period=Non
     ],
     ids=["no schedule", "daily hours", "full schedule"],
 )
-def test_only_nebraska_tells_zero_days_from_days_left_out(schedule):
+def test_only_two_states_tell_zero_days_from_days_left_out(schedule):
     child = {"age": 3, **schedule}
     blank = [{"state": s, "bill": 1_000, "children": [child]} for s in STATES]
     zero = [{**h, "children": [{**child, DAYS: 0}]} for h in blank]
     paid = subsidies([*blank, *zero])
     blank_paid, zero_paid = paid[: len(STATES)], paid[len(STATES) :]
     differs = np.abs(blank_paid - zero_paid) > TOLERANCE
-    assert [s for s, d in zip(STATES, differs) if d] == ["NE"]
+    assert [s for s, d in zip(STATES, differs) if d] == ["AR", "NE"]
+    assert zero_paid[STATES.index("AR")] == 0
     assert zero_paid[STATES.index("NE")] == 0
 
 
