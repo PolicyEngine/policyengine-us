@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
 
 
 class wv_ccap_copay(Variable):
@@ -45,17 +48,19 @@ class wv_ccap_copay(Variable):
         )
         member = person("wv_ccap_family_member", period)
         in_care = is_eligible_child & (monthly_care_days > 0) & member
-        num_in_care = spm_unit.sum(in_care)
-        total_monthly_days = spm_unit.sum(monthly_care_days * in_care)
-        # Per Manual §6.4.3.4: fee waived for any child beyond the three
-        # youngest. We don't track child ordering, so apply the cap as a
-        # uniform 3/N scaling across all eligible children in care.
-        billed_share = where(
-            num_in_care > 0,
-            min_(num_in_care, p.max_billed_children) / max_(num_in_care, 1),
-            0,
-        )
-        uncapped_copay = daily_fee_per_child * total_monthly_days * billed_share
+        # §6.4.3.4 bills the youngest children first. Equal ages share
+        # any remaining places because age in years cannot break a tie.
+        age = person("age", period.this_year)
+        younger = np.zeros_like(age, dtype=int)
+        same_age = np.zeros_like(age, dtype=int)
+        for row in group_member_indices(person.spm_unit):
+            attending = (row >= 0) & in_care[row]
+            younger += attending & (age[row] < age)
+            same_age += attending & (age[row] == age)
+        remaining = max_(p.max_billed_children - younger, 0)
+        billed_share = min_(remaining / max_(same_age, 1), 1)
+        billed_days = spm_unit.sum(monthly_care_days * in_care * billed_share)
+        uncapped_copay = daily_fee_per_child * billed_days
         # CCDF State Plan §3.1.1 caps the family fee at 7% of gross income.
         capped_copay = min_(uncapped_copay, max_(countable_income, 0) * p.max_share)
         # Manual §6.4.1 / CCDF Plan §3.3.1: foster-care children pay no fee.

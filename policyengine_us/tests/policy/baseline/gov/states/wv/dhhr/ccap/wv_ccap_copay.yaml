@@ -257,3 +257,94 @@
   output:
     # Two people at 80% and 90% of $20,440 / 12, three at 40% of $25,820 / 12.
     wv_ccap_copay: [3.75, 3.75, 4.25, 4.25, 0, 1.25, 4.25, 4.75]
+
+- name: Youngest billed children attend one day each and the oldest attends twenty
+  period: 2026
+  input: &four_in_care
+    people: &four_children
+      parent: &worker
+        age: 35
+        person_id: 1
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        self_employment_income: -26_400
+      a: &one_day
+        person_id: 2
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 1
+        pre_subsidy_childcare_expenses: 360
+      b: &three {<<: *one_day, person_id: 3, age: 3}
+      c: &four {<<: *one_day, person_id: 4, age: 4}
+      d: &twenty_days
+        <<: *one_day
+        person_id: 5
+        age: 5
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 7_200
+    tax_units: &large_unit {large: &large {members: [parent, a, b, c, d]}}
+    spm_units: *large_unit
+    households: {large: &large_home {<<: *large, state_code: WV}}
+  # §4.3.7 drops the loss in December, raising income from $1,000 to
+  # $3,200. Appendix A and §6.4.3.4 give $3 x (1 + 1 + 1) then.
+  # 12 x 23 days x $30 - $9 = $8,271.
+  output:
+    wv_ccap_copay: {2026-11: 0.0000, 2026-12: 9.0000}
+    wv_ccap: 8271.0000
+
+- name: Youngest billed children are the only three attending
+  period: 2026
+  input:
+    people: &three_children
+      other: {<<: *worker, person_id: 6}
+      e: {<<: *one_day, person_id: 7}
+      f: {<<: *three, person_id: 8}
+      g: {<<: *four, person_id: 9}
+    tax_units: &small_unit {small: &small {members: [other, e, f, g]}}
+    spm_units: *small_unit
+    households: {small: &small_home {<<: *small, state_code: WV}}
+  # All three days count. 12 x 3 x $30 - 3 x $3 = $1,071.
+  output:
+    wv_ccap_copay: {2026-12: 9.0000}
+    wv_ccap: 1071.0000
+
+- name: Youngest billed children in a four-child home before a three-child home
+  period: 2026
+  input:
+    people: {<<: [*four_children, *three_children]}
+    tax_units: &large_first {large: *large, small: *small}
+    spm_units: *large_first
+    households: {large: *large_home, small: *small_home}
+  # The fourth child's $7,200 adds no fee to either home.
+  output:
+    wv_ccap_copay: {2026-12: [9.0000, 9.0000]}
+    wv_ccap: [8271.0000, 1071.0000]
+
+- name: Youngest billed children in a three-child home before a four-child home
+  period: 2026
+  input:
+    people: {<<: [*three_children, *four_children]}
+    tax_units: &small_first {small: *small, large: *large}
+    spm_units: *small_first
+    households: {small: *small_home, large: *large_home}
+  output:
+    wv_ccap_copay: {2026-12: [9.0000, 9.0000]}
+    wv_ccap: [1071.0000, 8271.0000]
+
+- name: Youngest billed children include two four-year-olds sharing the last place
+  period: 2026
+  input:
+    <<: *four_in_care
+    people: {<<: *four_children, d: &long_stay {<<: *twenty_days, age: 4}}
+  # $3 x (1 + 1 + (1 + 20) / 2) = $37.50.
+  output: &shared_fee {wv_ccap_copay: {2026-12: 37.5000}}
+
+- name: Youngest billed children with the longer attending four-year-old listed first
+  period: 2026
+  input:
+    <<: *four_in_care
+    people: {<<: *four_children, c: *long_stay, d: *four}
+  output: *shared_fee
