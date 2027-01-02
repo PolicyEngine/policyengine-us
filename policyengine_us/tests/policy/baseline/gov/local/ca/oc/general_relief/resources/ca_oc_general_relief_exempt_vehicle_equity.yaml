@@ -1,0 +1,156 @@
+# Section 60.4.c excludes one car with net value at most $4,650.
+# Section 60.2.a allows $1,000 in countable property. One eligible adult
+# receives 12 x $355 = $4,260.
+- name: Current exempt equity identifies a single car's net value
+  period: 2026
+  input:
+    people:
+      a: &adult {age: 35, immigration_status: CITIZEN, ssi: 0, employment_income: 0, bank_account_assets: 0}
+    spm_units:
+      a: &unit {members: [a], ca_tanf: 0, ca_oc_general_relief_exempt_vehicle_equity: 4_100}
+    households:
+      a: &car
+        members: [a]
+        state_code: CA
+        in_oc: true
+        household_vehicles_owned: 1
+        household_vehicles_value: 6_200
+        household_vehicles_equity: {2025: 4_100}
+  output: &eligible
+    # All $4,100 is exempt.
+    ca_oc_general_relief_countable_vehicle_value: 0.0000
+    ca_oc_general_relief: 4260.0000
+
+- name: Reporting the outstanding loan gives the same net value
+  period: 2026
+  input:
+    people: {a: *adult}
+    spm_units: {a: *unit}
+    households:
+      a: &loan {<<: *car, household_vehicles_debt: 2_100}
+  # 6,200 - 2,100 = 4,100.
+  output: *eligible
+
+- name: An explicit zero loan takes precedence over exempt equity
+  period: 2026
+  input:
+    people: {a: *adult}
+    spm_units: {a: *unit}
+    households:
+      a: {<<: *car, household_vehicles_debt: 0}
+  output:
+    # Even after the reported exclusion, 6,200 - 4,100 exceeds 1,000.
+    ca_oc_general_relief: 0.0000
+
+- name: A payoff needs a zero loan entry to displace prior equity
+  period: 2026
+  input: &unknown
+    people: {a: *adult}
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+    households: {a: *car}
+  # Without the payoff entry, 4,100 - 4,100 = 0 and 12 x 355 = 4,260.
+  # The actual 6,200 - 0 exceeds 4,650 and would deny the grant.
+  output: *eligible
+
+- name: An unreported outstanding loan leaves prior equity in place
+  period: 2026
+  # 6,200 - 2,100 = 4,100, fully exempt. 12 x 355 = 4,260.
+  input: *unknown
+  output: *eligible
+
+- name: Two financed cars in separate homes beside a home reporting the limit
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    tax_units: &units {a: &a {members: [a]}, b: &b {members: [b]}, c: &c {members: [c]}}
+    marital_units: *units
+    spm_units:
+      a: *unit
+      b: &second {<<: *unit, members: [b]}
+      c: &limit {<<: *unit, members: [c], ca_oc_general_relief_exempt_vehicle_equity: 4_650}
+    households:
+      a: *car
+      b: &second_car {<<: *loan, members: [b]}
+      c: &third_car {<<: *car, members: [c]}
+  output:
+    # a,b: 6,200 - 2,100 = 4,100. c: 6,200 - 1,550 = 4,650.
+    # Section 60.4.c excludes each car. Each adult gets 12 x 355 = 4,260.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 0.0000, 0.0000]
+    ca_oc_general_relief: [4260.0000, 4260.0000, 4260.0000]
+
+- name: The same three homes in reverse order
+  period: 2026
+  input:
+    people: {c: *adult, b: *adult, a: *adult}
+    tax_units: &reverse {c: *c, b: *b, a: *a}
+    marital_units: *reverse
+    spm_units: {c: *limit, b: *second, a: *unit}
+    households: {c: *third_car, b: *second_car, a: *car}
+  output:
+    # 6,200 - 1,550 = 4,650 and 6,200 - 2,100 = 4,100 twice.
+    # All are exempt under 60.4.c. Each adult gets 12 x 355 = 4,260.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 0.0000, 0.0000]
+    ca_oc_general_relief: [4260.0000, 4260.0000, 4260.0000]
+
+- name: A positive entry up to the limit identifies net value
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *adult, d: *adult, e: *adult}
+    tax_units: &five {a: *a, b: *b, c: *c, d: {members: [d]}, e: {members: [e]}}
+    marital_units: *five
+    spm_units:
+      a: {<<: *unit, ca_oc_general_relief_exempt_vehicle_equity: 4_649.99}
+      b: {<<: *second, ca_oc_general_relief_exempt_vehicle_equity: 4_650.01}
+      c: {<<: *limit, ca_oc_general_relief_exempt_vehicle_equity: 0}
+      d: {<<: *unit, members: [d], ca_oc_general_relief_exempt_vehicle_equity: 0.01}
+      e: {<<: *unit, members: [e], ca_oc_general_relief_exempt_vehicle_equity: -0.01}
+    households:
+      a: *car
+      b: {<<: *car, members: [b]}
+      c: *third_car
+      d: {<<: *car, members: [d]}
+      e: {<<: *car, members: [e]}
+  output:
+    # Under 60.4.c, a and d are fully exempt. Above the limit and
+    # invalid -0.01 (only -1 means unknown) leave the entire 6,200.
+    # c: No loan entry. Prior equity 4,100 less zero exclusion = 4,100.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 6200.0000, 4100.0000, 0.0000, 6200.0000]
+    ca_oc_general_relief: [4260.0000, 0.0000, 0.0000, 4260.0000, 0.0000]
+
+- name: Older exemptions and aggregate vehicle values do not identify one car's current equity
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    tax_units: *units
+    marital_units: *units
+    spm_units:
+      a: {<<: *unit, ca_oc_general_relief_exempt_vehicle_equity: {2025: 4_100}}
+      b: *second
+      c: {<<: *unit, members: [c]}
+    households:
+      a: *car
+      b: {<<: *car, members: [b], household_vehicles_owned: 2, household_vehicles_debt: 0}
+      c: {<<: *third_car, household_vehicles_owned: 0, household_vehicles_debt: 0}
+  output:
+    # a: No current loan or exemption. Prior 4,100 - 4,100 = 0.
+    # b,c: With the loan paid off, 6,200 - 0 - 4,100 = 2,100.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 2100.0000, 2100.0000]
+
+- name: Exempt equity a cent below, equal to or a cent above gross value
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    tax_units: *units
+    marital_units: *units
+    spm_units:
+      a: *unit
+      b: *second
+      c: {<<: *unit, members: [c]}
+    households:
+      a: {<<: *car, household_vehicles_value: 4_100.01}
+      b: {<<: *car, members: [b], household_vehicles_value: 4_100}
+      c: {<<: *third_car, household_vehicles_value: 4_099.99}
+  output:
+    # In each case the exclusion covers the entire net value.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 0.0000, 0.0000]
