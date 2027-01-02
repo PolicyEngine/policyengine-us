@@ -1,5 +1,6 @@
-# 7 CFR 273.1(b)(7)(vi) and 273.11(d). Two consecutive full months
-# establish residence. No wages or savings of the resident count at home.
+# 7 CFR 273.1(b)(7)(vi) sets no duration cutoff. The model treats each
+# of two or more consecutive full months in jail as institutional residence.
+# Under 7 CFR 273.11(d), the resident's wages and savings do not count at home.
 - name: Arkansas worker in jail all year leaves one adult without income
   period: 2026
   input:
