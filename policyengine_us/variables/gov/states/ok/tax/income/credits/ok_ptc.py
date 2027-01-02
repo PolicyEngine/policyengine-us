@@ -27,7 +27,9 @@ class ok_ptc(Variable):
 
     Eligibility requirements (must meet ALL):
     1. Age requirement: Head OR spouse must be age 65 or older, OR
-       head OR spouse must be totally disabled
+       head OR spouse must be totally disabled. The person who is 65 or
+       older or totally disabled must also be able to claim as head of
+       household, as indicated by ok_ptc_meets_claimant_conditions.
     2. Income requirement: Gross household income must be $12,000 or less
     3. Must have paid real estate taxes on Oklahoma homestead
 
@@ -64,12 +66,21 @@ class ok_ptc(Variable):
         # Step 1: Check age/disability eligibility
         elderly_head = tax_unit("age_head", period) >= p.age_minimum
         elderly_spouse = tax_unit("age_spouse", period) >= p.age_minimum
-        # The claimant is a totally disabled head of household: a person who
-        # owns or jointly owns and maintains the home. On a joint return
-        # either spouse can be that claimant, as either spouse's age counts.
         disabled_head = tax_unit("head_is_disabled", period)
         disabled_spouse = tax_unit("spouse_is_disabled", period)
-        unit_eligible = elderly_head | elderly_spouse | disabled_head | disabled_spouse
+        # A claimant is 65 or older or totally disabled and heads the household:
+        # an owner or joint owner who maintained the home. Either spouse can be
+        # the claimant, but the same spouse must meet all of the conditions.
+        head_claims = elderly_head | disabled_head
+        spouse_claims = elderly_spouse | disabled_spouse
+        person = tax_unit.members
+        ruled_out = ~person("ok_ptc_meets_claimant_conditions", period)
+        if ruled_out.any():
+            head = person("is_tax_unit_head", period)
+            spouse = person("is_tax_unit_spouse", period)
+            head_claims = head_claims & ~tax_unit.any(head & ruled_out)
+            spouse_claims = spouse_claims & ~tax_unit.any(spouse & ruled_out)
+        unit_eligible = head_claims | spouse_claims
         # Step 2: Check income eligibility (gross income <= $12,000)
         income = tax_unit("ok_gross_income", period)
         income_eligible = income <= p.income_limit

@@ -798,8 +798,8 @@
       home:
         members: [mother, sister, child1]
         state_code: NJ
-  # 12 x 559.
-  output: {nj_wfnj: 6708}
+  # After the wait, 2.7(a)1ii excludes the sister. 12 x 425.
+  output: {nj_wfnj: 5100}
 
 - name: Grandmother raising the child
   period: 2026
@@ -1090,7 +1090,7 @@
       home:
         members: [mother, sister, child1]
         state_code: NJ
-  # 12 x (559 - 300).
+  # 2.7(a)1ii excludes the sister. 12 x (425 - 300 + 134).
   output: {nj_wfnj: 3108}
 
 - name: Default entries in example 11 without child counts
@@ -1136,8 +1136,8 @@
       home:
         members: [mother, partner, child1]
         state_code: NJ
-  # 559 + 6 x 409 + 5 x 259.
-  output: {nj_wfnj: 4308}
+  # 2.7(a)1ii excludes the partner and their wages and support. 12 x 425.
+  output: {nj_wfnj: 5100}
 
 - name: Half sister linked through slot 1
   period: 2026
@@ -1309,3 +1309,81 @@
     # months gives 728 + 6 x 719 + 5 x 578 = 7932, further from the
     # full-time grant of 728 + 6 x 653 + 5 x 578 = 7536.
     nj_wfnj: 7928
+
+- name: Permanent resident mother after 4 years with her sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # 2.7(a)1ii and v exclude the sister. Only the child counts before
+    # five years (12 x 214). Then the mother joins (12 x 425).
+    nj_wfnj_unit_member:
+      2026-01: [false, false, true]
+    nj_wfnj: 2_568
+
+- name: Permanent resident mother after 5 years with her sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # Only the child counts before five years (12 x 214).
+    # At five years the mother joins the child (12 x 425).
+    nj_wfnj_unit_member:
+      2026-01: [true, false, true]
+    nj_wfnj: 5_100
+
+- name: Permanent resident mother after 6 years with her sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 6}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # Only the child counts before five years (12 x 214).
+    # From five years the mother and child count (12 x 425).
+    nj_wfnj_unit_member:
+      2026-01: [true, false, true]
+    nj_wfnj: 5_100
+
+- name: A sister with pension income and a working teen with omitted child counts
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, parent_1_id: 11}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 2_400}
+      child: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 20, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 10}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # The sister is outside and the teen is presumed full-time. 12 x 425.
+    nj_wfnj_unit_member:
+      2026-07: [true, false, true]
+    nj_wfnj: 5_100
+
+- name: A sister with pension income and a working teen with zero child counts
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, parent_1_id: 11, own_children_in_household: 0}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 2_400, own_children_in_household: 0}
+      child: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 20, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 10, own_children_in_household: 0}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # The sister is outside and the teen is presumed full-time. 12 x 425.
+    nj_wfnj_unit_member:
+      2026-07: [true, false, true]
+    nj_wfnj: 5_100

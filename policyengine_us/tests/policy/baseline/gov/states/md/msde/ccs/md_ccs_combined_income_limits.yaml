@@ -1,6 +1,6 @@
 # Limits reached when several people's incomes are added together.
 
-- name: Nine applicants with two earners qualify below the limit but not one cent above.
+- name: Nine applicants with two earners exceed the printed initial limit.
   period: 2025-01
   input:
     people:
@@ -31,10 +31,9 @@
       first: {members: *below, state_code: MD}
       second: {members: *above, state_code: MD}
   output:
-    # The size factor is 0.52 + 0.16 × 5 + 0.03 × 3 = 1.41.
-    # The initial limit is $149,249 × 1.41 × 0.75 = $157,830.8175 per year.
-    # $70,000 + $87,830.81 = $157,830.81 is under it. $157,830.82 exceeds it.
-    md_ccs_income_eligible: [true, false]
+    # $70,000 + $87,830.81 = $157,830.81, already above MSDE's $157,830.
+    # The second family earns another cent.
+    md_ccs_income_eligible: [false, false]
 
 - name: One 30 percent deduction covers self-employment and business sales together.
   period: 2026-01
@@ -67,7 +66,6 @@
     # ($12,000 + $18,000) × 0.70 = $21,000 of business income counts.
     # ($73,000 + $21,000) / 12 = $7,833.33 and ($76,000 + $21,000) / 12 = $8,083.33.
     md_ccs_countable_income: [7_833.33, 8_083.33]
-    # MSDE still posts the scale on the fiscal 2025 median. The initial limit is
-    # $149,249 × 0.84 × 0.75 = $94,026.87 per year.
+    # MSDE posts an initial limit of $94,026 for three.
     # $94,000 is below it and $97,000 is above it.
     md_ccs_income_eligible: [true, false]

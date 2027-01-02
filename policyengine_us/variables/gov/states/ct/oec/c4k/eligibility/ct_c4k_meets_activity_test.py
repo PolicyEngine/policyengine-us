@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_countable_income import (
+    counts_earnings,
+    is_adult_or_known_parent,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class ct_c4k_meets_activity_test(Variable):
@@ -12,21 +20,28 @@ class ct_c4k_meets_activity_test(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.oec.c4k.age_threshold
         person = spm_unit.members
-        # C4K activity test applies to the applicant/caretaker
-        # (tax-unit head or spouse) only. A working dependent (e.g., a
-        # teen with a summer job) does not satisfy the test for the
-        # family.
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        employed = spm_unit.any(
-            is_head_or_spouse & (person("employment_income", period) > 0)
+        # A dependent can also be the parent of a child in care.
+        child = person("ct_c4k_eligible_child", period) & has_parent_ids(
+            person, period.this_year
         )
-        self_employed = spm_unit.any(
-            is_head_or_spouse & (person("self_employment_income", period) > 0)
-        )
+        parent = is_parent_of_child_in_spm_unit(person, period.this_year, child)
+        applicant = person("is_tax_unit_head_or_spouse", period.this_year) | parent
+        # Care is granted "to allow parents to participate" in work
+        # (17b-749-04(e)(2)). The work of a family member under 18 who isn't a
+        # parent doesn't count, just as their earnings don't. Specified service
+        # and farm work needs entries that show the parent.
+        # A loss in one business does not cancel work in another.
+        working = person("employment_income", period) > 0
+        working |= person("self_employment_income", period) > 0
+        working &= counts_earnings(person, period)
+        other_work = person("sstb_self_employment_income", period) > 0
+        other_work |= person("farm_operations_income", period) > 0
+        working |= other_work & is_adult_or_known_parent(person, period)
+        employed = spm_unit.any(applicant & working)
         in_tfa = spm_unit("ct_tfa_eligible", period)
         teen_parent_in_school = spm_unit.any(
             person("is_parent", period.this_year)
             & person("is_in_k12_school", period.this_year)
             & (person("age", period.this_year) < p.teen_parent)
         )
-        return employed | self_employed | in_tfa | teen_parent_in_school
+        return employed | in_tfa | teen_parent_in_school

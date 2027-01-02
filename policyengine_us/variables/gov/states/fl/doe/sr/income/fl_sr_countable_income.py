@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.doe.sr.eligibility.fl_sr_child_only_unit import (
+    child_only_members,
+)
 
 
 def definition(person, source):
@@ -53,6 +56,10 @@ class fl_sr_countable_income(Variable):
         # Fla. Stat. 1002.81(7) counts gross income from adults and excludes
         # earnings of students who meet both enrollment requirements.
         is_adult = ~person("is_child", period.this_year)
+        placed, count = child_only_members(spm_unit, period, parameters)
+        family_adult = is_adult & spm_unit.project(count == 0)
+        temporary = person("fl_sr_temporary_overtime", period.this_year)
+        overtime = max_(np.round(temporary.astype(np.float64), 2), 0)
         enrollment = person("fl_sr_school_enrollment", period)
         school = enrollment.possible_values
         is_disabled = person("is_disabled", period.this_year)
@@ -73,5 +80,10 @@ class fl_sr_countable_income(Variable):
                 monthly_amount = person(source, period).astype(np.float64)
                 amount = np.round(monthly_amount * MONTHS_IN_YEAR, 2)
             exclude_for_student = qualifying_student & (source in earned_sources)
-            annual_income += where(is_adult & ~exclude_for_student, amount, 0)
+            if source == "miscellaneous_income":
+                amount = max_(amount, 0)
+            elif source == "employment_income":
+                amount = amount - min_(max_(amount, 0), overtime)
+            counted = placed | (family_adult & ~exclude_for_student)
+            annual_income += where(counted, amount, 0)
         return spm_unit.sum(annual_income) / MONTHS_IN_YEAR

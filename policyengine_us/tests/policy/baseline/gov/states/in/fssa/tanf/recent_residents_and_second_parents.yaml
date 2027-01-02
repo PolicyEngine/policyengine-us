@@ -1,0 +1,212 @@
+# 8 USC 1613. Test the clock, exemptions and excluded parents in separate homes.
+- name: Indiana TANF participation before and at five years
+  period: 2026-01
+  input:
+    people:
+      a1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      a2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      a3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      b1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
+      b2: {age: 6, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
+      b3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
+      c1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      c2: {age: 6, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      c3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      d1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      d2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      d3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      e1: {age: 30, immigration_status: REFUGEE, years_since_us_entry: 2}
+      e2: {age: 4, immigration_status: REFUGEE, years_since_us_entry: 2}
+      e3: {age: 7, immigration_status: REFUGEE, years_since_us_entry: 2}
+      f1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: true}
+      f2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: true}
+      f3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: true}
+      g1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      g2: {age: 4}
+      g3: {age: 7}
+      h1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, tanf_gross_earned_income: 603}
+      h2: {age: 4}
+      h3: {age: 7}
+      i1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 603}
+      i2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      i3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      j1: {age: 30}
+      j2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, receives_ssi: true}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+      d: {members: [d1, d2, d3]}
+      e: {members: [e1, e2, e3]}
+      f: {members: [f1, f2, f3]}
+      g: {members: [g1, g2, g3]}
+      h: {members: [h1, h2, h3], is_tanf_enrolled: true}
+      i: {members: [i1, i2, i3]}
+      j: {members: [j1, j2]}
+    households:
+      a: {members: [a1, a2, a3], state_code: IN}
+      b: {members: [b1, b2, b3], state_code: IN}
+      c: {members: [c1, c2, c3], state_code: IN}
+      d: {members: [d1, d2, d3], state_code: IN}
+      e: {members: [e1, e2, e3], state_code: IN}
+      f: {members: [f1, f2, f3], state_code: IN}
+      g: {members: [g1, g2, g3], state_code: IN}
+      h: {members: [h1, h2, h3], state_code: IN}
+      i: {members: [i1, i2, i3], state_code: IN}
+      j: {members: [j1, j2], state_code: IN}
+  output:
+    # A loses 12 x 513 = $6,156 a year. H gets 409 - (603 - 90 - 248).
+    # J cannot qualify through SSI because the child is independently barred.
+    in_tanf: [0, 0, 513, 513, 513, 513, 409, 144, 0, 0]
+
+- name: Ineligible spouses with wages below, at and just below their needs
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 500}
+      a2: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 100}
+      a3: {age: 4}
+      a4: {age: 7}
+      b1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 500}
+      b2: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 300}
+      b3: {age: 4}
+      c1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 500}
+      c2: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 338}
+      c3: {age: 4}
+      d1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 500}
+      d2: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 337.99}
+      d3: {age: 4}
+      e1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 500}
+      e2: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 0}
+      e3: {age: 4}
+      f1: {age: 30, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 500}
+      f2: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 100}
+      f3: {age: 4}
+      f4: {age: 7}
+    marital_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+      e: {members: [e1, e2]}
+      f: {members: [f1]}
+      other: {members: [f2]}
+    tax_units:
+      a: {members: [a1, a2, a3, a4]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+      d: {members: [d1, d2, d3]}
+      e: {members: [e1, e2, e3]}
+      f: {members: [f1, f2, f3, f4]}
+    spm_units:
+      a: {members: [a1, a2, a3, a4]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+      d: {members: [d1, d2, d3]}
+      e: {members: [e1, e2, e3]}
+      f: {members: [f1, f2, f3, f4]}
+    households:
+      a: {members: [a1, a2, a3, a4], state_code: IN}
+      b: {members: [b1, b2, b3], state_code: IN}
+      c: {members: [c1, c2, c3], state_code: IN}
+      d: {members: [d1, d2, d3], state_code: IN}
+      e: {members: [e1, e2, e3], state_code: IN}
+      f: {members: [f1, f2, f3, f4], state_code: IN}
+  output:
+    # FSSA 3450.45.10.05. Against 500 - 90 - 248 = 162, deficits are
+    # 238, 38, 0 and 0.01. A rises from $2,964 to $4,908 annually.
+    # E uses the joint allowance of 409. F has no spouse allocation.
+    in_tanf: [409, 124, 86, 86.01, 247, 247]
+
+- name: An explicit nonparent and an unanswered parent question in different homes
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 30, is_parent: {2026: true}}
+      brother: {age: 33, is_parent: {2026: false}, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 706.99}
+      child1: {age: 4}
+      child2: {age: 7}
+      mom: {age: 30, is_parent: {2026: true}}
+      possible_father: {age: 33, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 706.99}
+      child3: {age: 4}
+      child4: {age: 7}
+    tax_units:
+      a: {members: [mother, child1, child2]}
+      b: {members: [brother]}
+      c: {members: [mom, child3, child4]}
+      d: {members: [possible_father]}
+    spm_units:
+      a: {members: [mother, brother, child1, child2]}
+      b: {members: [mom, possible_father, child3, child4]}
+    households:
+      a: {members: [mother, brother, child1, child2], state_code: IN}
+      b: {members: [mom, possible_father, child3, child4], state_code: IN}
+  output:
+    # Only the presumed father contributes 706.99 - 90 - 248 = 368.99.
+    in_tanf: [513, 144.01]
+
+- name: A grandmother's only child is already identified
+  period: 2026-01
+  input:
+    people:
+      eldest: {age: 80, receives_ssi: true}
+      grandmother: {age: 60, person_id: 60, immigration_status: UNDOCUMENTED, own_children_in_household: 1, tanf_gross_earned_income: 706.99}
+      mother: {age: 40, parent_1_id: 60, parent_2_id: 99}
+      younger: {age: 5}
+      older: {age: 8}
+    marital_units:
+      a: {members: [eldest]}
+      b: {members: [grandmother]}
+      c: {members: [mother]}
+      d: {members: [younger]}
+      e: {members: [older]}
+    tax_units:
+      family: {members: [eldest, grandmother, mother, younger, older]}
+    spm_units:
+      family: {members: [eldest, grandmother, mother, younger, older]}
+    households:
+      family: {members: [eldest, grandmother, mother, younger, older], state_code: IN}
+  output:
+    in_tanf: 513
+
+- name: A husband with his own linked child remains a stepparent
+  period: 2026-01
+  input:
+    people:
+      a1: {age: 30}
+      a2: {age: 33, person_id: 12, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 2000}
+      a3: {age: 4}
+      a4: {age: 7}
+      a5: {age: 9, parent_1_id: 12, immigration_status: UNDOCUMENTED}
+      b1: {age: 30}
+      b2: {age: 33, person_id: 22, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 600}
+      b3: {age: 4}
+      b4: {age: 7}
+      b5: {age: 9, parent_1_id: 22, immigration_status: UNDOCUMENTED}
+      c1: {age: 35}
+      c2: {age: 45, person_id: 32, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 2000, own_children_in_household: 1}
+      c3: {age: 4}
+      c4: {age: 7}
+      c5: {age: 20, parent_1_id: 32}
+    marital_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    tax_units:
+      a: {members: [a1, a2, a3, a4, a5]}
+      b: {members: [b1, b2, b3, b4, b5]}
+      c: {members: [c1, c2, c3, c4, c5]}
+    spm_units:
+      a: {members: [a1, a2, a3, a4, a5]}
+      b: {members: [b1, b2, b3, b4, b5]}
+      c: {members: [c1, c2, c3, c4, c5]}
+    households:
+      a: {members: [a1, a2, a3, a4, a5], state_code: IN}
+      b: {members: [b1, b2, b3, b4, b5], state_code: IN}
+      c: {members: [c1, c2, c3, c4, c5], state_code: IN}
+  output:
+    # FSSA 3450.45.05. Deem 1,501, 101 and 1,662 respectively after
+    # $90 and allowances of 409, 409 and 248. C falls from $7,404 to $0 annually.
+    in_tanf: [0, 412, 0]

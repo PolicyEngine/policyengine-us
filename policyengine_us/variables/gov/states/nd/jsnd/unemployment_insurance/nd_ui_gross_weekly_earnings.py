@@ -2,8 +2,14 @@ from policyengine_us.model_api import *
 
 
 class nd_ui_gross_weekly_earnings(Variable):
-    """Wages payable for a week of partial unemployment. PolicyEngine cannot derive this weekly or quarterly
-    figure from annual data, so it is a direct input that defaults to zero.
+    documentation = """
+    Wages payable for a claimed week of partial unemployment, before
+    deductions. The model uses the same amount for every claimed week.
+
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
+
+    Direct input; annual data cannot derive earnings for a claimed week.
     """
 
     value_type = float

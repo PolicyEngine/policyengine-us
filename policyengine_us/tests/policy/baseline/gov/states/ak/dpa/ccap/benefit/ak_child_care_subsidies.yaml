@@ -194,13 +194,13 @@
       seven: {<<: *home, members: [m, n]}
   output:
     # At 1,500, 11 * (1,019 - 45) plus 1,150 less 45 or 30 (3% or 2%).
-    # Case E exceeds 5,012 through November. HHS allows 5,500 in December
-    # and charges 9%, leaving 1,150 - 495 = 655 for the entire year.
+    # Case E has 5,500 every month, above 5,012, so January to November pay zero.
+    # December pays 1,150 - 7% × 5,500 = 1,150 - 385 = 765 for the entire year.
     # At 1,450, 11 * (1,019 - 44) plus 1,150 less 43.50, 44 or 29.
     ak_ccap:
       2026-11: [974, 974, 974, 0, 975, 975, 975]
-      2026-12: [1105, 1105, 1120, 655, 1106.50, 1106, 1121]
-    ak_child_care_subsidies: [11819, 11819, 11834, 655, 11831.50, 11831, 11846]
+      2026-12: [1105, 1105, 1120, 765, 1106.50, 1106, 1121]
+    ak_child_care_subsidies: [11819, 11819, 11834, 765, 11831.50, 11831, 11846]
 
 - name: July renewal settles the offsetting monthly errors at 1,800 in 2027.
   period: 2027
@@ -313,15 +313,15 @@
       unknown: {members: [unknown_parent, unknown_child, unknown_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
     # Manual §4070-4 A.1. No certification date is entered. Through October the
-    # earlier calculation holds up to 85% of the HHS median, 139,246 × .68 × .85 =
-    # 80,484.188 for two. The January 2026 schedule applies above it, and to
+    # earlier calculation holds up to $5,012 for two and $6,192 for three,
+    # or 85% of HHS SMI if lower. The January 2026 schedule applies above it, and to
     # everybody from November (limits $7,655 for two and $9,456 for three).
-    # $84,000 is above 80,484.188: 7% of $7,000 leaves 12 × ($945 - $490) = 5,460.
+    # $84,000 / 12 exceeds $5,012. 7% of $7,000 leaves 12 × ($945 - $490) = 5,460.
     # At $30,000 the copay is 4% of $2,500 and from November 3%, $75:
     # 10 × ($945 - $100) + 2 × ($945 - $75) = 10,190.
-    # Without links, 9% of $8,000 and from November 7%, $560:
-    # 10 × ($945 - $720) + 2 × ($945 - $560) = 3,020.
-    ak_child_care_subsidies: [5_460, 5_460, 10_190, 10_190, 3_020]
+    # Without links, $96,000 / 12 = $8,000 exceeds $6,192 for three.
+    # 7% × $8,000 = $560, leaving 12 × ($945 - $560) = $4,620.
+    ak_child_care_subsidies: [5_460, 5_460, 10_190, 10_190, 4_620]
 
 - name: Case 4, no links alone covers both a grandparent and an unmarried second parent.
   period: 2027
@@ -345,8 +345,9 @@
     households:
       separate: {members: [separate_parent, separate_child, separate_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
-    # Same three-person calculation as the last household in case 3.
-    ak_child_care_subsidies: 3_020
+    # Three people, $96,000 / 12 = $8,000 exceeds $6,192.
+    # 7% × $8,000 = $560, leaving 12 × ($945 - $560) = $4,620.
+    ak_child_care_subsidies: 4_620
 
 - name: Case 5, unmarried parents on separate returns and a lone parent.
   period: 2027
@@ -378,7 +379,8 @@
       both: {members: [both_parent, both_child, both_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
       alone: {members: [alone_parent, alone_child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
   output:
-    # Both named parents count: $96,000, a monthly copay of $720 and from November
-    # $560, as in case 4. The lone parent has the same family as the first
+    # Both named parents count. $96,000 / 12 = $8,000 exceeds $6,192 for three.
+    # 7% × $8,000 = $560, leaving 12 × ($945 - $560) = $4,620.
+    # The lone parent has the same family as the first
     # household in case 3: 12 × ($945 - $490).
-    ak_child_care_subsidies: [3_020, 5_460]
+    ak_child_care_subsidies: [4_620, 5_460]

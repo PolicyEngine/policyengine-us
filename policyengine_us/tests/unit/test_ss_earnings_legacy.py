@@ -1,186 +1,178 @@
-"""Exact current-law compatibility for the shared AIME indexing helpers.
+"""Average indexed earnings of many workers at once against one at a time.
 
-These tests use small synthetic Person arrays and annual parameter snapshots,
-without constructing a model. The reference preserves the pre-extraction
-algorithm, including its historical dtype promotion and absence of rounding.
+The reference works out a single worker from 42 U.S.C. 415(b) in exact
+fractions. Small stand-ins give the entries and the annual parameters, so no
+model is built.
 """
 
+from fractions import Fraction
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from policyengine_core.periods import period
 
+import policyengine_us.variables.gov.ssa.social_security.ss_aime as ss_aime_module
 from policyengine_us.tools.social_security.earnings import highest_earnings
-from policyengine_us.variables.gov.ssa.social_security.ss_aime import _compute_aime
 
 
-CURRENT_YEAR = 2039
-AGES = (0, 21, 22, 23, 59, 60, 61, 62, 64, 65, 69, 70, 71, 95)
+AGES = (22, 23, 26, 27, 30, 46, 47, 48, 55, 61, 62, 63, 64, 67, 71, 85)
+# A year of eligibility for some of them: early, at 62, late or still to come.
+YEARS_AFTER_BIRTH = (0, 0, 0, 24, 0, 46, 0, 33, 52, 63, 62, 61, 64, 0, 60, 49)
+FIRST_YEAR = 1951
+DRAW = "owners_draw_credited_earnings"
 
 
 class AnnualPerson:
-    """Return deterministic arrays with cap, loss and precision edge cases."""
+    """Answer each entry for every worker. Amounts are whole cents."""
 
-    def __init__(self, ages, dtype):
+    def __init__(self, ages, dtype, eligible=0):
         self.ages = np.asarray(ages, dtype=np.int32)
-        self.count = len(ages)
         self.dtype = dtype
-        self.calls = []
+        self.eligible = np.zeros(len(ages), dtype=int) + eligible
+        social_security = SimpleNamespace(minimum_retirement_age=lambda instant: 62)
+        ssa = SimpleNamespace(social_security=social_security)
+        parameters = SimpleNamespace(gov=SimpleNamespace(ssa=ssa))
+        self.simulation = SimpleNamespace(
+            tax_benefit_system=SimpleNamespace(parameters=parameters)
+        )
 
     def __call__(self, name, instant):
         year = instant.start.year
-        self.calls.append((name, year))
         if name == "age":
             return self.ages
         if name == "birth_year":
-            # Mirrors the birth_year formula: period year minus age.
             return year - self.ages
-        index = np.arange(self.count)
+        if name == "social_security_worker_computation_year":
+            return self.eligible
+        if name.startswith("social_security_"):
+            return np.zeros(len(self.ages), dtype=int)
         if name == "employment_income":
-            amount = 19_687.33 + (year % 17) * 1_234.567 + index * 217.039
-            amount *= np.where((year + index) % 11 == 0, 7, 1)
+            cents = 968_733 + (year % 17) * 63_457 + self.ages * 11_703
+            cents = cents * np.where((year + self.ages) % 11 == 0, 2, 1)
         elif name == "total_self_employment_income":
-            amount = np.where((year + index) % 5 == 0, -3_456.789, 6_789.123)
-        elif name == "owners_draw_credited_earnings":
-            amount = np.where((year + index) % 3 == 0, 55_410.17, 0)
+            cents = np.where((year + self.ages) % 5 == 0, -345_678, 678_912)
+        elif name == DRAW:
+            cents = np.where((year + self.ages) % 3 == 0, 2_541_017, 0)
         else:
             raise AssertionError(name)
-        return np.asarray(amount, dtype=self.dtype)
+        return np.asarray(cents / 100, dtype=self.dtype)
 
 
-def annual_parameters(
-    lookback, dtype, *, minimum_age=22, maximum_age=69, indexing_age=60, years=35
-):
+def nawi(year):
+    return float(f"{2_800 + (year - FIRST_YEAR) * 837.62:.2f}")
+
+
+def annual_parameters(years_of_earnings=35):
     aime = SimpleNamespace(
-        minimum_age_for_earnings=minimum_age,
-        max_earnings_age=maximum_age,
-        indexing_age=indexing_age,
-        years_of_earnings=years,
+        minimum_age_for_earnings=22,
+        max_earnings_age=62,
+        indexing_age=60,
+        years_of_earnings=years_of_earnings,
         months_per_year=12,
     )
 
     def parameters(instant):
         year = instant.start.year
-        cap = 50_000 + (year - 1950) * 3_432.17
-        # Integer annual inputs must retain the old integer assignment/truncation
-        # behavior when the annual cap is also integral.
-        if np.issubdtype(dtype, np.integer):
-            cap = int(cap)
-        return SimpleNamespace(
-            gov=SimpleNamespace(
-                simulation=SimpleNamespace(aime_lookback_years=lookback),
-                ssa=SimpleNamespace(
-                    nawi=19_000.123 + (year - 1950) * 837.619,
-                    social_security=SimpleNamespace(wage_base=cap, aime=aime),
-                ),
-            )
+        assert year >= FIRST_YEAR
+        social_security = SimpleNamespace(
+            wage_base=20_000 + (year - FIRST_YEAR) * 1_000, aime=aime
         )
+        ssa = SimpleNamespace(nawi=nawi(year), social_security=social_security)
+        return SimpleNamespace(gov=SimpleNamespace(ssa=ssa))
 
     return parameters
 
 
-def legacy_aime(person, instant, parameters, additional_earnings_variable=None):
-    """Independent pre-extraction window, assignment, selection and summation."""
-    ages = person("age", instant)
-    current_year = instant.start.year
-    policy = parameters(instant).gov.ssa.social_security.aime
-    indexing_years = current_year - ages + policy.indexing_age
-    annual_amounts = []
-    lookback = parameters(instant).gov.simulation.aime_lookback_years
-    for years_ago in range(lookback + 1):
-        year = current_year - years_ago
-        year_ages = ages - years_ago
-        eligible = (year_ages >= policy.minimum_age_for_earnings) & (
-            year_ages <= policy.max_earnings_age
+def lawful_aime(person, position, payment_year, names, usually_left_out=5):
+    """42 U.S.C. 415(b) and (f)(2) for one worker."""
+    born = payment_year - int(person.ages[position])
+    eligible = int(person.eligible[position]) or born + 62
+    eligible = min(eligible, payment_year)
+    elapsed = len(range(max(born + 22, FIRST_YEAR), eligible))
+    left_out = usually_left_out
+    if eligible < born + 62:
+        left_out = min(left_out, elapsed // 5)
+    computation_years = max(elapsed - left_out, 2)
+    anchor = max(eligible - 2, FIRST_YEAR)
+    indexed = []
+    for year in range(FIRST_YEAR, payment_year):
+        # 42 U.S.C. 411(b)(2): a loss is no self-employment income.
+        cents = sum(
+            max(round(100 * float(person(name, period(str(year)))[position])), 0)
+            for name in names
         )
-        if not np.any(eligible):
-            continue
-        annual_period = instant.this_year.offset(-int(years_ago))
-        total = person("employment_income", annual_period) + person(
-            "total_self_employment_income", annual_period
-        )
-        if additional_earnings_variable is not None:
-            total = total + person(additional_earnings_variable, annual_period)
-        cap = parameters(annual_period).gov.ssa.social_security.wage_base
-        covered = np.minimum(total, cap)
-        indexed = np.zeros_like(covered)
-        indexing = eligible & (year <= indexing_years)
-        if np.any(indexing):
-            year_nawi = parameters(annual_period).gov.ssa.nawi
-            for indexing_year in np.unique(indexing_years[eligible].astype(int)):
-                members = (
-                    eligible & indexing & (indexing_years.astype(int) == indexing_year)
-                )
-                if np.any(members) and indexing_year <= current_year:
-                    anchor_period = instant.this_year.offset(
-                        -int(current_year - indexing_year)
-                    )
-                    anchor_nawi = parameters(anchor_period).gov.ssa.nawi
-                    indexed[members] = covered[members] * (anchor_nawi / year_nawi)
-        unindexed = eligible & (year > indexing_years)
-        indexed[unindexed] = covered[unindexed]
-        indexed[~eligible] = 0
-        annual_amounts.append(indexed)
+        cents = min(cents, 100 * (20_000 + (year - FIRST_YEAR) * 1_000))
+        if year < anchor:
+            ratio = Fraction(str(nawi(anchor))) / Fraction(str(nawi(year)))
+            cents = (cents * ratio + Fraction(1, 2)) // 1
+        indexed.append(cents)
+    highest = sorted(indexed, reverse=True)[:computation_years]
+    return sum(highest) // (100 * 12 * computation_years)
 
-    matrix = (
-        np.column_stack(annual_amounts)
-        if annual_amounts
-        else np.zeros((person.count, 1))
-    )
-    ordered = np.sort(matrix, axis=1)[:, ::-1]
-    count = min(ordered.shape[1], policy.years_of_earnings)
-    selected = ordered[:, :count]
-    if count < policy.years_of_earnings:
-        selected = np.hstack(
-            [selected, np.zeros((person.count, policy.years_of_earnings - count))]
-        )
-    return np.sum(selected, axis=1) / (
-        policy.years_of_earnings * policy.months_per_year
+
+@pytest.fixture(autouse=True)
+def entries_since_1951(monkeypatch):
+    monkeypatch.setattr(
+        ss_aime_module, "earliest_input_year", lambda simulation: FIRST_YEAR
     )
 
 
-def assert_exact_legacy_match(ages, dtype, lookback, additional=None, **policy):
-    instant = period(str(CURRENT_YEAR))
-    parameters = annual_parameters(lookback, dtype, **policy)
-    old_person = AnnualPerson(ages, dtype)
-    new_person = AnnualPerson(ages, dtype)
-    expected = legacy_aime(old_person, instant, parameters, additional)
-    actual = _compute_aime(new_person, instant, parameters, additional)
-    assert actual.dtype == expected.dtype
-    np.testing.assert_array_equal(actual, expected)
-    # Sharing helpers must not expand the legacy earnings-input window. The
-    # helper reads the birth_year variable instead of deriving it from age.
-    new_calls = [call for call in new_person.calls if call[0] != "birth_year"]
-    assert new_calls == old_person.calls
+def compute(person, payment_year, additional=None, **policy):
+    return ss_aime_module._compute_aime(
+        person, period(str(payment_year)), annual_parameters(**policy), additional
+    )
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int32, np.int64])
-@pytest.mark.parametrize("lookback", [0, 1, 10, 34, 35, 36, 50, 75])
-@pytest.mark.parametrize("additional", [None, "owners_draw_credited_earnings"])
-def test_shared_helpers_preserve_legacy_results_and_dtype(dtype, lookback, additional):
-    assert_exact_legacy_match(AGES, dtype, lookback, additional)
+@pytest.mark.parametrize("payment_year", [1990, 2026, 2039, 2200])
+@pytest.mark.parametrize("additional", [None, DRAW])
+@pytest.mark.parametrize("entered", [False, True])
+def test_every_worker_gets_the_statutory_average(
+    dtype, payment_year, additional, entered
+):
+    eligible = 0
+    if entered:
+        after = np.array(YEARS_AFTER_BIRTH)
+        eligible = np.where(after > 0, payment_year - np.array(AGES) + after, 0)
+    person = AnnualPerson(AGES, dtype, eligible)
+    names = ["employment_income", "total_self_employment_income"]
+    names += [additional] if additional else []
+    expected = [lawful_aime(person, i, payment_year, names) for i in range(len(AGES))]
+    actual = compute(person, payment_year, additional)
+    np.testing.assert_array_equal(actual, expected)
+    # Nobody's result depends on who else is in the calculation.
+    for i, age in enumerate(AGES):
+        alone = AnnualPerson([age], dtype, person.eligible[i])
+        assert compute(alone, payment_year, additional)[0] == actual[i]
 
 
 @pytest.mark.parametrize(
-    "ages, lookback, policy",
-    [
-        ((0, 1, 21, 1000), 0, {}),  # Entirely empty eligible history.
-        ((22,), 0, {}),  # Minimum earnings age, future indexing anchor.
-        ((69,), 0, {}),  # Maximum earnings age, unindexed earnings.
-        ((70,), 1, {}),  # First included year is just before maximum age.
-        ((20, 21, 22, 60, 61), 45, {"minimum_age": 21, "maximum_age": 60}),
-        ((59, 60, 61, 62, 100), 75, {"indexing_age": 59, "years": 40}),
-        ((65, 66), 12, {"years": 1}),
-        ((65, 66), 12, {"years": 20}),
-    ],
+    "payment_year, last", [(2026, 2025), (2200, 2199), (2201, 2199)]
 )
-def test_age_boundaries_empty_careers_and_alternative_selection_windows(
-    ages, lookback, policy
-):
-    assert_exact_legacy_match(
-        ages, np.float32, lookback, "owners_draw_credited_earnings", **policy
-    )
+def test_earnings_end_before_the_calculators_last_year(payment_year, last):
+    person, asked = AnnualPerson(AGES, np.float64), []
+
+    def recorder(name, instant):
+        if name == "employment_income":
+            asked.append(instant.start.year)
+        return person(name, instant)
+
+    recorder.simulation = person.simulation
+    compute(recorder, payment_year)
+    assert asked == list(range(FIRST_YEAR, last + 1))
+
+
+@pytest.mark.parametrize("years_of_earnings", [30, 35, 38, 40])
+def test_a_reform_of_the_35_years_moves_the_years_left_out(years_of_earnings):
+    person = AnnualPerson(AGES, np.float64)
+    names = ["employment_income", "total_self_employment_income"]
+    expected = [
+        lawful_aime(person, i, 2026, names, usually_left_out=40 - years_of_earnings)
+        for i in range(len(AGES))
+    ]
+    actual = compute(person, 2026, years_of_earnings=years_of_earnings)
+    np.testing.assert_array_equal(actual, expected)
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int32, np.int64])

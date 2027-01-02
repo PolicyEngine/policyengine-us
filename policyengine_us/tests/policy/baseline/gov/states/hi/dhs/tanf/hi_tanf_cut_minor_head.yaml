@@ -1,0 +1,289 @@
+# HAR 17-678-3.01(b)(1) and 17-656.1-2. Cents drop once, from the total (17-678-5).
+# Three people in 2026: floor(1,590 x .62) = 985, floor(1,590 x .62 x .8) = 788.
+# In 2009 and 2022: floor(1,590 x .48) = 763, floor(1,590 x .48 x .8) = 610.
+- name: Without a head only the pupil must work
+  period: 2026
+  input: &teens
+    people: &parents
+      first: &pupil {age: 17, is_parent: true, is_in_k12_school: true}
+      second: &excused {age: 17, is_parent: true, is_in_k12_school: false, hi_tanf_work_exempt: true}
+      child: &two {age: 2}
+    marital_units: &marriages
+      couple: {members: [first, second]}
+      kid: {members: [child]}
+    spm_units:
+      a: &grant {members: [first, second, child], hi_tanf_full_months_received: 2}
+    households:
+      a: &home {members: [first, second, child], state_code: HI}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: Without a head the school leaver must work
+  period: 2026
+  input:
+    <<: *teens
+    people:
+      <<: *parents
+      second: &leaver {age: 17, is_parent: true, is_in_k12_school: false}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: Both minor parents attend school
+  period: 2026
+  input:
+    <<: *teens
+    people:
+      <<: *parents
+      second: {<<: *excused, is_in_k12_school: true}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: The pupil denies being head and the grown spouse is exempt
+  period: 2026
+  input: &mixed
+    <<: *teens
+    people: &spouses
+      first: &nonhead {<<: *pupil, is_household_head: false}
+      second: &grown {age: 20, hi_tanf_work_exempt: true}
+      child: *two
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: Everyone has the website default for head
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      first: *nonhead
+      second: &default_spouse {<<: *grown, is_household_head: false}
+      child: &default_child {<<: *two, is_household_head: false}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: Nobody answers the head question beside a grown spouse
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *spouses, first: *pupil}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: The grown spouse must work
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *spouses
+      second: {age: 20}
+  output:
+    hi_tanf: 9_456  # 12 x 788
+
+- name: The student head denies parenthood and the parent left school
+  period: 2026
+  input: &student_head
+    <<: *teens
+    people: &with_parent
+      first: &nonparent {age: 17, is_in_k12_school: true, is_household_head: true, is_parent: false}
+      second: *leaver
+      child: &one {age: 1}
+  output:
+    # The head is married to the parent, so he is a stepparent. HAR 17-656.1-7(b)
+    # names stepparents as specified relatives, and 17-656.1-2 makes a specified
+    # relative under 18 who heads the home an independent minor parent. He is the
+    # only adult and a student, so no cut: 12 x 985.
+    hi_tanf: 11_820
+
+- name: The student head leaves parenthood blank
+  period: 2026
+  input:
+    <<: *student_head
+    people:
+      <<: *with_parent
+      first: &unknown {age: 17, is_in_k12_school: true, is_household_head: true}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: The student head denies parenthood but is excused
+  period: 2026
+  input:
+    <<: *student_head
+    people:
+      <<: *with_parent
+      first: {<<: *nonparent, hi_tanf_work_exempt: true}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: The student head denies parenthood and the parent attends school
+  period: 2026
+  input:
+    <<: *student_head
+    people: {<<: *with_parent, second: *pupil}
+  output:
+    hi_tanf: 11_820  # 12 x 985
+
+- name: The head left school but is excused and the parent attends school
+  period: 2022
+  input: &older
+    <<: *teens
+    people: &older_people
+      first: {<<: *unknown, is_in_k12_school: false, hi_tanf_work_exempt: true}
+      second: *pupil
+      child: *one
+  output:
+    hi_tanf: 9_156  # 12 x 763
+
+- name: The head left school and must work
+  period: 2022
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      first: &working_head {<<: *unknown, is_in_k12_school: false}
+  output:
+    hi_tanf: 7_320  # 12 x 610
+
+- name: The head must work even when the student parent is excused
+  period: 2022
+  input:
+    <<: *older
+    people:
+      first: *working_head
+      second: {<<: *pupil, hi_tanf_work_exempt: true}
+      child: *one
+  output:
+    hi_tanf: 7_320  # 12 x 610
+
+- name: Only the pupil must work in August 2009
+  period: 2009-08
+  input: &early
+    <<: *teens
+    people:
+      first: &early_parent
+        age: {2009: 17}
+        is_parent: {2009: true}
+        is_in_k12_school: {2009: true}
+        tanf_gross_earned_income: 0
+        tanf_gross_unearned_income: 0
+      second: {<<: *early_parent, is_in_k12_school: {2009: false}, hi_tanf_work_exempt: true}
+      child: {age: {2009: 2}, tanf_gross_earned_income: 0, tanf_gross_unearned_income: 0}
+    households:
+      a: {<<: *home, state_code: {2009: HI}}
+  output:
+    hi_tanf_payment_standard: 763  # floor(1,590 x .48)
+
+- name: Only the pupil must work in September 2009
+  period: 2009-09
+  input: *early
+  output:
+    hi_tanf_payment_standard: 763  # floor(1,590 x .48)
+
+- name: A grown parent must work
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, is_parent: true}
+      child: {age: 8}
+    spm_units:
+      a: {members: [parent, child], hi_tanf_full_months_received: 2}
+    households:
+      a: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf: 7_524  # 12 x floor(1,265 x .62 x .8) = 12 x 627
+
+- name: The school leaver is excused in only the first family
+  period: 2026
+  input: &pair
+    people:
+      <<: *parents
+      other_first: *pupil
+      other_second: *leaver
+      other_child: *two
+    marital_units:
+      <<: *marriages
+      other_couple: {members: [other_first, other_second]}
+      other_kid: {members: [other_child]}
+    spm_units:
+      a: *grant
+      b: &other_grant {members: [other_first, other_second, other_child], hi_tanf_full_months_received: 2}
+    families: &families
+      a: &family {members: [first, second, child]}
+      b: &other_family {members: [other_first, other_second, other_child]}
+    tax_units: *families
+    households:
+      a: *home
+      b: &other_home {<<: *other_family, state_code: HI}
+  output:
+    hi_tanf: [11_820, 9_456]  # 12 x [985, 788]
+
+- name: The school leaver is excused in only the second family
+  period: 2026
+  input: &reverse
+    <<: *pair
+    spm_units: {b: *other_grant, a: *grant}
+    families: &reversed {b: *other_family, a: *family}
+    tax_units: *reversed
+    households: {b: *other_home, a: *home}
+  output:
+    hi_tanf: [9_456, 11_820]  # 12 x [788, 985]
+
+- name: Only the second family has all false head entries
+  period: 2026
+  input:
+    <<: *pair
+    people: &defaults
+      <<: *spouses
+      other_first: *nonhead
+      other_second: *default_spouse
+      other_child: *default_child
+  output:
+    hi_tanf: [11_820, 9_456]  # 12 x [985, 788]
+
+- name: Only the first family has all false head entries
+  period: 2026
+  input:
+    <<: *reverse
+    people: *defaults
+  output:
+    hi_tanf: [9_456, 11_820]  # 12 x [788, 985]
+
+- name: Only the first student head denies parenthood
+  period: 2026
+  input:
+    <<: *pair
+    people: &answers
+      <<: *with_parent
+      other_first: *unknown
+      other_second: *leaver
+      other_child: *one
+  output:
+    # Each head is the parent's spouse and a student, so 12 x 985 each.
+    hi_tanf: [11_820, 11_820]
+
+- name: Only the second student head denies parenthood
+  period: 2026
+  input:
+    <<: *reverse
+    people: *answers
+  output:
+    # Each head is the parent's spouse and a student, so 12 x 985 each.
+    hi_tanf: [11_820, 11_820]
+
+# HAR 17-656.1-7(b) names uncles. The uncle heads the home, so he is the only
+# adult, and his sister's absence from school doesn't matter.
+- name: The student head is the brother of a parent who left school
+  period: 2026
+  input:
+    people:
+      uncle: {person_id: 1, parent_1_id: 9, age: 17, is_parent: false, is_household_head: true, is_in_k12_school: true}
+      mother: {person_id: 2, parent_1_id: 9, age: 16, is_parent: true, is_household_head: false, is_in_k12_school: false}
+      child: {person_id: 3, parent_1_id: 2, age: 1}
+    marital_units:
+      uncle: {members: [uncle]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    spm_units:
+      a: {members: [uncle, mother, child], hi_tanf_full_months_received: 2}
+    households:
+      a: {members: [uncle, mother, child], state_code: HI}
+  output:
+    hi_tanf: 11_820  # 12 x 985

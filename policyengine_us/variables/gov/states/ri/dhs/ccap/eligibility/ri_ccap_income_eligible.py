@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ri.dhs.ccap.ri_ccap_countable_income import (
+    family_amounts,
+    family_roles,
+    latest_entry,
+    qualifying_worker,
+)
 
 
 class ri_ccap_income_eligible(Variable):
@@ -10,16 +16,28 @@ class ri_ccap_income_eligible(Variable):
     reference = "https://rules.sos.ri.gov/regulations/part/218-20-00-4#4.6.1"
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ri.dhs.ccap.income.fpl_rate
-        countable_income = spm_unit("ri_ccap_countable_income", period).astype(float)
-        # Work from the annual guideline in double precision. A stored monthly
-        # guideline is rounded, which can put the limit just below its true value.
-        annual_fpg = spm_unit("spm_unit_fpg", period.this_year).astype(float)
-        enrolled = spm_unit("ri_ccap_enrolled", period)
-        rate = where(enrolled, p.transitional, p.initial_eligibility)
-        monthly_limit = annual_fpg * rate / MONTHS_IN_YEAR
-        # Income is stored in single precision, so an excess of less than half
-        # a cent counts as none. Rounding to a tenth of a cent keeps an excess
-        # of exactly half a cent from slipping under that line.
-        excess = np.round(countable_income - monthly_limit, 3)
-        return excess < 0.005
+        p = parameters(period).gov.states.ri.dhs.ccap
+        rates = p.income.fpl_rate
+        income, guideline = family_amounts(spm_unit, period, parameters)
+        enrolled = latest_entry(spm_unit, "ri_ccap_enrolled", period)
+        entry = where(
+            qualifying_worker(spm_unit, period, p),
+            rates.child_care_worker,
+            rates.initial_eligibility,
+        )
+        # The dated limits are whole percentages. Retain fractional cents.
+        percent = np.rint(where(enrolled, rates.transitional, entry) * 100)
+        limit = guideline * percent
+        person = spm_unit.members
+        year = period.this_year
+        parent, _, _, _ = family_roles(spm_unit, year, p)
+        relies_on_study = spm_unit.any(
+            parent
+            & person("is_full_time_student", year)
+            & (
+                person("weekly_hours_worked", year)
+                < p.activity_requirements.weekly_hours
+            )
+        )
+        strict = p.income.student_strict_limit & ~enrolled & relies_on_study
+        return where(strict, income * 100 < limit, income * 100 <= limit)

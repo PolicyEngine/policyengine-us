@@ -1,10 +1,10 @@
-description: Maximum age for which Social Security counts earnings toward AIME calculation.
+description: Age at which the elapsed years for the Social Security AIME calculation end. The year in which a worker reaches it is the first one left out.
 values:
   1900-01-01: 62
 metadata:
   unit: year
   period: year
-  label: Maximum earnings age for AIME
+  label: Age at which elapsed years for AIME end
   reference:
     - title: 42 U.S.C. § 415(b)(2)(A)
       href: https://uscode.house.gov/us/usc/t42/s415/#b-2-A

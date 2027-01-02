@@ -1,0 +1,147 @@
+- name: Partial disaster in 2025 leaves the full loss eligible
+  period: 2025
+  input:
+    age: 39
+    state_code: HI
+    hi_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    hi_casualty_loss_deduction: 31_000  # 34,800 - 100 - 3,700
+
+- name: Ordinary loss in 2025
+  period: 2025
+  input:
+    age: 39
+    state_code: HI
+    hi_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 0
+  output:
+    hi_casualty_loss_deduction: 31_000  # 34,800 - 100 - 3,700
+
+- name: Act 35 limits the deduction to the disaster portion
+  period: 2026
+  input:
+    age: 39
+    state_code: HI
+    hi_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    hi_casualty_loss_deduction: 13_600  # 17,400 - 100 - 3,700
+
+- name: Entire loss from a disaster
+  period: 2026
+  input:
+    age: 39
+    state_code: HI
+    hi_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 34_800
+  output:
+    hi_casualty_loss_deduction: 31_000  # 34,800 - 100 - 3,700
+
+- name: Ordinary loss in 2026
+  period: 2026
+  input:
+    age: 39
+    state_code: HI
+    hi_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 0
+  output:
+    hi_casualty_loss_deduction: 0  # max(0 - 100 - 3,700, 0)
+
+- name: Unstated cause in 2026
+  period: 2026
+  input: {age: 39, state_code: HI, hi_agi: 37_000, casualty_loss: 34_800}
+  output:
+    hi_casualty_loss_deduction: 31_000  # 34,800 - 100 - 3,700
+
+- name: Loss equals the reduction
+  period: 2025
+  input: {age: 39, state_code: HI, hi_agi: 0, casualty_loss: 100}
+  output:
+    hi_casualty_loss_deduction: 0  # 100 - 100
+
+- name: Loss exceeds the reduction by one dollar
+  period: 2025
+  input: {age: 39, state_code: HI, hi_agi: 0, casualty_loss: 101}
+  output:
+    hi_casualty_loss_deduction: 1  # 101 - 100
+
+- name: Apply Hawaii income floor after the reduction
+  period: 2025
+  input: {age: 39, state_code: HI, hi_agi: 20_000, casualty_loss: 5_000}
+  output:
+    hi_casualty_loss_deduction: 2_900  # 5,000 - 100 - 2,000
+
+- name: Negative income gives no floor
+  period: 2025
+  input: {age: 39, state_code: HI, hi_agi: -1_000, casualty_loss: 300}
+  output:
+    hi_casualty_loss_deduction: 200  # 300 - 100 - 0
+
+- name: Exclude child's loss
+  period: 2025
+  input:
+    people:
+      parent: {age: 39, casualty_loss: 1_000}
+      child: {age: 10, is_tax_unit_dependent: true, casualty_loss: 2_000}
+    tax_units:
+      unit: {members: [parent, child], hi_agi: 5_000}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_casualty_loss_deduction: 400  # 1,000 - 100 - 500
+
+- name: Hawaii parameter covers years before 2018
+  period: 2017
+  input: {age: 39, state_code: HI, hi_agi: 1_000, casualty_loss: 300}
+  output:
+    hi_casualty_loss_deduction: 100  # 300 - 100 - 100
+
+- name: Hawaii's limit survives federal reactivation
+  period: 2026
+  input:
+    age: 39
+    state_code: HI
+    hi_agi: 20_000
+    adjusted_gross_income: 20_000
+    casualty_loss: 5_000
+    casualty_loss_from_declared_disaster: 0
+    gov.irs.deductions.itemized.casualty.active: true
+  output:
+    hi_casualty_loss_deduction: 0  # No eligible disaster loss
+    casualty_loss_deduction: 2_900  # 5,000 - 100 - 2,000
+
+- name: First family alone states zero
+  period: 2026
+  input:
+    people:
+      first: {age: 39, casualty_loss: 34_800, casualty_loss_from_declared_disaster: 0}
+      second: {age: 39, casualty_loss: 34_800}
+    tax_units:
+      a: {members: [first], hi_agi: 37_000}
+      b: {members: [second], hi_agi: 37_000}
+    households:
+      a: {members: [first], state_code: HI}
+      b: {members: [second], state_code: HI}
+  output:
+    hi_casualty_loss_deduction: [0, 31_000]  # Zero eligible and 34,800 - 100 - 3,700
+
+- name: Second family alone states zero
+  period: 2026
+  input:
+    people:
+      first: {age: 39, casualty_loss: 34_800}
+      second: {age: 39, casualty_loss: 34_800, casualty_loss_from_declared_disaster: 0}
+    tax_units:
+      a: {members: [first], hi_agi: 37_000}
+      b: {members: [second], hi_agi: 37_000}
+    households:
+      a: {members: [first], state_code: HI}
+      b: {members: [second], state_code: HI}
+  output:
+    hi_casualty_loss_deduction: [31_000, 0]  # 34,800 - 100 - 3,700 and zero eligible

@@ -1,5 +1,6 @@
 description: Virginia provides this monthly personal needs allowance under the Auxiliary Grant program.
 values:
+  2017-01-01: 82 # In effect since January 2013.
   2024-01-01: 87
 
 metadata:
@@ -7,6 +8,12 @@ metadata:
   period: month
   label: Virginia Auxiliary Grant personal needs allowance
   reference:
+    - title: Virginia 2017 Appropriation Act, HB1500, Item 345 A.1-3
+      href: https://budget.lis.virginia.gov/item/2017/1/HB1500/Chapter/1/345/
+    - title: Virginia 2023 Appropriation Act, HB6001, Item 344 A.1-3
+      href: https://budget.lis.virginia.gov/item/2023/2/HB6001/Chapter/1/344/
+    - title: Virginia 2024 Appropriation Act, HB6002, Item 344 A.4-5
+      href: https://budget.lis.virginia.gov/item/2024/2/HB6002/Chapter/1/344/
     - title: Va. Code § 51.5-160(C)
       href: https://law.lis.virginia.gov/vacode/title51.5/chapter14/section51.5-160/
     - title: Virginia Auxiliary Grant January 2026 rate letter

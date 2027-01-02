@@ -12,14 +12,24 @@ class il_chip_premium(Variable):
         "unit's income as a fraction of the federal poverty line. Only "
         "applies to families whose children qualify for All Kids Premium "
         "Level 1 or Level 2; lower-income bands (Assist, Share) charge no "
-        "premium."
+        "premium. "
+        "American Indian and Alaska Native children owe no premium under 42 CFR 457.535."
     )
     definition_period = YEAR
     defined_for = StateCode.IL
-    reference = "https://hfs.illinois.gov/medicalprograms/allkids/income.html"
+    reference = (
+        "https://hfs.illinois.gov/medicalprograms/allkids/income.html",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
+    )
 
     def formula(tax_unit, period, parameters):
-        n_chip_children = add(tax_unit, period, ["is_chip_eligible_child"])
+        person = tax_unit.members
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        charged_child = person("is_chip_eligible_child", period) & ~person(
+            "is_american_indian_or_alaska_native_for_chip", period
+        )
+        n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.il.hhs.chip.premium
         per_child = p.per_child.calc(income_level)

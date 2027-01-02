@@ -4,6 +4,7 @@ from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     energy_assistance_could_count,
     energy_assistance_counts,
+    has_complete_assistance_answers,
     has_complete_utility_inputs,
 )
 
@@ -126,6 +127,7 @@ class snap_utility_allowance_type(Variable):
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_ii_I",
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I",
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6",
     )
 
     def formula(spm_unit, period, parameters):
@@ -153,7 +155,7 @@ class snap_utility_allowance_type(Variable):
         # $20 a year of energy assistance.
         complete = has_complete_utility_inputs(spm_unit, period, p)
         assisted_sua = (
-            complete
+            has_complete_assistance_answers(spm_unit, period, p)
             & energy_assistance_could_count(spm_unit, period, p)
             & energy_assistance_counts(spm_unit, period)
         )

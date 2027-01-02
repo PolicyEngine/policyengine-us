@@ -1,0 +1,411 @@
+# 42 CFR 435.603(d), (f)(2)-(4). Spouses living together count each other.
+# A parent can have a different household from the child they live with.
+
+- name: Ohio includes the non-filing parent's loss for a married 18-year-old.
+  # $57,000 + $700 - $4,000 is below 211% of $26,650. The child's
+  # coverage also satisfies the parent's condition in 42 CFR 435.119(c).
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &loss
+    people:
+      p: &business {age: 48, self_employment_income: -4_000, tax_unit_role_input: HEAD}
+      a: &teen {age: 18, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      b: &earner {age: 22, is_full_time_student: true, employment_income: 57_000, taxable_interest_income: 700, tax_unit_role_input: DEPENDENT}
+      q: &filer {age: 50, employment_income: 90_000, tax_unit_role_input: HEAD}
+    tax_units: &returns
+      pa: {members: [p, a], tax_unit_is_filer: false}
+      qb: {members: [q, b], tax_unit_is_filer: true}
+    marital_units: &marriages
+      p: {members: [p]}
+      ab: &couple {members: [a, b]}
+      q: {members: [q]}
+    families: &family
+      family: &four {members: [p, a, b, q]}
+    spm_units: *family
+    households: &oh
+      home: {<<: *four, state_code: OH}
+  output: &covered
+    people:
+      p: {is_medicaid_eligible: true, medicaid: 7_620.93}
+      a: {medicaid_household_size: 3, medicaid_household_income: 53_700, is_medicaid_eligible: true, medicaid: 5_078.84}
+
+- name: Ohio includes the same loss when each parent reports one child.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *loss
+    people:
+      p: {<<: *business, own_children_in_household: 1}
+      a: *teen
+      b: *earner
+      q: {<<: *filer, own_children_in_household: 1}
+  output: *covered
+
+- name: Ohio includes the same loss when both spouses name their parents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *loss
+    people:
+      p: &linked_p {<<: *business, person_id: 1}
+      a: &linked_a {<<: *teen, person_id: 2, parent_1_id: 1}
+      b: &linked_b {<<: *earner, person_id: 3, parent_1_id: 4}
+      q: &linked_q {<<: *filer, person_id: 4}
+  output: *covered
+
+- name: Ohio counts both married parents on the same non-filing return.
+  # Both parents, A and B share $2,000 + $46,000 for A's test.
+  period: 2025
+  input:
+    people:
+      p: {age: 48, taxable_interest_income: 2_000, tax_unit_role_input: HEAD}
+      r: {age: 47, tax_unit_role_input: SPOUSE}
+      a: &child {age: 18, tax_unit_role_input: DEPENDENT}
+      b: &worker {age: 22, is_full_time_student: true, employment_income: 46_000, tax_unit_role_input: DEPENDENT}
+      q: *filer
+    tax_units:
+      <<: *returns
+      pa: {members: [p, r, a], tax_unit_is_filer: false}
+    marital_units:
+      <<: *marriages
+      p: {members: [p, r]}
+    families: &parents
+      family: &five {members: [p, r, a, b, q]}
+    spm_units: *parents
+    households:
+      home: {<<: *five, state_code: OH}
+  output:
+    people:
+      a: {medicaid_household_size: 4, medicaid_household_income: 48_000, is_medicaid_eligible: true}
+
+- name: Ohio includes a ten-year-old sibling without a parent ID.
+  period: 2025
+  input:
+    people:
+      p: {age: 47, person_id: 1, tax_unit_role_input: HEAD}
+      a: {<<: *child, person_id: 2, parent_1_id: 1}
+      b: {<<: *worker, person_id: 3, employment_income: 60_000}
+      q: *linked_q
+      r: {age: 10, person_id: 5, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      <<: *returns
+      pa: {members: [p, a, r], tax_unit_is_filer: false}
+    marital_units:
+      <<: *marriages
+      r: {members: [r]}
+    families: *parents
+    spm_units: *parents
+    households:
+      home: {<<: *five, state_code: OH}
+  output:
+    people:
+      a: {medicaid_household_size: 4, medicaid_household_income: 60_000, is_medicaid_eligible: true}
+
+- name: Ohio retains A's parent when only B's parent reports a child.
+  # A counts P's $2,200 and B's $30,200 + $600.
+  period: 2025
+  input: &count
+    <<: *loss
+    people:
+      p: &interest {age: 49, taxable_interest_income: 2_200, tax_unit_role_input: HEAD}
+      a: *child
+      b: &student {age: 20, is_full_time_student: true, employment_income: 30_200, taxable_interest_income: 600, tax_unit_role_input: DEPENDENT}
+      q: {<<: *filer, employment_income: 56_000, own_children_in_household: 1}
+  output: &with_interest
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 33_000}
+
+- name: Ohio retains A's parent when only B names a parent.
+  period: 2025
+  input: &one_link
+    <<: *loss
+    people:
+      p: {<<: *interest, person_id: 1}
+      a: {<<: *child, person_id: 2}
+      b: {<<: *student, person_id: 3, parent_1_id: 4}
+      q: {<<: *linked_q, employment_income: 56_000}
+  output: *with_interest
+
+- name: California retains A's parent when only B's parent reports a child.
+  period: 2025
+  input:
+    <<: *count
+    households: &ca
+      home: {<<: *four, state_code: CA}
+  output: *with_interest
+
+- name: California retains A's parent when only B names a parent.
+  period: 2025
+  input:
+    <<: *one_link
+    households: *ca
+  output: *with_interest
+
+- name: New York retains A's parent when only B's parent reports a child.
+  period: 2025
+  input:
+    <<: *count
+    households: &ny
+      home: {<<: *four, state_code: NY}
+  output: *with_interest
+
+- name: New York retains A's parent when only B names a parent.
+  period: 2025
+  input:
+    <<: *one_link
+    households: *ny
+  output: *with_interest
+
+- name: A New York student living with only a spouse counts wages without parent IDs.
+  # Neither spouse belongs to a parent's household under (d)(2)(i).
+  period: 2025
+  input: &independent
+    people:
+      a: &solo_student {age: 20, is_full_time_student: true, employment_income: 9_700, tax_unit_role_input: HEAD}
+      b: &solo_spouse {age: 24, tax_unit_role_input: HEAD}
+    tax_units: &separate
+      a: {members: [a], cohabitating_spouses: true, tax_unit_is_filer: false}
+      b: {members: [b], cohabitating_spouses: true, tax_unit_is_filer: false}
+    marital_units: &pair
+      ab: *couple
+    families: &two
+      family: *couple
+    spm_units: *two
+    households:
+      home: {<<: *couple, state_code: NY}
+  output: &wages
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [9_700, 9_700]
+
+- name: The New York student's wages still count with two absent parents named.
+  period: 2025
+  input:
+    <<: *independent
+    people: &absent
+      a: &away {<<: *solo_student, person_id: 11, parent_1_id: 901, parent_2_id: 902}
+      b: &partner {<<: *solo_spouse, person_id: 12}
+  output: *wages
+
+- name: Both spouses' wages count in New York without parent IDs.
+  period: 2025
+  input:
+    <<: *independent
+    people:
+      a: {<<: *solo_student, employment_income: 6_000}
+      b: {<<: *solo_spouse, age: 22, employment_income: 8_000}
+  output: &both_wages
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [14_000, 14_000]
+
+- name: Both spouses' wages count in New York with two absent parents named.
+  period: 2025
+  input:
+    <<: *independent
+    people:
+      a: {<<: *away, employment_income: 6_000}
+      b: {<<: *partner, age: 22, employment_income: 8_000}
+  output: *both_wages
+
+- name: B's New York household counts A's pay when only B names a parent.
+  # $35,000 + $9,000 exceeds 138% of $26,650.
+  period: 2025
+  input:
+    people:
+      a: &nine {<<: *solo_student, person_id: 1, employment_income: 9_000}
+      b: {age: 22, person_id: 2, parent_1_id: 3, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      p: {age: 42, person_id: 3, employment_income: 35_000, tax_unit_role_input: HEAD}
+    tax_units:
+      <<: *separate
+      b: {members: [p, b], tax_unit_is_filer: true}
+    marital_units: &three_marital
+      <<: *pair
+      p: {members: [p]}
+    families: &three
+      family: &trio {members: [a, b, p]}
+    spm_units: *three
+    households: &ny_three
+      home: {<<: *trio, state_code: NY}
+  output:
+    people:
+      b: {medicaid_household_size: 3, medicaid_household_income: 44_000, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A New York student's filing parent claims nobody so the student's pay counts.
+  # A counts P, but P's household excludes A. B counts only $21,000 + $9,000.
+  period: 2025
+  input:
+    people:
+      a: {<<: *nine, parent_1_id: 3}
+      b: {age: 22, person_id: 2, employment_income: 21_000, tax_unit_role_input: HEAD}
+      p: {age: 47, person_id: 3, employment_income: 30_000, tax_unit_role_input: HEAD}
+    tax_units:
+      <<: *separate
+      b: {members: [b], cohabitating_spouses: true, tax_unit_is_filer: true}
+      p: {members: [p], tax_unit_is_filer: true}
+    marital_units: *three_marital
+    families: *three
+    spm_units: *three
+    households: *ny_three
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 60_000}
+      b: {medicaid_household_size: 2, medicaid_household_income: 30_000, is_medicaid_eligible: false}
+
+- name: New York includes the non-filing parent named by a student of 20.
+  period: 2025
+  input: &ny_student
+    <<: *loss
+    households: *ny
+    people:
+      p: {age: 46, person_id: 1, taxable_interest_income: 2_439, tax_unit_role_input: HEAD}
+      a: &twenty {<<: *linked_a, age: 20}
+      b: {<<: *teen, person_id: 3, parent_1_id: 4}
+      q: {<<: *linked_q, age: 49, employment_income: 24_281}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 2_439}
+
+- name: Child counts alone do not identify a New York student's parent.
+  period: 2025
+  input:
+    <<: *ny_student
+    people:
+      p: {age: 46, own_children_in_household: 1, taxable_interest_income: 2_439, tax_unit_role_input: HEAD}
+      a: {<<: *teen, age: 20}
+      b: *teen
+      q: {<<: *filer, age: 49, own_children_in_household: 1, employment_income: 24_281}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 0}
+
+- name: New York includes a named non-filing parent's business loss for a student of 20.
+  # $41,000 + $700 - $4,000 is below 155% of $26,650.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *ny_student
+    people:
+      p: *linked_p
+      a: *twenty
+      b: {<<: *linked_b, employment_income: 41_000}
+      q: *linked_q
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 37_700, is_medicaid_eligible: true, medicaid: 7_780.07}
+
+- name: A voluntary return alone does not establish New York young adult eligibility.
+  period: 2025
+  input: &voluntary
+    <<: *ny_student
+    people:
+      p: &volunteer {age: 47, taxable_interest_income: 8_000, tax_unit_role_input: HEAD}
+      a: {<<: *teen, age: 20}
+      b: &paid {<<: *earner, employment_income: 31_000, taxable_interest_income: 600}
+      q: &other {<<: *filer, age: 48, employment_income: 56_000}
+    tax_units:
+      <<: *returns
+      pa: {members: [p, a], tax_unit_is_filer: false, medicaid_applicant_expects_to_file: true}
+  output:
+    people:
+      a: {is_young_adult_for_medicaid_nfc: false, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A New York student names the parent who plans to file voluntarily.
+  # $8,000 + $31,000 + $600 falls between 138% and 155% for three.
+  period: 2025
+  input:
+    <<: *voluntary
+    people:
+      p: {<<: *volunteer, person_id: 1}
+      a: *twenty
+      b: {<<: *paid, person_id: 3}
+      q: {<<: *other, person_id: 4}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 39_600, is_young_adult_for_medicaid_nfc: true, is_medicaid_eligible: true}
+
+- name: One absent parent leaves the other parent unresolved in California.
+  # The other parent could be at home. B's $11,471 remains excluded.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *loss
+    households: *ca
+    people: &california
+      p: {age: 46, person_id: 1, employment_income: 29_600, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      a: {age: 20, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      b: &minor {age: 18, person_id: 3, parent_1_id: 999, employment_income: 11_471, tax_unit_role_input: DEPENDENT}
+      q: {age: 45, person_id: 4, tax_unit_role_input: HEAD}
+    tax_units: &ca_returns
+      pa: {members: [p, a], tax_unit_is_filer: true}
+      qb: {members: [q, b], tax_unit_is_filer: false}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 29_600, is_medicaid_eligible: true, medicaid: 9_081.44}
+
+- name: Two absent parents in each of two unrelated homes in California and New York.
+  # California counts $29,600 + $11,471. New York still counts $9,700.
+  period: 2025
+  input:
+    people:
+      <<: *california
+      b: {<<: *minor, parent_2_id: 998}
+      x: *away
+      y: *partner
+    tax_units:
+      <<: *ca_returns
+      x: {members: [x], cohabitating_spouses: true, tax_unit_is_filer: false}
+      y: {members: [y], cohabitating_spouses: true, tax_unit_is_filer: false}
+    marital_units:
+      <<: *marriages
+      xy: &xy {members: [x, y]}
+    families: &homes
+      west: *four
+      east: *xy
+    spm_units: *homes
+    households:
+      west: {<<: *four, state_code: CA}
+      east: {<<: *xy, state_code: NY}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 41_071, is_medicaid_eligible: false, medicaid: 0}
+      x: &ny_result {medicaid_household_size: 2, medicaid_household_income: 9_700}
+      y: *ny_result
+
+- name: Repeating the same absent parent does not establish two absences.
+  period: 2025
+  input:
+    <<: *loss
+    households: *ca
+    people:
+      <<: *california
+      b: {<<: *minor, parent_2_id: 999}
+    tax_units: *ca_returns
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 29_600}
+
+- name: A New York student in a named non-filing parent's household need not count wages.
+  # The second parent ID resolves at home. Under (d)(2)(i) only P's interest counts.
+  period: 2025
+  input:
+    <<: *ny_student
+    people:
+      p: {age: 46, person_id: 1, taxable_interest_income: 2_439, tax_unit_role_input: HEAD}
+      a: {<<: *twenty, parent_1_id: 901, parent_2_id: 1, employment_income: 6_000}
+      b: {<<: *teen, person_id: 3, parent_1_id: 4}
+      q: {<<: *linked_q, age: 49, employment_income: 24_281}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 2_439, medicaid_household_income_member: 0}
+
+- name: A New York student aged 22 is beyond the student extension.
+  period: 2025
+  input:
+    <<: *ny_student
+    people:
+      p: *linked_p
+      a: {<<: *twenty, age: 22}
+      b: *linked_b
+      q: *linked_q
+  output:
+    people:
+      a: {medicaid_non_filer_child_age_eligible: false, medicaid_household_size: 2, medicaid_household_income: 57_700}

@@ -1,0 +1,280 @@
+# Tennessee Rule 1240-01-50-.20(1)(f) and (g)1, Table I, page 26.
+- name: A parent with ten children qualifies under the eleven-person need standard
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input: &eleven
+    people: &family
+      parent: {age: 30, tanf_gross_earned_income: 2_750}
+      c1: {age: 2}
+      c2: {age: 4}
+      c3: {age: 5}
+      c4: {age: 6}
+      c5: {age: 8}
+      c6: {age: 9}
+      c7: {age: 11}
+      c8: {age: 13}
+      c9: {age: 14}
+      c10: {age: 16}
+    spm_units:
+      large: {members: &members [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]}
+    households:
+      large: {members: *members, state_code: TN}
+  output:
+    # $2,750 < $4,695. Need less countable wages = $2,538 - ($2,750 - $250).
+    tn_ff_countable_income: 2_500.0000
+    tn_ff_income_eligible: true
+    tn_ff: 38.0000
+
+- name: A cent either side of the eleven-person minimum grant
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *eleven
+    axes:
+      - - {name: tanf_gross_earned_income, index: 0, count: 3, min: 2777.99, max: 2778.01}
+  output:
+    # $2,538 - (wages - $250) = $10.01, $10, $9.99. Only the last falls below $10.
+    tn_ff_countable_income: [2527.9900, 2528.0000, 2528.0100]
+    tn_ff_income_eligible: [true, true, true]
+    tn_ff: [10.0100, 10.0000, 0.0000]
+
+- name: Countable wages must be strictly below eleven-person need
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *eleven
+    axes:
+      - - {name: tanf_gross_earned_income, index: 0, count: 3, min: 2787.99, max: 2788.01}
+  output:
+    # Subtract $250. Only $2,537.99 is below $2,538 and its $0.01 gap is under $10.
+    tn_ff_countable_income: [2537.9900, 2538.0000, 2538.0100]
+    tn_ff_income_eligible: [true, false, false]
+    tn_ff: [0.0000, 0.0000, 0.0000]
+
+- name: Eleven people without wages still receive the maximum
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *eleven
+    people:
+      <<: *family
+      parent: {age: 30, tanf_gross_earned_income: 0}
+  output:
+    # min($704, $2,538 - $0) = $704.
+    tn_ff: 704.0000
+
+- name: The old ten-person deficit exactly covers the maximum
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *eleven
+    people:
+      <<: *family
+      parent: {age: 30, tanf_gross_earned_income: 1_919}
+  output:
+    # $1,919 - $250 = $1,669. Both $2,373 - $1,669 and $2,538 - $1,669 cover $704.
+    tn_ff: 704.0000
+
+- name: Eleven-person deficit at and one cent below the payment cap
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *eleven
+    axes:
+      - - {name: tanf_gross_earned_income, index: 0, count: 2, min: 2084, max: 2084.01}
+  output:
+    # $2,538 - ($2,084 - $250) = $704. One cent more earned leaves $703.99.
+    tn_ff: [704.0000, 703.9900]
+
+- name: Eleven people with a deficit below the cap under both rows
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *eleven
+    people:
+      <<: *family
+      parent: {age: 30, tanf_gross_earned_income: 2_250}
+  output:
+    # $2,538 - ($2,250 - $250) = $538.
+    tn_ff: 538.0000
+
+- name: Need follows each published row and stops at twenty
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30}
+      c: {age: 30}
+      d: {age: 30}
+      e: {age: 30}
+      f: {age: 30}
+      g: {age: 30}
+      h: {age: 30}
+      i: {age: 30}
+      j: {age: 30}
+      k: {age: 30}
+      l: {age: 30}
+    spm_units:
+      s11: &unit {members: [a], spm_unit_size: 11, tn_ff_eligible: true, tn_ff_countable_income: 2_400}
+      s12: {<<: *unit, members: [b], spm_unit_size: 12}
+      s13: {<<: *unit, members: [c], spm_unit_size: 13}
+      s14: {<<: *unit, members: [d], spm_unit_size: 14}
+      s15: {<<: *unit, members: [e], spm_unit_size: 15}
+      s16: {<<: *unit, members: [f], spm_unit_size: 16}
+      s17: {<<: *unit, members: [g], spm_unit_size: 17}
+      s18: {<<: *unit, members: [h], spm_unit_size: 18}
+      s19: {<<: *unit, members: [i], spm_unit_size: 19}
+      s20: {<<: *unit, members: [j], spm_unit_size: 20}
+      s21: {<<: *unit, members: [k], spm_unit_size: 21}
+      s25: {<<: *unit, members: [l], spm_unit_size: 25}
+    households:
+      h11: {members: [a], state_code: TN}
+      h12: {members: [b], state_code: TN}
+      h13: {members: [c], state_code: TN}
+      h14: {members: [d], state_code: TN}
+      h15: {members: [e], state_code: TN}
+      h16: {members: [f], state_code: TN}
+      h17: {members: [g], state_code: TN}
+      h18: {members: [h], state_code: TN}
+      h19: {members: [i], state_code: TN}
+      h20: {members: [j], state_code: TN}
+      h21: {members: [k], state_code: TN}
+      h25: {members: [l], state_code: TN}
+  output:
+    # Subtract $2,400 from 2538, 2614, 2679, 2739, 2796, 2853, 2905, 2956,
+    # 3006 and 3054. Sizes 21 and 25 repeat $3,054 - $2,400 = $654.
+    tn_ff: [138.0000, 214.0000, 279.0000, 339.0000, 396.0000, 453.0000,
+            505.0000, 556.0000, 606.0000, 654.0000, 654.0000, 654.0000]
+
+- name: Ten people retain their need and minimum grant boundaries
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30}
+      c: {age: 30}
+    spm_units:
+      first: {members: [a], spm_unit_size: 10, tn_ff_eligible: true, tn_ff_countable_income: 2_000}
+      second: {members: [b], spm_unit_size: 10, tn_ff_eligible: true, tn_ff_countable_income: 2_363}
+      third: {members: [c], spm_unit_size: 10, tn_ff_eligible: true, tn_ff_countable_income: 2_373}
+    households:
+      first: {members: [a], state_code: TN}
+      second: {members: [b], state_code: TN}
+      third: {members: [c], state_code: TN}
+  output:
+    # $2,373 minus $2,000, $2,363 and $2,373 leaves $373, $10 and $0.
+    tn_ff_income_eligible: [true, true, false]
+    tn_ff: [373.0000, 10.0000, 0.0000]
+
+- name: Eleven people in June 2021 use the earlier table
+  period: 2021-06
+  absolute_error_margin: 0.0002
+  input: &transition
+    age: {2021: 30}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 11}
+    tn_ff_eligible: true
+    tn_ff_countable_income: 1_700
+  output:
+    # $1,824 - $1,700 = $124.
+    tn_ff: 124.0000
+
+- name: Eleven people in July 2021 use the new table
+  period: 2021-07
+  absolute_error_margin: 0.0002
+  input: *transition
+  output:
+    # min($704, $2,538 - $1,700) = $704.
+    tn_ff: 704.0000
+
+- name: Twenty people before July 2010 use the last row in both tests
+  period: 2009-01
+  absolute_error_margin: 0.0002
+  input:
+    age: 30
+    state_code: TN
+    spm_unit_size: 20
+    tn_ff_eligible: true
+    tanf_gross_earned_income: 0
+    tanf_gross_unearned_income: 2_000
+    tn_ff_countable_income: 2_000
+  output:
+    # $2,000 < $4,175 gross and $2,257 net. $2,257 - $2,000 = $257.
+    tn_ff_income_eligible: true
+    tn_ff: 257.0000
+
+- name: An excluded adult leaves ten members
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input: &shared
+    <<: *eleven
+    people: &with_adult
+      <<: *family
+      parent: {age: 30, tanf_gross_earned_income: 2_650}
+      c10: {age: 40, tn_ff_is_assistance_unit_member: false}
+  output:
+    # $2,650 - $250 = $2,400, above $2,373 for ten.
+    tn_ff_income_eligible: false
+    tn_ff: 0.0000
+
+- name: Without an exclusion the adult counts as the eleventh member
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    <<: *shared
+    people:
+      <<: *with_adult
+      c10: {age: 40}
+  output:
+    # $2,538 - ($2,650 - $250) = $138.
+    tn_ff_income_eligible: true
+    tn_ff: 138.0000
+
+- name: Eleven, two and ten people share a calculation
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people: &mixed
+      <<: *family
+      adult: {age: 30, tanf_gross_earned_income: 1_500}
+      child: {age: 5}
+      caretaker: {age: 30, tanf_gross_earned_income: 2_250}
+      d1: {age: 2}
+      d2: {age: 4}
+      d3: {age: 5}
+      d4: {age: 6}
+      d5: {age: 8}
+      d6: {age: 9}
+      d7: {age: 11}
+      d8: {age: 13}
+      d9: {age: 14}
+    spm_units:
+      large: {members: *members}
+      small: {members: &pair [adult, child]}
+      ten: {members: &ten [caretaker, d1, d2, d3, d4, d5, d6, d7, d8, d9]}
+    households:
+      large: {members: *members, state_code: TN}
+      small: {members: *pair, state_code: TN}
+      ten: {members: *ten, state_code: TN}
+  output:
+    # After the $250 disregard, $2,538 - $2,500, $1,370 - $1,250 and $2,373 - $2,000.
+    tn_ff: [38.0000, 120.0000, 373.0000]
+
+- name: Ten, two and eleven people retain their grants in reverse order
+  period: 2026-01
+  absolute_error_margin: 0.0002
+  input:
+    people: *mixed
+    spm_units:
+      ten: {members: *ten}
+      small: {members: *pair}
+      large: {members: *members}
+    households:
+      ten: {members: *ten, state_code: TN}
+      small: {members: *pair, state_code: TN}
+      large: {members: *members, state_code: TN}
+  output:
+    # After the $250 disregard, $2,373 - $2,000, $1,370 - $1,250 and $2,538 - $2,500.
+    tn_ff: [373.0000, 120.0000, 38.0000]

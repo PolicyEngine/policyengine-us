@@ -1,0 +1,286 @@
+# D.C. Code §§ 4-205.15(e)(1) and 4-217.05(a)(2). The $1,920 / 12 = $160
+# of monthly earnings is fully disregarded. Two people get $629, three $803.
+- name: The parent's bank balance explains the total.
+  period: 2026-09
+  input: &home
+    people: &people
+      parent: &parent
+        age: {2026: 40}
+        employment_income: {2026: 1_920}
+        weekly_hours_worked: {2026: 35}
+        bank_account_assets: {2026: 3_401}
+      child: &child {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      grandparent: &grandparent {age: {2026: 70}, ssi: {2026: 9_600}}
+    spm_units:
+      unit: &unit {members: [parent, child, grandparent], spm_unit_cash_assets: {2026: 3_401}}
+    tax_units:
+      family: {members: [parent, child]}
+      senior: {members: [grandparent]}
+    households:
+      home: {members: [parent, child, grandparent], state_code: {2026: DC}}
+  output:
+    # Exclude the grandparent on SSI. $3,401 > $3,000.
+    dc_tanf: 0.0000
+
+- name: The parent's bank and stock accounts explain the total.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, bank_account_assets: {2026: 2_000}, stock_assets: {2026: 1_401}}
+  output:
+    # $2,000 + $1,401 = $3,401 > $3,000 for two.
+    dc_tanf: 0.0000
+
+- name: The parent's savings equal the standard limit.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &at_limit {<<: *parent, bank_account_assets: {2026: 3_000}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_cash_assets: {2026: 3_000}}
+  output:
+    # $3,000 is allowed. Two people receive $629 - $0.
+    dc_tanf: 629.0000
+
+- name: The parent's savings exceed the standard limit by one cent.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, bank_account_assets: {2026: 3_000.01}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_cash_assets: {2026: 3_000.01}}
+  output:
+    # $3,000.01 > $3,000 for two.
+    dc_tanf: 0.0000
+
+- name: The parent's savings equal the higher limit.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, bank_account_assets: {2026: 4_500}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_cash_assets: {2026: 4_500}}
+  output:
+    # The grandparent is outside the unit. $4,500 > $3,000.
+    dc_tanf: 0.0000
+
+- name: The parent's savings exceed both limits.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, bank_account_assets: {2026: 4_500.01}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_cash_assets: {2026: 4_500.01}}
+  output:
+    # $4,500.01 > $4,500 and $3,000.
+    dc_tanf: 0.0000
+
+- name: One cent of the total has no listed owner.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &cent_short {<<: *parent, bank_account_assets: {2026: 3_400.99}}
+  output:
+    # $3,401 - $3,400.99 = $0.01 unlisted. Keep three at $3,401 <= $4,500.
+    dc_tanf: 803.0000
+
+- name: The amount above the standard limit has no listed owner.
+  period: 2026-09
+  input:
+    <<: *home
+    people: {<<: *people, parent: *at_limit}
+  output:
+    # $3,401 - $3,000 = $401 unlisted. Keep three at $3,401 <= $4,500.
+    dc_tanf: 803.0000
+
+- name: The grandparent on SSI owns the excess.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: *at_limit
+      grandparent: &owner {<<: *grandparent, bank_account_assets: {2026: 401}}
+  output:
+    # $3,401 - $401 = $3,000. Two people receive $629.
+    dc_tanf: 629.0000
+
+- name: Only the parent's bank balance is entered.
+  period: 2026-09
+  input:
+    <<: *home
+    spm_units:
+      unit: {members: [parent, child, grandparent]}
+  output:
+    # Without a total the parent's $3,401 exceeds $3,000.
+    dc_tanf: 0.0000
+
+- name: Only the family total is entered.
+  period: 2026-09
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: {2026: 40}, employment_income: {2026: 1_920}, weekly_hours_worked: {2026: 35}}
+  output:
+    # $3,401 - $0 is unlisted. Keep three at $3,401 <= $4,500.
+    dc_tanf: 803.0000
+
+- name: A disabled child on SSI does not raise the limit.
+  period: 2026-09
+  input: &siblings
+    people: &siblings_people
+      parent: *parent
+      child: *child
+      sibling: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}, ssi: {2026: 9_600}, is_disabled: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_cash_assets: {2026: 3_401}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: DC}}
+  output:
+    # The parent owns all $3,401 > $3,000 for two.
+    dc_tanf: 0.0000
+
+- name: A disabled child on SSI stays outside the unit below the limit.
+  period: 2026-09
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      parent: {<<: *parent, bank_account_assets: {2026: 2_500}}
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_cash_assets: {2026: 2_500}}
+  output:
+    # $2,500 <= $3,000. Two people receive $629.
+    dc_tanf: 629.0000
+
+- name: A disabled spouse on SSI does not raise the limit.
+  period: 2026-09
+  input:
+    people:
+      parent: *parent
+      spouse: {age: {2026: 45}, ssi: {2026: 9_600}, is_disabled: {2026: true}}
+      child: *child
+    spm_units:
+      unit: {members: [parent, spouse, child], spm_unit_cash_assets: {2026: 3_401}}
+    tax_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: DC}}
+  output:
+    # Exclude the spouse. The parent's $3,401 exceeds $3,000.
+    dc_tanf: 0.0000
+
+- name: An enrolled family still faces the standard limit.
+  period: 2026-09
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, is_tanf_enrolled: {2026-09: true}}
+  output:
+    # Enrollment leaves $3,401 > $3,000 for two.
+    dc_tanf: 0.0000
+
+- name: A parent and child with no savings entries.
+  period: 2026-09
+  input:
+    people:
+      parent: &worker {age: {2026: 37}, employment_income: {2026: 1_920}, weekly_hours_worked: {2026: 40}}
+      child: *child
+    spm_units:
+      unit: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    # $0 <= $3,000. Two people receive $629.
+    dc_tanf: 629.0000
+
+- name: Listed accounts affect only their own family.
+  period: 2026-09
+  input:
+    people:
+      p1: *parent
+      c1: *child
+      g1: *grandparent
+      p2: *cent_short
+      c2: *child
+      g2: *grandparent
+      p3: *at_limit
+      c3: *child
+      g3: *owner
+      p4: *worker
+      c4: *child
+    spm_units:
+      u1: &u1 {members: [p1, c1, g1], spm_unit_cash_assets: {2026: 3_401}}
+      u2: &u2 {members: [p2, c2, g2], spm_unit_cash_assets: {2026: 3_401}}
+      u3: &u3 {members: [p3, c3, g3], spm_unit_cash_assets: {2026: 3_401}}
+      u4: &u4 {members: [p4, c4]}
+    tax_units:
+      f1: {members: [p1, c1]}
+      s1: {members: [g1]}
+      f2: {members: [p2, c2]}
+      s2: {members: [g2]}
+      f3: {members: [p3, c3]}
+      s3: {members: [g3]}
+      f4: {members: [p4, c4]}
+    households:
+      h1: &h1 {members: [p1, c1, g1], state_code: {2026: DC}}
+      h2: &h2 {members: [p2, c2, g2], state_code: {2026: DC}}
+      h3: &h3 {members: [p3, c3, g3], state_code: {2026: DC}}
+      h4: &h4 {members: [p4, c4], state_code: {2026: DC}}
+  output:
+    # $3,401 exceeds $3,000. A missing cent keeps three. $3,000 and $0 allow two.
+    dc_tanf: [0.0000, 803.0000, 629.0000, 629.0000]
+
+- name: Reversing the families preserves each payment.
+  period: 2026-09
+  input:
+    people:
+      p4: *worker
+      c4: *child
+      p3: *at_limit
+      c3: *child
+      g3: *owner
+      p2: *cent_short
+      c2: *child
+      g2: *grandparent
+      p1: *parent
+      c1: *child
+      g1: *grandparent
+    spm_units:
+      u4: *u4
+      u3: *u3
+      u2: *u2
+      u1: *u1
+    tax_units:
+      f4: {members: [p4, c4]}
+      f3: {members: [p3, c3]}
+      s3: {members: [g3]}
+      f2: {members: [p2, c2]}
+      s2: {members: [g2]}
+      f1: {members: [p1, c1]}
+      s1: {members: [g1]}
+    households:
+      h4: *h4
+      h3: *h3
+      h2: *h2
+      h1: *h1
+  output:
+    # $0 and $3,000 allow two. A missing cent keeps three. $3,401 exceeds $3,000.
+    dc_tanf: [629.0000, 629.0000, 803.0000, 0.0000]

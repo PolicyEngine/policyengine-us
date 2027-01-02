@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_size,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
     annual_countable_income,
     monthly_income_and_override,
@@ -39,7 +42,7 @@ class nh_ccap_income_eligible(Variable):
             spm_unit, period, parameters
         )
         # He-C 6910.06(b): gross income <= 85% SMI
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = assistance_group_size(spm_unit, period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         table_date = nh_ccap_table_date(period, p.cost_share.fpg_lag_months)
         # The January 2024 expansion already used the FY 2024 median.
@@ -47,14 +50,13 @@ class nh_ccap_income_eligible(Variable):
         annual_smi = smi(size, state, smi_date, parameters)
         annual_limit = annual_smi * p.income.income_limit_smi_rate
         monthly_limit = (annual_limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
-        income_test = countable_income <= monthly_limit
-        tied = (countable_income == monthly_limit) & ~supplied
-        if tied.any():
-            annual, precise = annual_countable_income(spm_unit, period, parameters)
-            # Preserve inclusive monthly equality if any source lost cents.
-            income_test = where(
-                tied & precise, annual <= np.round(annual_limit, 6), income_test
-            )
+        annual, precise = annual_countable_income(spm_unit, period, parameters)
+        # Keep monthly equality for supplied income and indistinguishable cents.
+        income_test = where(
+            supplied | ~precise,
+            countable_income <= monthly_limit,
+            annual <= np.nextafter(np.round(annual_limit, 6), np.inf),
+        )
         fallback = ~supplied & spm_unit(
             "nh_ccap_student_earnings_unsettled", period.this_year
         )

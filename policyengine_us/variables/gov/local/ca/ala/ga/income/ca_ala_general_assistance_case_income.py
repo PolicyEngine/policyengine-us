@@ -1,5 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.local.ca.ala.ga._case import case_total
+from policyengine_us.variables.gov.local.ca.ala.ga._case import (
+    case_stands,
+    case_total,
+    counted_cases,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class ca_ala_general_assistance_case_income(Variable):
@@ -16,5 +23,24 @@ class ca_ala_general_assistance_case_income(Variable):
     )
 
     def formula(person, period, parameters):
-        income = person("ca_ala_general_assistance_countable_income_person", period)
-        return case_total(person, period, income)
+        income = case_total(
+            person,
+            period,
+            person("ca_ala_general_assistance_countable_income_person", period),
+        )
+        name = "ca_ala_general_assistance_countable_income"
+        unit = person.spm_unit.reference_entity
+        entered = unit.project(reported(unit, name, period))
+        if not np.any(entered):
+            return income
+        amount = unit.project(unit(name, period))
+        # The members' own incomes stand if the entry is what the unit's formula
+        # adds up from them.
+        own = person.spm_unit.sum(counted_cases(person, period, income) * income)
+        entered = entered & (np.abs(own - amount) >= 0.005)
+        # Any other entry is the income of the unit's only case. Several cases
+        # share it in proportion to their maximums.
+        maximum = person("ca_ala_general_assistance_case_maximum", period)
+        total = unit.project(unit.sum(case_stands(person, period) * maximum))
+        share = amount * maximum / max_(total, 1)
+        return where(entered, share, income)

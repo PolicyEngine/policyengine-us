@@ -10,14 +10,16 @@
     self_employment_income: 1
     dividend_income: 5
   output:
-    ssi_earned_income: 2
+    # $1 wages + $1 × 0.9235 of business earnings.
+    ssi_earned_income: 1.9235
 
 - name: Includes SSTB self-employment income.
   period: 2024
   input:
     sstb_self_employment_income: 100_000
   output:
-    ssi_earned_income: 100_000
+    # $100,000 × 0.9235.
+    ssi_earned_income: 92_350
 
 - name: After-tax health premiums remain part of SSI wages.
   period: 2025
@@ -52,7 +54,8 @@
     sstb_self_employment_income: 250
     pre_tax_health_insurance_premiums: 2_000
   output:
-    ssi_earned_income: 750
+    # Premiums exhaust wages. $750 × 0.9235 = $692.625.
+    ssi_earned_income: 692.625
 
 - name: Traditional retirement deferrals remain SSI wages after excluding health premiums.
   period: 2025
@@ -71,3 +74,85 @@
     employer_sponsored_insurance_premiums: 1_200
   output:
     ssi_earned_income: 12_000
+
+- name: Active Schedule F farm profit is earned income.
+  period: 2026
+  input:
+    farm_operations_income: 60_000
+  output:
+    # $60,000 × 0.9235.
+    ssi_earned_income: 55_410
+
+- name: Partnership SECA earnings are earned income without counting the distributive share twice.
+  period: 2026
+  input:
+    partnership_income: 60_000
+    partnership_self_employment_net_earnings: 60_000
+  output:
+    # $60,000 × 0.9235.
+    ssi_earned_income: 55_410
+
+- name: Farm losses offset other businesses and wages before SSI exclusions.
+  period: 2026
+  input:
+    age: 67
+    employment_income: 12_000
+    self_employment_income: 4_000
+    farm_operations_income: -8_000
+    partnership_self_employment_net_earnings: 2_000
+  output:
+    # 20 CFR 404.1081(c)-(d) and 416.1111(b): aggregate signed NESE,
+    # then offset wages; (10,000 - 12 * (20 + 65)) / 2 = 4,490.
+    ssi_earned_income: 10_000
+    ssi_countable_income: 4_490
+
+- name: Excess farm losses cannot reduce unearned income.
+  period: 2026
+  input:
+    age: 67
+    employment_income: 2_000
+    farm_operations_income: -5_000
+    social_security_retirement: 6_000
+  output:
+    ssi_earned_income: -3_000
+    ssi_countable_income: 5_760
+
+- name: Small farm profits remain SSI earnings below the SE tax reporting threshold.
+  period: 2026
+  input:
+    farm_operations_income: 300
+  output:
+    # $300 × 0.9235. The tax reporting floor does not erase SSI earnings.
+    ssi_earned_income: 277.05
+
+- name: SSI applies the statutory deduction to net farm profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    farm_operations_income: 10_000
+  output:
+    # $10,000 × (1 − 0.0765) = $9,235. ($9,235 / 12 − $85) / 2 = $342.29.
+    ssi_earned_income: 9_235
+    ssi_countable_income_monthly:
+      2026-01: 342.2917
+    msp_countable_income:
+      2026-01: 342.2917
+
+- name: SSI uses the temporary 2011 and 2012 payroll tax rates in the statutory deduction.
+  period: 2012
+  absolute_error_margin: 0.01
+  input:
+    farm_operations_income:
+      2010: 1_000
+      2011: 1_000
+      2012: 1_000
+      2013: 1_000
+  output:
+    # Half of 12.4% + 2.9% is 7.65%; half of 10.4% + 2.9% is 6.65%.
+    # $1,000 × (1 − rate) gives $923.50 or $933.50, respectively.
+    ssi_earned_income:
+      2010: 923.50
+      2011: 933.50
+      2012: 933.50
+      2013: 923.50

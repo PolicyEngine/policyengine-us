@@ -59,6 +59,9 @@ class mn_amt_taxable_income(Variable):
             # M1MT line 14 takes unreimbursed employee expenses above 2% of
             # AGI from M1SA line 23.
             misc = tax_unit("mn_misc_deduction", period)
+        elif period.start.year >= 2015:
+            # M1MT lines 9-13 exclude ordinary employee expenses too.
+            misc = 0
         else:
             # Take the fees out of the federal misc_deduction, which counts
             # them above its 2% floor and is off from 2018.
@@ -89,7 +92,7 @@ class mn_amt_taxable_income(Variable):
             # M1MT line 17 (M1M line 16)
             "us_govt_interest",
             # M1MT line 15 (federal Schedule 1 line 1)
-            "salt_refund_income",
+            "tax_unit_salt_refund_income",
             # M1MT line 18: M1M lines 13, 14, 22, 27 and 31
             "mn_charity_subtraction",
             "mn_social_security_subtraction",

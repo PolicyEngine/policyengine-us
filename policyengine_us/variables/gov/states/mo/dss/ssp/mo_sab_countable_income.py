@@ -9,6 +9,7 @@ class mo_sab_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.MO
     reference = (
+        "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-050",
         "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-120",
         "https://revisor.mo.gov/main/OneSection.aspx?section=209.240",
         "https://dssmanuals.mo.gov/supplemental-aid-to-the-blind/0410-000-00/0410-015-00/0410-015-05/0410-015-05-20/",
@@ -30,7 +31,13 @@ class mo_sab_countable_income(Variable):
         # the remainder (RSMo 209.240.1), taxes on earnings, and a personal
         # standard of 10% of gross earnings. There is no SSI student exclusion.
         # A self-employment loss offsets wages; total earnings floor at zero.
-        gross_earned = max_(add(person, period, p.sources.earned), 0)
+        # 13 CSR 40-2.050(1): Box 14 identifies earnings already included
+        # in partnership profit. Only move the positive overlap, leaving
+        # passive profit, losses and S corporation income in the original sum.
+        profit = person("partnership_income", period)
+        net_earnings = person("partnership_self_employment_net_earnings", period)
+        active_profit = max_(min_(profit, net_earnings), 0)
+        gross_earned = max_(add(person, period, p.sources.earned) + active_profit, 0)
         earned_after_exemption = max_(gross_earned - p.earned_exemption.amount, 0) * (
             1 - p.earned_exemption.rate
         )
@@ -58,7 +65,9 @@ class mo_sab_countable_income(Variable):
         child_support = where(
             child_in_home, 0, person("child_support_received", period)
         )
-        unearned = max_(add(person, period, p.sources.unearned) + child_support, 0)
+        unearned = max_(
+            add(person, period, p.sources.unearned) - active_profit + child_support, 0
+        )
         # Court-ordered alimony and child support paid are expenses of
         # producing income (§ 0410.015.05.25), which § 0410.015.10 also applies
         # to unearned income. Garnished wages are also allowed but not modeled.

@@ -57,7 +57,9 @@ class nj_wfnj_family_settled(Variable):
       years younger, apart from the spouse. Spouses at least 12 years apart
       also need a child whose ids name both. Ids can also name a stepparent, so
       a count of zero for an adult whom an id names leaves the grant unchanged
-      unless an id names another parent at home. Other zeros settle nothing,
+      unless an id names another parent at home or nj_wfnj_other_adult
+      identifies an outsider and the remaining parents are off SSI.
+      Other zeros settle nothing,
       because a program can fill them in for blank entries. For married adults,
       each spouse needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
@@ -71,12 +73,15 @@ class nj_wfnj_family_settled(Variable):
     - The weekly hours of every earner in the months when they matter, February to
       July. Where somebody here pays support, wages without hours leave every month
       open, and so does self-employment that isn't enough to show them.
-    - School for earners of 10 or older. At 16 or 17 a dependent who isn't a
-      parent is presumed full-time unless their own is_in_k12_school or
-      is_full_time_student is false. A false on full-time school settles
+    - School for earners of 10 or older. N.J.A.C. 10:90-3.19(a)7 requires
+      full-time attendance. The model assumes it for dependent nonparents
+      aged 16 or 17 unless their own is_full_time_student is false or their
+      own K-12 answer is false without positive middle or secondary school
+      evidence. A false on full-time school settles
       the earnings rule even when another child could have left school.
-      A K-12 false alone shows a school leaver only if nobody else in the
-      unit is in K-12 by that entry, under 6, or 16 or 17.
+      When several children are 16 or 17, each needs a K-12 entry of
+      their own to identify school leavers. Without individual rows,
+      a false is ambiguous if another child could be out of school.
     - A part-time student of 18 identified by nj_wfnj_part_time_student
       is left out of every settled family, regardless of parent entries.
 
@@ -237,13 +242,24 @@ class nj_wfnj_family_settled(Variable):
         # such rows can't show whom false is meant for. It can be another child whom
         # the law doesn't require to be in school.
         old_enough_to_leave = age >= LEAVING_AGE
-        may_be_out = (age < REQUIRED_AGE) | (old_enough_to_leave & (age < ADULT_AGE))
+        teen = old_enough_to_leave & (age < ADULT_AGE)
+        may_be_out = (age < REQUIRED_AGE) | teen
         others_may_be_out = person.spm_unit.sum(may_be_out) > may_be_out
         left_school = (
             old_enough_to_leave
             & entered_for(person, "is_in_k12_school", year)
             & ~others_may_be_out
             & ~person.spm_unit.any(person("is_in_k12_school", year))
+        )
+        # A sibling's missing row also reads as false. Only relax the
+        # sibling restriction when every teenager has a personal entry.
+        documented = entered_for(person, "is_in_k12_school", year, require_rows=True)
+        all_documented = ~person.spm_unit.any(teen & ~documented)
+        left_school = left_school | (
+            teen
+            & (person.spm_unit.sum(teen) > 1)
+            & all_documented
+            & ~person("is_in_k12_school", year)
         )
         # A part-time pupil and a school leaver both have countable pay.
         part_time_teen = (
@@ -268,7 +284,10 @@ class nj_wfnj_family_settled(Variable):
         lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
         )
-        parent_unclear = parent_unclear | lone_stepparent
+        # With an independently identified outsider, zero counts can be
+        # defaults. Keep the safeguard for a named adult on SSI.
+        identified_family = spm_unit.any(other) & ~spm_unit.any(adult & on_ssi)
+        parent_unclear = parent_unclear | (lone_stepparent & ~identified_family)
         settled = (may_lower | may_raise) & ~parent_unclear
         # The pay of somebody outside the unit doesn't matter.
         unclear = ~part_time_student & (hours_unknown | school_unknown)

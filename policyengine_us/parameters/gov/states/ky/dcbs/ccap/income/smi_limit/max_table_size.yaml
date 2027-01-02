@@ -1,12 +1,15 @@
 description: Maximum family size listed explicitly in Kentucky's CCAP 85% SMI monthly income limit table before the per-additional-person increment applies.
 values:
-  2023-10-01: 8
+  2015-01-01: 8  # Includes the unverified pre-2022 fallback.
   2026-10-01: 15
 
 metadata:
   unit: /1
+  period: month
   label: Kentucky CCAP SMI table maximum explicit family size
   reference:
+    - title: Kentucky DCBS 2022 HB 7 CCAP Data Report, Table 2
+      href: https://apps.legislature.ky.gov/CommitteeDocuments/7/20742/09%2028%202022%20-%20DCBS%202022%20HB%207%20CCAP%20Data%20Report.pdf#page=2
     - title: DCC-113 Facts About the CCAP — 85% SMI income table sizes 2-8 (effective Oct 1, 2023 and Oct 1, 2025)
       href: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2
     - title: Kentucky Operations Manual, Volume 8, MS 2505(1)(A), OMTL-688 — sizes 2-15 (effective October 1, 2026)

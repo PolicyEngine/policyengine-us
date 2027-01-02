@@ -66,7 +66,7 @@ class meets_tanf_non_cash_gross_income_test(Variable):
         if np.any(counts_everybody):
             whole_share = where(
                 spm_unit.project(counts_everybody),
-                ~person("is_snap_ineligible_student", period),
+                ~person("is_snap_nonhousehold_member", period),
                 share,
             )
             whole_income = unless_entered(

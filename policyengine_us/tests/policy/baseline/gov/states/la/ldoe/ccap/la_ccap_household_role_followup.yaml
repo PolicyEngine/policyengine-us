@@ -508,3 +508,828 @@
     # With no charge entered, the expense cap is zero.
     la_ccap_eligible: true
     la_ccap: 0
+
+# LAC 28:CLXV §§103, 509.A.3–5 and 515. At 22 days per month
+# the four-year-old's annual maximum is 12 x 22 x $31.50 = $8,316.
+- name: The grandmother's husband counts a child of his own.
+  period: 2026
+  input:
+    people:
+      mother: &daughter
+        <<: *mother
+        parent_1_id: {2026: 4}
+      child: &four
+        <<: *preschooler
+        person_id: {2026: 2}
+      grandmother: &grandmother
+        person_id: {2026: 4}
+        age: {2026: 50}
+      husband: &husband
+        <<: *adult
+        age: {2026: 52}
+    <<: &three_generations
+      marital_units:
+        applicant: {members: [mother]}
+        dependent: {members: [child]}
+        couple: {members: [grandmother, husband]}
+      tax_units:
+        a: {members: [mother, child]}
+        b: {members: [grandmother, husband], filing_status: {2026: JOINT}}
+      spm_units:
+        family: {members: [mother, child, grandmother, husband]}
+      households:
+        home: {members: [mother, child, grandmother, husband], state_code: {2026: LA}}
+  output:
+    # $2,000 a month for two, no copay.
+    la_ccap: 8_316
+
+- name: The two-person fee applies beside married grandparents.
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      mother:
+        <<: *daughter
+        employment_income: {2026: 45_000}
+      child: *four
+      grandmother: *grandmother
+      husband: *husband
+  output:
+    # $3,750 for two. Subtract 22 x ($3 in January + 11 x $2).
+    la_ccap: 7_766
+
+- name: A married brother counts his wife's six-year-old.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *four
+      brother:
+        <<: *adult
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      wife:
+        person_id: {2026: 4}
+        age: {2026: 28}
+        own_children_in_household: {2026: 1}
+      older:
+        person_id: {2026: 5}
+        age: {2026: 6}
+        parent_1_id: {2026: 4}
+    marital_units:
+      applicant: {members: [mother]}
+      dependent: {members: [child]}
+      couple: {members: [brother, wife]}
+      pupil: {members: [older]}
+    tax_units:
+      a: {members: [mother, child]}
+      b: {members: [brother, wife, older], filing_status: {2026: JOINT}}
+    spm_units:
+      family: {members: [mother, child, brother, wife, older]}
+    households:
+      home: {members: [mother, child, brother, wife, older], state_code: {2026: LA}}
+  output:
+    # Only the mother's $2,000 counts.
+    la_ccap: 8_316
+
+- name: A shared absent parent in either slot identifies siblings only in their home.
+  period: 2026
+  input:
+    people:
+      mother: &sister
+        <<: *mother
+        parent_1_id: {2026: 8}
+      child: *four
+      brother: &brother
+        <<: &claimant
+          person_id: {2026: 3}
+          own_children_in_household: {2026: 1}
+          age: {2026: 33}
+        parent_2_id: {2026: 8}
+      older: &nineteen
+        person_id: {2026: 4}
+        age: {2026: 19}
+        is_tax_unit_dependent: {2026: true}
+      second: *mother
+      pupil: *four
+      man: *claimant
+      dependent: *nineteen
+      third: *mother
+      preschooler: *four
+      father: *claimant
+      named:
+        <<: *nineteen
+        parent_1_id: {2026: 3}
+      fourth: *mother
+      youngest: *four
+      unrelated: *brother
+      student: *nineteen
+    tax_units:
+      a: {members: [mother, child]}
+      b: {members: [brother, older]}
+      c: {members: [second, pupil]}
+      d: {members: [man, dependent]}
+      e: {members: [third, preschooler]}
+      f: {members: [father, named]}
+      g: {members: [fourth, youngest]}
+      h: {members: [unrelated, student]}
+    spm_units:
+      a: {members: [mother, child, brother, older]}
+      b: {members: [second, pupil, man, dependent]}
+      c: {members: [third, preschooler, father, named]}
+      d: {members: [fourth, youngest, unrelated, student]}
+    households:
+      a: {members: [mother, child, brother, older], state_code: {2026: LA}}
+      b: {members: [second, pupil, man, dependent], state_code: {2026: LA}}
+      c: {members: [third, preschooler, father, named], state_code: {2026: LA}}
+      d: {members: [fourth, youngest, unrelated, student], state_code: {2026: LA}}
+  output:
+    # Zero ids and another home's id do not settle the 14-year gap.
+    # In the third home the 19-year-old accounts for the entire count.
+    la_ccap: [8_316, 0, 8_316, 0]
+
+- name: A dependent partner with no work fails at $4,730 a month.
+  period: 2026
+  input:
+    <<: &partner_home
+      spm_units:
+        home: {members: [mother, child, adult]}
+      households:
+        home: {members: [mother, child, adult], state_code: {2026: LA}}
+      tax_units:
+        a: {members: [mother, child, adult]}
+      marital_units: *living_apart
+    people:
+      mother: &higher_pay
+        <<: *mother
+        employment_income: {2026: 56_760}
+      child: *four
+      adult: &partner
+        <<: *adult
+        is_tax_unit_dependent: {2026: true}
+  output:
+    la_ccap: 0
+
+- name: A dependent partner with no work fails even without a fee.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother:
+        <<: *mother
+        employment_income: {2026: 45_000}
+      child: *four
+      adult: *partner
+  output:
+    la_ccap: 0
+
+- name: A dependent partner studying full time qualifies.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *higher_pay
+      child: *four
+      adult:
+        <<: *partner
+        is_full_time_student: {2026: true}
+  output:
+    # $4,730 for three. $8,316 less 22 x ($3 + 11 x $2).
+    la_ccap: 7_766
+
+- name: A dependent partner with a disability qualifies.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *higher_pay
+      child: *four
+      adult:
+        <<: *partner
+        is_disabled: {2026: true}
+  output:
+    # $4,730 for three. $8,316 less 22 x ($3 + 11 x $2).
+    la_ccap: 7_766
+
+- name: A dependent partner works 19 verified hours at $10.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *mother
+      child: *four
+      adult:
+        <<: *partner
+        weekly_hours_worked_before_lsr: {2026: 19}
+        la_ccap_minimum_wage_weekly_hours: {2026: 19}
+        employment_income: {2026: 9_880}
+  output:
+    # Under $3,000 a month for three. At least 20 hours required.
+    la_ccap: 0
+
+- name: A dependent partner works 20 verified hours at $10.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *mother
+      child: *four
+      adult:
+        <<: *partner
+        weekly_hours_worked_before_lsr: {2026: 20}
+        la_ccap_minimum_wage_weekly_hours: {2026: 20}
+        employment_income: {2026: 10_400}
+  output:
+    # Under $3,000 a month for three. At least 20 hours required.
+    la_ccap: 8_316
+
+- name: A dependent partner works 21 verified hours at $10.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *mother
+      child: *four
+      adult:
+        <<: *partner
+        weekly_hours_worked_before_lsr: {2026: 21}
+        la_ccap_minimum_wage_weekly_hours: {2026: 21}
+        employment_income: {2026: 10_920}
+  output:
+    # Under $3,000 a month for three. At least 20 hours required.
+    la_ccap: 8_316
+
+# LAC 28:CLXV §§103, 509 and 515. A grandparent need not work.
+# Without a fee, 12 months x 22 days x $31.50 gives $8,316.
+- name: A dependent identified as the filer's parent is 49.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: &filer
+        <<: &no_count
+          person_id: {2026: 1}
+          employment_income: {2026: 24_000}
+          age: {2026: 35}
+          weekly_hours_worked_before_lsr: {2026: 30}
+        own_children_in_household: {2026: 1}
+      child: *four
+      adult: &identified
+        <<: &older
+          person_id: {2026: 3}
+          is_tax_unit_dependent: {2026: true}
+          own_children_in_household: {2026: 1}
+          age: {2026: 49}
+        is_parent_of_filer_or_spouse: {2026: true}
+  output:
+    la_ccap: 8_316
+
+- name: The identified parent is just under 15 years older.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *identified, age: {2026: 49.99}}
+  output:
+    la_ccap: 8_316
+
+- name: The parent entry takes precedence even with a one-year gap.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *identified, age: {2026: 36}}
+  output:
+    la_ccap: 8_316
+
+- name: The identified parent is 15 years older.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *identified, age: {2026: 50}}
+  output:
+    la_ccap: 8_316
+
+- name: A count alone cannot distinguish a 49-year-old grandparent from a partner.
+  period: 2026
+  input:
+    <<: *partner_home
+    people: {mother: *filer, child: *four, adult: *older}
+  output:
+    la_ccap: 8_316
+
+- name: A count alone is ambiguous just below a 15-year gap.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 49.99}}
+  output:
+    la_ccap: 8_316
+
+- name: A dependent 12 years older can be the filer's parent.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 47}}
+  output:
+    la_ccap: 8_316
+
+- name: Just below a 12-year gap the count identifies an inactive partner.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 46.99}}
+  output:
+    la_ccap: 0
+
+- name: A dependent 15 years older can count a grown child.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 50}}
+  output:
+    la_ccap: 8_316
+
+- name: The filer names the dependent as a parent.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: {<<: *filer, parent_1_id: {2026: 3}}
+      child: *four
+      adult: *older
+  output:
+    la_ccap: 8_316
+
+- name: The partner entry resolves a 14-year gap with one parent named.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: {<<: *four, parent_2_id: {2026: 0}}
+      adult: &entered_partner
+        <<: *older
+        is_unmarried_partner_of_household_head: {2026: true}
+  output:
+    la_ccap: 0
+
+- name: The count identifies an inactive 33-year-old partner.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: &younger {<<: *partner, age: {2026: 33}}
+  output:
+    la_ccap: 0
+
+- name: The inactive partner fails even when income allows a reduced award.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: &paid {<<: *filer, employment_income: {2026: 56_760}}
+      child: *four
+      adult: *younger
+  output:
+    la_ccap: 0
+
+- name: The child names the filer and an inactive dependent with a child count.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: &both {<<: *four, parent_2_id: {2026: 3}}
+      adult: *younger
+  output:
+    la_ccap: 0
+
+- name: The child names both parents without either reporting a count.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *no_count
+      child: *both
+      adult:
+        person_id: {2026: 3}
+        age: {2026: 33}
+        is_tax_unit_dependent: {2026: true}
+  output:
+    la_ccap: 0
+
+- name: The child names a second parent 14 years older than the filer.
+  period: 2026
+  input:
+    <<: *partner_home
+    people: {mother: *filer, child: *both, adult: *older}
+  output:
+    la_ccap: 0
+
+- name: The child names both parents and the older partner reports the relationship.
+  period: 2026
+  input:
+    <<: *partner_home
+    people: {mother: *filer, child: *both, adult: *entered_partner}
+  output:
+    la_ccap: 0
+
+- name: The dependent second parent studies full time.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult: &studying {<<: *younger, is_full_time_student: {2026: true}}
+  output:
+    la_ccap: 8_316
+
+- name: The dependent second parent has a disability.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult: {<<: *younger, is_disabled: {2026: true}}
+  output:
+    la_ccap: 8_316
+
+- name: An exempt second parent preserves the award at $4,730 per month.
+  period: 2026
+  input:
+    <<: *partner_home
+    people: {mother: *paid, child: *both, adult: *studying}
+  output:
+    la_ccap: 7_766
+
+- name: The student exemption leaves the second parent's wages countable.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: {<<: *filer, employment_income: {2026: 52_560}}
+      child: *both
+      adult: {<<: *studying, employment_income: {2026: 4_200}}
+  output:
+    # ($52,560 + $4,200) / 12 = $4,730. Fee is 22 x ($3 + 11 x $2).
+    la_ccap: 7_766
+
+- name: The second parent works exactly 20 verified hours.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult:
+        <<: *younger
+        weekly_hours_worked_before_lsr: {2026: 20}
+        la_ccap_minimum_wage_weekly_hours: {2026: 20}
+        employment_income: {2026: 10_400}
+  output:
+    la_ccap: 8_316
+
+- name: The second parent works only 19 verified hours.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult:
+        <<: *younger
+        weekly_hours_worked_before_lsr: {2026: 19}
+        la_ccap_minimum_wage_weekly_hours: {2026: 19}
+        employment_income: {2026: 9_880}
+  output:
+    la_ccap: 0
+
+- name: The second parent works 21 verified hours.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult:
+        <<: *younger
+        weekly_hours_worked_before_lsr: {2026: 21}
+        la_ccap_minimum_wage_weekly_hours: {2026: 21}
+        employment_income: {2026: 10_920}
+  output:
+    la_ccap: 8_316
+
+- name: The second parent is 17.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult: {<<: *younger, age: {2026: 17}}
+  output:
+    la_ccap: 8_316
+
+- name: The second parent must meet the activity rule at 18.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult: {<<: *younger, age: {2026: 18}}
+  output:
+    la_ccap: 0
+
+- name: The second parent must meet the activity rule at 19.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *both
+      adult: {<<: *younger, age: {2026: 19}}
+  output:
+    la_ccap: 0
+
+- name: The only named parent is a 20-year-old dependent.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: {<<: *filer, age: {2026: 45}}
+      child: {<<: *four, parent_1_id: {2026: 3}, parent_2_id: {2026: 0}}
+      adult: {<<: *younger, age: {2026: 20}}
+  output:
+    la_ccap: 8_316
+
+- name: The filer files jointly with someone other than the second parent.
+  period: 2026
+  input:
+    people:
+      mother: {<<: *filer, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {<<: *mother, age: {2026: 34}, person_id: {2026: 4}}
+      child: *both
+      adult: *younger
+    tax_units:
+      a: {members: [mother, spouse, child, adult], filing_status: {2026: JOINT}}
+    marital_units:
+      a: {members: [mother, spouse]}
+      b: {members: [child]}
+      c: {members: [adult]}
+    spm_units:
+      a: {members: [mother, spouse, child, adult]}
+    households:
+      a: {members: [mother, spouse, child, adult], state_code: {2026: LA}}
+  output:
+    la_ccap: 8_316
+
+- name: A grandparent entry does not exempt a partner with the same ID elsewhere.
+  period: 2026
+  input:
+    people:
+      mother: *filer
+      child: *four
+      adult: *identified
+      second: *filer
+      pupil: *four
+      partner: *younger
+    tax_units: &two_returns
+      a: {members: [mother, child, adult]}
+      b: {members: [second, pupil, partner]}
+    marital_units:
+      <<: *living_apart
+      d: {members: [second]}
+      e: {members: [pupil]}
+      f: {members: [partner]}
+    spm_units: *two_returns
+    households:
+      a: {members: [mother, child, adult], state_code: {2026: LA}}
+      b: {members: [second, pupil, partner], state_code: {2026: LA}}
+  output:
+    la_ccap: [8_316, 0]
+
+- name: An 11-year gap leaves the dependent subject to the activity rule.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 46}}
+  output:
+    la_ccap: 0
+
+- name: A 13-year gap leaves the relationship unresolved.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 48}}
+  output:
+    la_ccap: 8_316
+
+- name: A 16-year gap allows a grown child to explain the count.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *filer
+      child: *four
+      adult: {<<: *older, age: {2026: 51}}
+  output:
+    la_ccap: 8_316
+
+# LAC 28:CLXV.509.A.5.a counts full-time study. The college entry shows it, and
+# an entry of is_full_time_student in another home leaves it standing.
+- name: A student parent keeps the college entry beside another home's student entry.
+  period: 2026
+  input:
+    people:
+      mother: *filer
+      child: *both
+      adult: &college {<<: *younger, age: {2026: 25}, is_full_time_college_student: {2026: true}}
+      mother_b: &not_studying {<<: *filer, is_full_time_student: {2026: false}}
+      child_b: *four
+      mother_c: *filer
+      child_c: *both
+      adult_c: &entered_false {<<: *college, is_full_time_student: {2026: false}}
+    tax_units: &three_returns
+      a: {members: [mother, child, adult]}
+      b: {members: [mother_b, child_b]}
+      c: {members: [mother_c, child_c, adult_c]}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [adult]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+      h: {members: [adult_c]}
+    spm_units: *three_returns
+    households:
+      a: {members: [mother, child, adult], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      c: {members: [mother_c, child_c, adult_c], state_code: {2026: LA}}
+  output:
+    # 12 x 22 x $31.50 in the first two homes. In the third the adult enters
+    # false and has no work, below 20 hours.
+    la_ccap: [8_316, 8_316, 0]
+
+- name: The same homes in the other order.
+  period: 2026
+  input:
+    people:
+      mother_c: *filer
+      child_c: *both
+      adult_c: *entered_false
+      mother_b: *not_studying
+      child_b: *four
+      mother: *filer
+      child: *both
+      adult: *college
+    tax_units: &three_returns_reversed
+      c: {members: [mother_c, child_c, adult_c]}
+      b: {members: [mother_b, child_b]}
+      a: {members: [mother, child, adult]}
+    marital_units:
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+      h: {members: [adult_c]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [adult]}
+    spm_units: *three_returns_reversed
+    households:
+      c: {members: [mother_c, child_c, adult_c], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      a: {members: [mother, child, adult], state_code: {2026: LA}}
+  output:
+    # $0, $8,316 and $8,316, as above.
+    la_ccap: [0, 8_316, 8_316]
+
+# LAC 28:CLXV.103 counts children under 18, so a grown child is outside the
+# household. $56,760 / 12 = $4,730 is above the limits for two, $4,614 in
+# January 2026 and $4,727 from February. The third home has no income and no
+# fee: 12 x 22 x $31.50 = $8,316.
+- name: A daughter in college adds nobody beside another home's student entry.
+  period: 2026
+  input:
+    people:
+      mother: &paid_mother {<<: *paid, age: {2026: 43}}
+      child: *four
+      daughter_20: &in_college {age: {2026: 20}, is_full_time_college_student: {2026: true}}
+      mother_b: *not_studying
+      child_b: *four
+      mother_c: &student_mother {person_id: {2026: 1}, age: {2026: 30}, is_full_time_college_student: {2026: true}}
+      child_c: *four
+    tax_units: &college_returns
+      a: {members: [mother, child, daughter_20]}
+      b: {members: [mother_b, child_b]}
+      c: {members: [mother_c, child_c]}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [daughter_20]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+    spm_units: *college_returns
+    households:
+      a: {members: [mother, child, daughter_20], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      c: {members: [mother_c, child_c], state_code: {2026: LA}}
+  output:
+    la_ccap: [0, 8_316, 8_316]
+
+- name: The same homes with the daughter in college last.
+  period: 2026
+  input:
+    people:
+      mother_c: *student_mother
+      child_c: *four
+      mother_b: *not_studying
+      child_b: *four
+      mother: *paid_mother
+      child: *four
+      daughter_20: *in_college
+    tax_units: &college_returns_reversed
+      c: {members: [mother_c, child_c]}
+      b: {members: [mother_b, child_b]}
+      a: {members: [mother, child, daughter_20]}
+    marital_units:
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [daughter_20]}
+    spm_units: *college_returns_reversed
+    households:
+      c: {members: [mother_c, child_c], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      a: {members: [mother, child, daughter_20], state_code: {2026: LA}}
+  output:
+    la_ccap: [8_316, 8_316, 0]
+
+- name: The home with the daughter in college alone, without a student entry.
+  period: 2026
+  input:
+    <<: *partner_home
+    people: {mother: *paid_mother, child: *four, adult: *in_college}
+  output:
+    la_ccap: 0
+
+- name: The mother enters that she does not study, and the daughter is 23.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: &not_a_student {<<: *paid_mother, is_full_time_student: {2026: false}}
+      child: *four
+      adult: {<<: *in_college, age: {2026: 23}}
+  output:
+    la_ccap: 0
+
+- name: At 24 the other adult is a possible partner, who studies.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *not_a_student
+      child: *four
+      adult: {<<: *in_college, age: {2026: 24}}
+  output:
+    # $4,730 is below the limits for three. 264 x $31.50 less 22 x ($3 + 11 x $2).
+    la_ccap: 7_766

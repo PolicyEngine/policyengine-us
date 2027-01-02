@@ -1,0 +1,424 @@
+# Los Angeles, two people in 2026. 9 x $930 + 3 x $947 = $11,211.
+# MPP 44-211.652 includes the month after a reported end without a birth.
+- name: Month nine in March with the end reported in March
+  period: 2026
+  input: &home
+    people:
+      mother: &march
+        age: 26
+        is_pregnant: true
+        current_pregnancy_month: &term {2026-01: 7, 2026-02: 8, 2026-03: 9, 2026-04: 0}
+      child: &child {age: 5}
+    tax_units: {unit: {members: [mother, child]}}
+    spm_units: {unit: {members: [mother, child]}}
+    households:
+      home: {members: [mother, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # January through April add 4 x $100.
+    ca_tanf: 11611.0000
+    ca_tanf_pregnancy_special_need: {2026: 400.0000, 2026-01: 100.0000, 2026-03: 100.0000, 2026-04: 100.0000, 2026-05: 0.0000}
+
+- name: Early end after month three in March
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        age: 26
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 0}
+      child: *child
+  output:
+    # Three pregnancy months plus April add 4 x $100.
+    ca_tanf: 11611.0000
+    ca_tanf_pregnancy_special_need: {2026: 400.0000, 2026-01: 100.0000, 2026-03: 100.0000, 2026-04: 100.0000, 2026-05: 0.0000}
+
+- name: Pregnancy starts in October
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        age: 26
+        is_pregnant: true
+        current_pregnancy_month: {2026-10: 1, 2026-11: 2, 2026-12: 3}
+      child: *child
+  output:
+    # October through December add 3 x $100.
+    ca_tanf: 11511.0000
+    ca_tanf_pregnancy_special_need: {2026: 300.0000, 2026-09: 0.0000, 2026-10: 100.0000, 2026-12: 100.0000}
+
+- name: Month four in January advances through June
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &january {age: 26, is_pregnant: true, current_pregnancy_month: {2026-01: 4}}
+      child: *child
+  output:
+    # January through June plus July add 7 x $100.
+    ca_tanf: 11911.0000
+    ca_tanf_pregnancy_special_need: {2026: 700.0000, 2026-01: 100.0000, 2026-06: 100.0000, 2026-07: 100.0000, 2026-08: 0.0000}
+
+- name: Repeating month four in February does not restart the count
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: {2026-01: 4, 2026-02: 4}}
+      child: *child
+  output:
+    # The same six months plus July add 7 x $100.
+    ca_tanf: 11911.0000
+    ca_tanf_pregnancy_special_need: {2026: 700.0000, 2026-07: 100.0000, 2026-08: 0.0000}
+
+- name: Month five in June implies a February start
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: {2026-06: 5}}
+      child: *child
+  output:
+    # February through October plus November add 10 x $100.
+    ca_tanf: 12211.0000
+    ca_tanf_pregnancy_special_need: {2026: 1000.0000, 2026-01: 0.0000, 2026-02: 100.0000, 2026-10: 100.0000, 2026-11: 100.0000, 2026-12: 0.0000}
+
+- name: A second pregnancy starts in September
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        age: 26
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 2, 2026-02: 3, 2026-03: 0, 2026-09: 1, 2026-10: 2, 2026-11: 3, 2026-12: 4}
+      child: *child
+  output:
+    # January to March and September to December add (3 + 4) x $100.
+    ca_tanf: 11911.0000
+    ca_tanf_pregnancy_special_need: {2026: 700.0000, 2026-01: 100.0000, 2026-02: 100.0000, 2026-03: 100.0000, 2026-04: 0.0000, 2026-08: 0.0000, 2026-09: 100.0000, 2026-12: 100.0000}
+
+- name: A distinct month ten counts in October
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        age: 26
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 7, 2026-08: 8, 2026-09: 9, 2026-10: 10, 2026-11: 0}
+      child: *child
+  output:
+    # Ten months plus November add 11 x $100.
+    ca_tanf: 12311.0000
+    ca_tanf_pregnancy_special_need: {2026: 1100.0000, 2026-01: 100.0000, 2026-10: 100.0000, 2026-11: 100.0000, 2026-12: 0.0000}
+
+- name: Adult alone retains annual basic eligibility
+  period: 2026
+  input:
+    people: {mother: *march}
+    tax_units: {unit: {members: [mother]}}
+    spm_units: {unit: {members: [mother]}}
+    households:
+      home: {members: [mother], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Annual eligibility still gives 9 x $734 + 3 x $747 plus 4 x $100.
+    ca_tanf: 9247.0000
+    ca_tanf_pregnancy_special_need: {2026: 400.0000, 2026-01: 100.0000, 2026-03: 100.0000, 2026-04: 100.0000, 2026-05: 0.0000}
+
+- name: Only the pregnant daughter enters months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 38, is_pregnant: true}
+      child: {age: 17, is_pregnant: true, current_pregnancy_month: *term}
+  output:
+    # Mother and daughter add (12 + 4) x $100.
+    ca_tanf: 12811.0000
+    ca_tanf_pregnancy_special_need: {2026: 1600.0000, 2026-01: 200.0000, 2026-03: 200.0000, 2026-04: 200.0000, 2026-05: 100.0000, 2026-12: 100.0000}
+
+- name: July 2022 starts the new end rule
+  period: 2022
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: {2022-01: 7, 2022-02: 8, 2022-03: 9, 2022-04: 0}}
+      child: *child
+  output:
+    # ACL 21-140 pp. 4-5. Four months at $47 plus May and June at $100.
+    ca_tanf_pregnancy_special_need: {2022: 388.0000, 2022-04: 47.0000, 2022-05: 100.0000, 2022-06: 100.0000, 2022-07: 0.0000}
+
+- name: The 2021 payment remains annual
+  period: 2021
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: {2021-01: 7, 2021-02: 8, 2021-03: 9, 2021-04: 0}}
+      child: *child
+  output:
+    # All 12 months at $47.
+    ca_tanf_pregnancy_special_need: {2021: 564.0000, 2021-04: 47.0000, 2021-05: 47.0000, 2021-12: 47.0000}
+
+- name: No pregnancy months entered
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &blank {age: 26, is_pregnant: true}
+      child: *child
+  output: &annual
+    # $11,211 plus 12 x $100.
+    ca_tanf: 12411.0000
+    ca_tanf_pregnancy_special_need: 1200.0000
+
+- name: A yearly zero leaves all twelve payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *blank, current_pregnancy_month: 0}
+      child: *child
+  output: *annual  # No positive month, 12 x $100.
+
+- name: Twelve zeros leave all twelve payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *blank
+        current_pregnancy_month: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      child: *child
+  output: *annual  # No positive month, 12 x $100.
+
+- name: Distinct monthly entries through twelve
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *blank
+        current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 7, 2026-08: 8, 2026-09: 9, 2026-10: 10, 2026-11: 11, 2026-12: 12}
+      child: *child
+  output: *annual  # Each distinct positive month counts, 12 x $100.
+
+- name: Last November alone cannot limit this year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &prior {<<: *blank, current_pregnancy_month: {2025-11: 3}}
+      child: *child
+  output: *annual  # No 2026 entry, 12 x $100.
+
+- name: Last November beside another family's January to March pregnancy
+  period: 2026
+  input:
+    people: {a: *march, b: *child, c: *prior, d: *child}
+    tax_units: &pair
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    spm_units: *pair
+    households:
+      first: &first {members: [a, b], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      second: &second {members: [c, d], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # $11,211 each plus four and twelve $100 payments respectively.
+    ca_tanf: [11611.0000, 12411.0000]
+    ca_tanf_pregnancy_special_need: [400.0000, 1200.0000]
+
+- name: Pregnancy months alone do not set the annual flag
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, current_pregnancy_month: *term}
+      child: *child
+  output:
+    # Basic grant only, 9 x $930 + 3 x $947.
+    ca_tanf: 11211.0000
+    ca_tanf_pregnancy_special_need: 0.0000
+
+- name: SSI excludes the mother from the assistance unit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *march, receives_ssi: true}
+      child: *child
+  output:
+    # Zero eligible pregnant members x $100.
+    ca_tanf_pregnancy_special_need: 0.0000
+
+- name: Immigration status still gates the payment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *march, immigration_status: UNDOCUMENTED}
+      child: *child
+  output:
+    # Zero eligible pregnant members x $100.
+    ca_tanf_pregnancy_special_need: 0.0000
+
+- name: Entries in February through April belong only to the first family
+  period: 2026
+  input:
+    people: {a: *march, b: *child, c: *blank, d: *child, e: *january, f: *child, g: *march, h: *child}
+    tax_units: &four
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units: *four
+    households:
+      first: *first
+      second: *second
+      third: {members: [e, f], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      fourth: {members: [g, h], state_code: TX}
+  output:
+    # California adds 4, 12 and 7 x $100 to $11,211. Texas gets $0.
+    ca_tanf: [11611.0000, 12411.0000, 11911.0000, 0.0000]
+    ca_tanf_pregnancy_special_need: [400.0000, 1200.0000, 700.0000, 0.0000]
+
+- name: Reversing the families preserves each payment
+  period: 2026
+  input:
+    people: {a: *march, b: *child, c: *january, d: *child, e: *blank, f: *child, g: *march, h: *child}
+    tax_units: *four
+    spm_units: *four
+    households:
+      first: {members: [a, b], state_code: TX}
+      second: *second
+      third: {members: [e, f], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      fourth: {members: [g, h], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Texas gets $0. California adds 7, 12 and 4 x $100 to $11,211.
+    ca_tanf: [0.0000, 11911.0000, 12411.0000, 11611.0000]
+    ca_tanf_pregnancy_special_need: [0.0000, 700.0000, 1200.0000, 400.0000]
+
+- name: A raise in October leaves the nine grants before it
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: &august {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 7, 2026-08: 8, 2026-09: 0}, ca_tanf_earned_income_person: {2026-01: 2400, 2026-02: 2400, 2026-03: 2400, 2026-04: 2400, 2026-05: 2400, 2026-06: 2400, 2026-07: 2400, 2026-08: 2400, 2026-09: 2400, 2026-10: 3240, 2026-11: 3240, 2026-12: 3240}}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # January to September: ($2,400 - $600) / 2 = $900. 9 x ($930 + $100 - $900) = $1,170.
+    # From October ($3,240 - $600) / 2 = $1,320 is above $947.
+    # The year's $12,060 is below 12 x ($930 + $100) = $12,360 (MPP 44-207.212, 44-315.46).
+    ca_tanf: 1170.0000
+    ca_tanf_pregnancy_special_need: 900.0000
+
+- name: One dollar less from October gives the same nine grants
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: *august, ca_tanf_earned_income_person: {2026-01: 2400, 2026-02: 2400, 2026-03: 2400, 2026-04: 2400, 2026-05: 2400, 2026-06: 2400, 2026-07: 2400, 2026-08: 2400, 2026-09: 2400, 2026-10: 3239, 2026-11: 3239, 2026-12: 3239}}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # 9 x ($930 + $100 - $900) = $1,170. From October $1,319 is above $947.
+    ca_tanf: 1170.0000
+
+- name: Steady wages of 31320 with nine pregnancy payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: *august, employment_income: 31320}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # ($31,320 / 12 - $600) / 2 = $1,005. 9 x ($1,030 - $1,005) = $225.
+    # From October $1,005 is above $947.
+    ca_tanf: 225.0000
+
+- name: Steady wages of 31680 with nine pregnancy payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: *august, employment_income: 31680}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # ($31,680 / 12 - $600) / 2 = $1,020. 9 x ($1,030 - $1,020) = $90.
+    ca_tanf: 90.0000
+
+- name: Steady wages of 31704 with nine pregnancy payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: *august, employment_income: 31704}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # ($31,704 / 12 - $600) / 2 = $1,021 leaves $9 a month, under the $10 minimum (MPP 44-315.5).
+    ca_tanf: 0.0000
+
+- name: Steady wages of 31920 with nine pregnancy payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: *august, employment_income: 31920}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # ($31,920 / 12 - $600) / 2 = $1,030 leaves nothing of $1,030.
+    ca_tanf: 0.0000
+
+- name: A loss last December, a new pregnancy from May and a raise in October
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {age: 26, is_pregnant: true, current_pregnancy_month: {2025-12: 3, 2026-01: 0, 2026-05: 1, 2026-06: 2, 2026-07: 3, 2026-08: 4, 2026-09: 5, 2026-10: 6, 2026-11: 7, 2026-12: 8}, ca_tanf_earned_income_person: {2026-01: 2400, 2026-02: 2400, 2026-03: 2400, 2026-04: 2400, 2026-05: 2400, 2026-06: 2400, 2026-07: 2400, 2026-08: 2400, 2026-09: 2400, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}}
+      child: *child
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  output:
+    # January and May to September: 6 x ($1,030 - $900) = $780.
+    # February to April: 3 x ($930 - $900) = $90. From October $1,300 is above $1,047.
+    ca_tanf: 870.0000
+    ca_tanf_pregnancy_special_need: {2026: 900.0000, 2026-01: 100.0000, 2026-02: 0.0000, 2026-04: 0.0000, 2026-05: 100.0000}
+
+- name: A pregnancy that ended last December is paid through January
+  period: 2026
+  input:
+    people:
+      a: &december {age: 26, is_pregnant: true, current_pregnancy_month: {2025-11: 1, 2025-12: 2, 2026-01: 0, 2026-02: 1, 2026-03: 2, 2026-04: 3, 2026-05: 4, 2026-06: 5, 2026-07: 6, 2026-08: 7, 2026-09: 8, 2026-10: 9, 2026-11: 10, 2026-12: 0}}
+      b: *child
+      c: &november {age: 26, is_pregnant: true, current_pregnancy_month: {2025-11: 2, 2025-12: 0, 2026-01: 0, 2026-02: 1, 2026-03: 2, 2026-04: 3, 2026-05: 4, 2026-06: 5, 2026-07: 6, 2026-08: 7, 2026-09: 8, 2026-10: 9, 2026-11: 10, 2026-12: 0}}
+      d: *child
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      first: *first
+      second: *second
+  output:
+    # First family: January follows December's entry, and February to December add 11 x $100.
+    # Second family: its pregnancy ended in November, so January isn't paid.
+    # $11,211 + 12 x $100 and $11,211 + 11 x $100.
+    ca_tanf: [12411.0000, 12311.0000]
+    ca_tanf_pregnancy_special_need: {2026: [1200.0000, 1100.0000], 2026-01: [100.0000, 0.0000], 2026-02: [100.0000, 100.0000], 2026-12: [100.0000, 100.0000]}
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people: {a: *november, b: *child, c: *december, d: *child}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      first: *first
+      second: *second
+  output:
+    # $11,211 + 11 x $100 and $11,211 + 12 x $100.
+    ca_tanf: [12311.0000, 12411.0000]
+    ca_tanf_pregnancy_special_need: {2026: [1100.0000, 1200.0000], 2026-01: [0.0000, 100.0000]}

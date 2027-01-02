@@ -403,12 +403,10 @@
       child_marital_unit:
         members: [child]
   output:
-    # Earned income $8,839 and federal AGI $10,182 (the $1,343 interest lifts AGI
-    # above earnings); both fall in the CalEITC phase-out, so the AGI-based
-    # credit is smaller. Form 3514 worksheet line 6 takes the smaller: ~$859
-    # (the TaxAct Form 540 line 75 table value is $861), not the $1,247 the
-    # earned-income credit alone would give.
-    ca_eitc: 858.78
+    # Both $8,839 of earnings and $10,182.45 of federal AGI fall in phase-out.
+    # Form 3514 worksheet line 6 takes the lower credit at the AGI midpoint.
+    # ($13,154 - $10,175.50) × 0.289 rounds to $861, matching Form 540 line 75.
+    ca_eitc: 861
 
 - name: CalEITC with federal AGI below earned income uses earnings for the AGI lookup (positive AGI).
   # Regression for PR #9363. Earned income $10,000 (employment_income) but
@@ -448,7 +446,8 @@
       child_marital_unit:
         members: [child]
   output:
-    ca_eitc: 911.51
+    # At the earnings midpoint, ($13,154 - $9,975.50) × 0.289 rounds to $919.
+    ca_eitc: 919
 
 - name: CalEITC with negative federal AGI uses earnings for the AGI lookup (no negative credit).
   # Regression for PR #9363. Earned income $10,000 (employment_income) but
@@ -486,4 +485,5 @@
       child_marital_unit:
         members: [child]
   output:
-    ca_eitc: 911.51
+    # At the earnings midpoint, ($13,154 - $9,975.50) × 0.289 rounds to $919.
+    ca_eitc: 919

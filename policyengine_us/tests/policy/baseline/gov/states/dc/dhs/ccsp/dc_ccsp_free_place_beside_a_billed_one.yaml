@@ -1,0 +1,273 @@
+# OSSE manual §12. At 10 days a month and $30,000 income there is no copay.
+- name: A free pupil place cannot increase a sibling's subsidy
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &home
+    people:
+      mother: &mother {age: 30, person_id: 1, employment_income: 30000}
+      first: &free
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        pre_subsidy_childcare_expenses: 0.0
+      second: &paid {<<: *free, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 6000}
+    tax_units:
+      return: &return {members: [mother, first, second]}
+    spm_units:
+      family: &family {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: &dc {<<: *return, state_code: DC}
+  output:
+    # min($6,000, 120 × $36.74)
+    dc_child_care_subsidies: [4408.8000]
+
+- name: The billed pupil comes first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: {mother: *mother, first: *paid, second: *free}
+  output:
+    # The same 120 × $36.74 applies in either order.
+    dc_child_care_subsidies: [4408.8000]
+
+- name: An ineligible baby's bill and a free pupil place leave one rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: *mother
+      first: &pupil
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        pre_subsidy_childcare_expenses: 0.0
+      second: {<<: *pupil, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 6000}
+      baby: {<<: *pupil, age: 1, person_id: 4, parent_2_id: 5, pre_subsidy_childcare_expenses: 3000}
+      partner: {age: 32, person_id: 5}
+    tax_units:
+      return: {members: [mother, first, second, baby]}
+      separate: {members: [partner]}
+    spm_units:
+      family: {members: [mother, first, second, baby, partner], spm_unit_pre_subsidy_childcare_expenses: 9000}
+    households:
+      home: {members: [mother, first, second, baby, partner], state_code: DC}
+  output:
+    # min($9,000 - $3,000, 120 × $36.74)
+    dc_child_care_subsidies: [4408.8000]
+
+- name: The bill equals one pupil rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 4408.80}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
+  output:
+    # $4,408.80 = 120 × $36.74
+    dc_child_care_subsidies: [4408.8000]
+
+- name: The bill exceeds one pupil rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 4500}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4500}
+  output:
+    # min($4,500, 120 × $36.74)
+    dc_child_care_subsidies: [4408.8000]
+
+- name: Both pupils have equal positive bills
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: &first3 {<<: *free, pre_subsidy_childcare_expenses: 3000}
+      second: &second3 {<<: *paid, pre_subsidy_childcare_expenses: 3000}
+  output:
+    # min(2 × $3,000, 2 × $4,408.80)
+    dc_child_care_subsidies: [6000.0000]
+
+- name: Two positive bills straddle the pupil rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: {<<: *free, pre_subsidy_childcare_expenses: 1000}
+      second: *paid
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 7000}
+  output:
+    # min($1,000 + $6,000, 2 × $4,408.80)
+    dc_child_care_subsidies: [7000.0000]
+
+- name: One omitted bill leaves the family limit intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: &blank
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+      second: *paid
+  output:
+    # No reported zero. min($6,000, 2 × $4,408.80)
+    dc_child_care_subsidies: [6000.0000]
+
+- name: Only the family total is reported
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: *blank
+      second: &blank2 {<<: *blank, age: 9, person_id: 3}
+  output:
+    # min($6,000, 2 × $4,408.80)
+    dc_child_care_subsidies: [6000.0000]
+
+- name: A free toddler place leaves only the pupil rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: &toddler {<<: *free, age: 2}
+      second: &nine {<<: *paid, pre_subsidy_childcare_expenses: 9000}
+    spm_units:
+      family: &large {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 9000}
+  output:
+    # min($9,000, 120 × $36.74)
+    dc_child_care_subsidies: [4408.8000]
+
+- name: A free pupil place leaves only the toddler rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: {<<: *toddler, pre_subsidy_childcare_expenses: 12500}
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 0.0}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 12500}
+  output:
+    # min($12,500, 120 × $98.65)
+    dc_child_care_subsidies: [11838.0000]
+
+- name: Both places are free
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 0.0}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 0}
+  output:
+    # $0 + $0 = $0
+    dc_child_care_subsidies: [0.0000]
+
+- name: The family limit changes in October 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *home
+  output:
+    dc_ccsp:
+      # September uses $6,000 / 12. October uses $4,408.80 / 12.
+      2024-09: [500.0000]
+      2024-10: [367.4000]
+
+- name: Four families keep their own limits together
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      m1: *mother
+      a1: *free
+      b1: *paid
+      m2: *mother
+      a2: *first3
+      b2: *second3
+      m3: *mother
+      a3: *blank
+      b3: *blank2
+      m4: *mother
+      a4: *toddler
+      b4: *nine
+    tax_units:
+      t1: &t1 {members: [m1, a1, b1]}
+      t2: &t2 {members: [m2, a2, b2]}
+      t3: &t3 {members: [m3, a3, b3]}
+      t4: &t4 {members: [m4, a4, b4]}
+    spm_units:
+      f1: &f1 {<<: [*t1, *family]}
+      f2: &f2 {<<: [*t2, *family]}
+      f3: &f3 {<<: [*t3, *family]}
+      f4: &f4 {<<: [*t4, *large]}
+    households:
+      h1: &h1 {<<: *t1, state_code: DC}
+      h2: &h2 {<<: *t2, state_code: DC}
+      h3: &h3 {<<: *t3, state_code: DC}
+      h4: &h4 {<<: *t4, state_code: DC}
+  output:
+    # One pupil rate, 2 × $3,000, the $6,000 total, one pupil rate.
+    dc_child_care_subsidies: [4408.8000, 6000.0000, 6000.0000, 4408.8000]
+
+- name: The same four families in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      m4: *mother
+      a4: *toddler
+      b4: *nine
+      m3: *mother
+      a3: *blank
+      b3: *blank2
+      m2: *mother
+      a2: *first3
+      b2: *second3
+      m1: *mother
+      a1: *free
+      b1: *paid
+    tax_units: {t4: *t4, t3: *t3, t2: *t2, t1: *t1}
+    spm_units: {f4: *f4, f3: *f3, f2: *f2, f1: *f1}
+    households: {h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output:
+    # One pupil rate, the $6,000 total, 2 × $3,000, one pupil rate.
+    dc_child_care_subsidies: [4408.8000, 6000.0000, 6000.0000, 4408.8000]

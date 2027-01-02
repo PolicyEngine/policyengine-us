@@ -1,0 +1,228 @@
+# LAC 28:CLXV.103 and 509.A.3. February 2026 monthly medians for two
+# and three are $98,137 x (0.68 or 0.84) / 12 = $5,561.10 and $6,869.59.
+# The rounded 85% limits are $4,727 and $5,839. Care pays $42 x 22 = $924.
+- name: Case 1, the filer claims their own parent who receives Social Security.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        person_id: {2026: 1}
+        age: {2026: 34}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 45_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: &child
+        person_id: {2026: 2}
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      grandparent: &retired
+        <<: &related
+          <<: &dependent
+            person_id: {2026: 3}
+            age: {2026: 68}
+            is_tax_unit_dependent: {2026: true}
+            ssi: {2026-02: 0}
+          is_parent_of_filer_or_spouse: {2026: true}
+        social_security_retirement: {2026: 26_000}
+    <<: &home
+      marital_units: &singles
+        parent: {members: [parent]}
+        child: {members: [child]}
+        grandparent: {members: [grandparent]}
+      tax_units: &units
+        home: {members: [parent, child, grandparent]}
+      spm_units: *units
+      households:
+        home: {members: [parent, child, grandparent], state_code: {2026: LA}}
+  output:
+    # Only the parent's $45,000 / 12 counts. At 67.4%, $924 - $2 x 22.
+    la_ccap_household_role: [HEAD_OR_SPOUSE, OTHER_MEMBER, NON_MEMBER]
+    la_ccap_countable_income: 3_750.0000
+    la_ccap: 880.0000
+
+- name: Case 2, a dependent grandparent without income does not raise the limit.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &higher_wages
+        <<: *parent
+        employment_income: {2026: 60_000}
+      child: *child
+      grandparent: *related
+  output:
+    # $60,000 / 12 = $5,000 exceeds $4,727.
+    la_ccap: 0.0000
+
+- name: Case 3, the head's parent id identifies the dependent grandparent.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        parent_1_id: {2026: 3}
+      child: *child
+      grandparent: &unidentified
+        <<: *dependent
+        social_security_retirement: {2026: 26_000}
+  output:
+    # $45,000 / 12 = $3,750 for two, so $924 - $2 x 22.
+    la_ccap: 880.0000
+
+- name: Case 4, wages at the two-person limit.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        employment_income: {2026: 56_724}
+      child: *child
+      grandparent: *related
+  output:
+    # $56,724 / 12 = $4,727, so $924 - $10 x 22.
+    la_ccap: 704.0000
+
+- name: Case 5, wages one dollar over the monthly limit.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        employment_income: {2026: 56_736}
+      child: *child
+      grandparent: *related
+  output:
+    # $56,736 / 12 = $4,728 exceeds $4,727.
+    la_ccap: 0.0000
+
+- name: Case 6, age alone cannot identify a grandparent.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      grandparent: *unidentified
+  output:
+    # ($45,000 + $26,000) / 12 exceeds $5,839 for three.
+    la_ccap: 0.0000
+
+- name: Case 7, the head's unmarried partner still counts.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *higher_wages
+      child: *child
+      grandparent:
+        <<: *dependent
+        is_unmarried_partner_of_household_head: {2026: true}
+  output:
+    # $60,000 / 12 = $5,000 for three, so $924 - $3 x 22.
+    la_ccap: 858.0000
+
+- name: Case 8, the grandparent can head the household when the parent cannot provide care.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        is_disabled: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+        ssi: {2026-02: 0}
+      child: *child
+      grandparent: *retired
+  output:
+    # ($45,000 + $26,000) / 12 exceeds $5,839 for three.
+    la_ccap: 0.0000
+
+- name: Case 9, married parents claim the grandparent on their joint return.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income: {2026: 24_000}
+      child: *child
+      grandparent: *retired
+      spouse:
+        person_id: {2026: 4}
+        age: {2026: 34}
+        is_tax_unit_spouse: {2026: true}
+        employment_income: {2026: 21_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    marital_units:
+      <<: *singles
+      parent: {members: [parent, spouse]}
+    tax_units: &joint
+      home: {members: [parent, spouse, child, grandparent]}
+    spm_units: *joint
+    households:
+      home: {members: [parent, spouse, child, grandparent], state_code: {2026: LA}}
+  output:
+    # ($24,000 + $21,000) / 12 = $3,750, below 64% for three. $42 x 22.
+    la_ccap: 924.0000
+
+- name: Case 10, only the first household identifies its grandparent.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: &two_homes
+      marital_units:
+        <<: *singles
+        parent2: {members: [parent2]}
+        child2: {members: [child2]}
+        other: {members: [other]}
+      tax_units: &both
+        <<: *units
+        second: {members: [parent2, child2, other]}
+      spm_units: *both
+      families: *both
+      households:
+        home: {members: [parent, child, grandparent], state_code: {2026: LA}}
+        second: {members: [parent2, child2, other], state_code: {2026: LA}}
+    people: &both_families
+      parent: *parent
+      child: *child
+      grandparent: *retired
+      parent2:
+        <<: *parent
+        person_id: {2026: 4}
+      child2:
+        <<: *child
+        person_id: {2026: 5}
+      other:
+        <<: *unidentified
+        person_id: {2026: 6}
+  output:
+    # $924 - $2 x 22 for the first, $71,000 / 12 over $5,839 for the second.
+    la_ccap: [880.0000, 0.0000]
+
+- name: Case 11, only the second household identifies its grandparent.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people:
+      <<: *both_families
+      grandparent: *unidentified
+      other:
+        <<: *retired
+        person_id: {2026: 6}
+  output:
+    # $71,000 / 12 over $5,839 for the first, $924 - $2 x 22 for the second.
+    la_ccap: [0.0000, 880.0000]

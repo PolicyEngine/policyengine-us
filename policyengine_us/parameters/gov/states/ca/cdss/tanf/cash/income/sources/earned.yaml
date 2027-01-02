@@ -7,9 +7,20 @@ metadata:
   reference:
     - title: Los Angeles Department of Public Social Services E-Policy | Income Definitions
       href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=9
+    - title: CDSS Manual of Policies and Procedures Section 44-101(e)(1)
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=10
+    - title: CDSS Manual of Policies and Procedures Section 44-113.212
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=38
+    - title: CDSS Manual of Policies and Procedures Section 44-101(e)(2)(B)
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11
+    - title: CDSS Manual of Policies and Procedures Section 44-113.1
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=35
 
 values:
   2017-12-20:
     - employment_income
+    - ca_tanf_rental_income
     - self_employment_income
     - sstb_self_employment_income
+    - ca_tanf_farm_and_partnership_profit
+    - ca_tanf_farm_rent

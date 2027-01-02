@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
     annual_assessment,
+    posted_limit,
     reported_amount,
 )
 
@@ -34,32 +35,40 @@ class md_ccs_income_eligible(Variable):
         # December 15, 2024, and MSDE still posts both scales in October 2026.
         def annual_smi(freeze_in_effect, frozen_year):
             if freeze_in_effect:
-                return smi(size, state, f"{frozen_year}-10-01", parameters)
+                return smi(size, state, f"{frozen_year}-10-01", parameters), False
             median = smi(size, state, year, parameters)
             if has_input_for_period(spm_unit.simulation, "hhs_smi", year):
                 reported, supplied = reported_amount(spm_unit, "hhs_smi", year)
-                median = where(supplied, reported, median)
-            return median
+                # The size factors leave binary noise: 0.52 + 0.16 x 2 is
+                # 0.8400000000000001. A median differs from a cent on, unless
+                # it is the median in whole dollars, as MSDE prints it.
+                different = (
+                    supplied
+                    & (np.rint(reported * 100) != np.rint(median * 100))
+                    & (reported != np.rint(median))
+                )
+                return where(supplied, reported, median), different
+            return median, False
 
-        initial_smi = annual_smi(p.smi_freeze_in_effect, p.smi_frozen_year)
-        continuation_smi = annual_smi(
+        initial_smi, initial_override = annual_smi(
+            p.smi_freeze_in_effect, p.smi_frozen_year
+        )
+        continuation_smi, continuation_override = annual_smi(
             p.continuation_smi_freeze_in_effect, p.continuation_smi_frozen_year
         )
+        enrolled = spm_unit("md_ccs_enrolled", period)
         annual_limit = where(
-            spm_unit("md_ccs_enrolled", period),
+            enrolled,
             continuation_smi * p.smi_rate.continuation,
             initial_smi * p.smi_rate.initial,
         )
         # MSDE includes income at the printed dollar limit on each scale.
-        posted_limit = where(
-            spm_unit("md_ccs_enrolled", period),
-            p.posted_limit.continuation.calc(size),
-            p.posted_limit.initial.calc(size),
+        printed = posted_limit(spm_unit, period, p)
+        override = where(enrolled, continuation_override, initial_override)
+        annual_limit = where((printed > 0) & ~override, printed, annual_limit)
+        annual_income = annual_assessment(
+            spm_unit, period, parameters, for_eligibility=True
         )
-        # Only replace rounding differences, preserving a different reported median.
-        use_posted = (posted_limit > 0) & (np.abs(posted_limit - annual_limit) < 1)
-        annual_limit = where(use_posted, posted_limit, annual_limit)
-        annual_income = annual_assessment(spm_unit, period, parameters)
         # Compare annual ten-thousandths of a dollar. Both percentage factors
         # retain their full precision without binary noise at equality.
         return np.rint(annual_income * 10_000) <= np.rint(annual_limit * 10_000)

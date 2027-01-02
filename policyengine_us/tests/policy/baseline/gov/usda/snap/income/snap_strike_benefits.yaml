@@ -1,0 +1,156 @@
+# 7 CFR 273.9(b)(2)(ii) includes strike benefits in unearned income.
+# With no net income the maximum is 9 * 785 + 3 * 808 = 9,489.
+- name: Texas counts the parent's strike benefits without an earned income deduction
+  period: 2026
+  input: &texas
+    people: &people
+      parent: {age: 35, strike_benefits: 9_000}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units:
+      return: &unit
+        members: [parent, older, younger]
+    spm_units:
+      unit:
+        <<: *unit
+        takes_up_tanf_if_eligible: false
+    households:
+      home:
+        <<: *unit
+        state_code_str: TX
+  output:
+    # 9,000 / 12 = 750. Round each month's contribution up.
+    # Jan-Sep: (750 - 209) * 0.30 = 162.30 -> 163, leaving 785 - 163 = 622.
+    # Oct-Dec: (750 - 217) * 0.30 = 159.90 -> 160, leaving 808 - 160 = 648.
+    snap: 7_542 # 9 * 622 + 3 * 648
+
+- name: Strike benefits equal to the January standard deduction
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent: {age: 35, strike_benefits: 2_508}
+  output:
+    snap: 9_489 # 2,508 / 12 = 209, covered by both deductions.
+
+- name: One dollar above the January deduction reduces only the first nine payments
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent: {age: 35, strike_benefits: 2_520}
+  output:
+    # 2,520 / 12 = 210. Round 30% of $1 up to $1 until October.
+    snap: 9_480 # 9 * 784 + 3 * 808
+
+- name: Strike benefits exceed both Texas gross income limits
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent: {age: 35, strike_benefits: 48_000}
+  output:
+    # 48,000 / 12 = 4,000 exceeds 165% of the monthly guideline for three.
+    # Jan-Sep: (15,650 + 2 * 5,500) * 1.65 / 12 = 3,664.375.
+    # Oct-Dec: (15,960 + 2 * 5,680) * 1.65 / 12 = 3,756.50.
+    snap: 0
+
+- name: The entire strike payment counts even when exempt from tax as a gift
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent:
+        age: 35
+        strike_benefits: 9_000
+        tax_exempt_strike_benefits: 9_000
+  output:
+    snap: 7_542 # The same $750 per month gives 9 * 622 + 3 * 648.
+
+- name: Explicit zero strike benefits leave the maximum
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent: {age: 35, strike_benefits: 0}
+  output:
+    snap: 9_489
+
+- name: No strike benefits entry leaves the maximum
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent: {age: 35}
+  output:
+    snap: 9_489
+
+- name: Workers compensation still counts once as unearned income
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      <<: *people
+      parent: {age: 35, workers_compensation: 9_000}
+  output:
+    snap: 7_542 # The same $750 per month gives 9 * 622 + 3 * 648.
+
+- name: Only the parent receives monthly unearned income from the annual strike payment
+  period: 2026
+  input: *texas
+  output:
+    snap_unearned_income_person:
+      2026-01: [750.0000, 0.0000, 0.0000] # 9,000 / 12
+
+# The three independent homes retain the amounts calculated above in either order.
+- name: Strike benefits stay within each Texas household
+  period: 2026
+  input: &mixed
+    people:
+      <<: *people
+      parent_b: {age: 35}
+      older_b: {age: 8}
+      younger_b: {age: 5}
+      parent_c: {age: 35, strike_benefits: 48_000}
+      older_c: {age: 8}
+      younger_c: {age: 5}
+    families: &groups
+      a: *unit
+      b: &unit_b
+        members: [parent_b, older_b, younger_b]
+      c: &unit_c
+        members: [parent_c, older_c, younger_c]
+    tax_units: *groups
+    spm_units:
+      a: &a
+        <<: *unit
+        takes_up_tanf_if_eligible: false
+      b: &b
+        <<: *unit_b
+        takes_up_tanf_if_eligible: false
+      c: &c
+        <<: *unit_c
+        takes_up_tanf_if_eligible: false
+    households:
+      a: {<<: *unit, state_code_str: TX}
+      b: {<<: *unit_b, state_code_str: TX}
+      c: {<<: *unit_c, state_code_str: TX}
+  output:
+    snap: [7_542, 9_489, 0]
+
+- name: Reversing the order of SNAP units preserves each household's allotment
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units:
+      c: *c
+      b: *b
+      a: *a
+  output:
+    snap: [0, 9_489, 7_542]

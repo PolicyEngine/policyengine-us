@@ -61,9 +61,23 @@ class pa_tax_forgiveness_eligible_share(Variable):
         if not has_input_for_period(tax_unit.simulation, "pa_tax_deductions", period):
             schedule = schedule_o(tax_unit, period)
             deductions = annual_amount(tax_unit("pa_tax_deductions", period))
-            explained = (deductions > 0) & (
-                np.round(tax_unit.sum(schedule.allowed * filer), 2) == deductions
-            )
+            allowed_cents = np.rint(schedule.allowed * 100).astype(np.int64)
+            line_ten_cents = np.rint(deductions * 100).astype(np.int64)
+            difference = np.abs(tax_unit.sum(allowed_cents * filer) - line_ten_cents)
+            explained = difference == 0
+            if period.start.year >= 2025:
+                # Rounding two payments together can move line 10 by one cent
+                # either way. Check the unrounded payments before applying
+                # limits so a genuinely pooled cent stays unassigned.
+                payments = person("pa_tax_deductions_person", period).astype(np.float64)
+                gross = add(
+                    tax_unit, period, ["pa_529_plan_deduction", "pa_other_subtractions"]
+                )
+                unassigned = gross - tax_unit.sum(payments * filer)
+                explained = explained | (
+                    (difference == 1) & (np.abs(unassigned) < 0.005)
+                )
+            explained = (deductions > 0) & explained
             known = schedule.separate & explained
             own = where(
                 tax_unit.project(known),

@@ -1,0 +1,102 @@
+# SSI pays each homeless spouse as an individual: "they should be treated as
+# eligible individuals" (POMS SI 00835.060 B.7). Minnesota keeps them a couple.
+# The standard for a married couple living alone applies when a couple "receives
+# SSI with Federal Living Arrangement A due to ... being homeless" (Combined
+# Manual 0020.21, January 2026, p. 5), and their incomes are combined (p. 4). An
+# SSI recipient's income is the rate "upon which the client's SSI grant is based"
+# (p. 3), and the couple gets one $20 disregard (Minn. Stat. 256D.435 subd. 5).
+
+- name: Homeless spouses share the couple standard while SSI pays each one, and housed couples keep their aid
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: &on_ssi {age: 70}
+      a2: *on_ssi
+      b1: *on_ssi
+      b2: &ineligible {age: 45}
+      c1: &with_400 {age: 70, social_security_retirement: 4_800}
+      c2: *with_400
+      d1: *on_ssi
+      d2: *on_ssi
+      e1: *on_ssi
+      e2: *ineligible
+      f1: *with_400
+      f2: *with_400
+    marital_units: &couples
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+      e: {members: [e1, e2]}
+      f: {members: [f1, f2]}
+    tax_units: *couples
+    spm_units: *couples
+    households:
+      a: {members: [a1, a2], state_code: MN, is_homeless: true}
+      b: {members: [b1, b2], state_code: MN, is_homeless: true}
+      c: {members: [c1, c2], state_code: MN, is_homeless: true}
+      d: {members: [d1, d2], state_code: MN}
+      e: {members: [e1, e2], state_code: MN}
+      f: {members: [f1, f2], state_code: MN}
+  output:
+    # Homeless: $994 each, or $994 - ($400 - $20). Housed: $1,491 / 2 each, or
+    # ($1,491 - ($800 - $20)) / 2.
+    ssi: [994, 994, 994, 0, 614, 614, 745.50, 745.50, 994, 0, 355.50, 355.50]
+    # Homeless, both on SSI: 2 x $994 - $20 = $1,968 is above $1,582.
+    # One qualifies: $1,055 - ($994 - $20) = $81.
+    # Housed, both on SSI: $1,582 - ($1,491 - $20) = $111.
+    mn_msa: [0, 81, 0, 111, 81, 111]
+
+- name: A homeless couple without SSI takes one spouse's business loss off the other's wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $2,200 a month of wages ends SSI.
+      a1: {age: 70, employment_income: 26_400}
+      # Too many savings for SSI, but not for MSA (256D.425 subd. 2(b)).
+      a2: {age: 70, farm_operations_income: -12_000, bank_account_assets: 2_500}
+    marital_units: &farm_couple
+      a: {members: [a1, a2]}
+    tax_units: *farm_couple
+    spm_units: *farm_couple
+    households:
+      a: {members: [a1, a2], state_code: MN, is_homeless: true}
+  output:
+    ssi: [0, 0]
+    # $2,200 - $1,000 = $1,200 before deductions.
+    mn_msa_gross_income: [1_200, 0]
+    # $1,582 - ($1,200 - $85) / 2 = $1,024.50, half to each spouse.
+    mn_msa_person: [512.25, 512.25]
+
+- name: Homeless couples with one spouse on SSI count the other spouse's own income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: &gets_ssi {age: 70}
+      # $1,014 a month of Social Security ends SSI.
+      a2: {age: 70, social_security_retirement: 12_168}
+      b1: *gets_ssi
+      # Too many savings for SSI, but not for MSA (256D.425 subd. 2(b)).
+      b2: {age: 70, bank_account_assets: 2_500}
+      # $1,050 a month ends SSI. The spouse is neither aged nor disabled.
+      c1: {age: 70, social_security_retirement: 12_600}
+      c2: {age: 45}
+    marital_units: &homeless_couples
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    tax_units: *homeless_couples
+    spm_units: *homeless_couples
+    households:
+      a: {members: [a1, a2], state_code: MN, is_homeless: true}
+      b: {members: [b1, b2], state_code: MN, is_homeless: true}
+      c: {members: [c1, c2], state_code: MN, is_homeless: true}
+  output:
+    ssi: [994, 0, 994, 0, 0, 0]
+    # $994 + $1,014 - $20 = $1,988 is above $1,582.
+    # $1,582 - ($994 - $20) = $608, half to each spouse.
+    # $1,055 - ($1,050 - $20) = $25.
+    mn_msa_person: [0, 0, 304, 304, 25, 0]

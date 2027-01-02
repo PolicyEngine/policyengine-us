@@ -51,8 +51,14 @@ def pa_spouse_within_medically_needy_limits(
         return individual
     year = period.this_year
     p = parameters(year).gov.hhs
-    limit = p.medicaid.eligibility.categories.medically_needy.limit
-    income = pa_ssp_own_countable_income(person, period, parameters)
+    categories = p.medicaid.eligibility.categories
+    limit = categories.medically_needy.limit
+    income = pa_ssp_own_countable_income(
+        person,
+        period,
+        parameters,
+        counts_in_kind_support=categories.senior_or_disabled.income.counts_in_kind_support.PA,
+    )
 
     name = "medicaid_medically_needy_medical_expenses"
     medical_expenses = annual_input(person, period, name)

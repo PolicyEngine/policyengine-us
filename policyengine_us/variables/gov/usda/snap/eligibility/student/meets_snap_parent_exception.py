@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    linked_child_count,
+)
 
 
 def claims_own_child(first, second, claim_order):
@@ -103,13 +107,42 @@ class meets_snap_parent_exception(Variable):
         # depend on the member order and uses up no claim. Most state limits
         # don't cover it. Kansas's does, but only "when the responsibility is
         # shared" (KEESM 2531).
-        is_single_parent = is_parent_of(is_child & has_only_parent, only_parent)
+        single_parent_child = is_child & has_only_parent
+        has_unknown_parent = is_child & ((parent_1_id == 0) != (parent_2_id == 0))
+        in_missouri = (state == "MO") & caps_per_household
+        if np.any(in_missouri & has_unknown_parent):
+            # A blank slot cannot name another resident if every possible
+            # parent's positive count is exhausted by distinct named children.
+            # A shared child cannot establish two separate counts.
+            own = person("own_children_in_household", year)
+            linked = linked_child_count(person, year)
+            youngest = spm_unit.min(where(has_unknown_parent, spm_unit_ages, np.inf))
+            possible_parent = (
+                is_parent
+                | (linked > 0)
+                | (own != 0)
+                | (spm_unit_ages >= youngest + PARENT_AGE_GAP)
+            )
+            accounted_for = (own > 0) & (own == linked) & is_unmarried
+            shared = (parent_1 >= 0) & (parent_2 >= 0)
+            settled = (
+                (spm_unit.sum(accounted_for) >= 2)
+                & ~person.household.any(shared)
+                & ~spm_unit.any(possible_parent & ~accounted_for)
+            )
+            single_parent_child |= (
+                in_missouri
+                & has_unknown_parent
+                & (only_parent >= 0)
+                & (unit[only_parent] == unit)
+                & settled
+            )
+        is_single_parent = is_parent_of(single_parent_child, only_parent)
         claimant = eligible_caregiver & needs_claim
         is_exempt_parent = claimant & is_full_time_student & is_single_parent
         # A full-time student whose child has one unknown id can be a single parent
         # too. Beside a student whom both ids show as an only parent (full-time, or
         # part-time with a child under six), both are exempt, as without a cap.
-        has_unknown_parent = is_child & ((parent_1_id == 0) != (parent_2_id == 0))
         is_only_parent = is_exempt_parent | (
             claimant & is_parent_of(is_young_child & has_only_parent, only_parent)
         )

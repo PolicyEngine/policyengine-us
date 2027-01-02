@@ -1,0 +1,8 @@
+# SSI began in January 1974, before the model's age limit and its rule on the first
+# month of payment. The entered entitlement is paid from the first month.
+- name: An entered entitlement is paid in 1974 and 1975
+  period: 1974-01
+  input:
+    uncapped_ssi: {"1974-01": 140, "1974-12": 146, "1975-01": 146}
+  output:
+    ssi_if_takes_up: {"1974-01": 140, "1974-12": 146, "1975-01": 146}

@@ -638,14 +638,25 @@
         members: [applicant, spouse]
         state_code: {2015: NE, 2016: NE, 2017: NE, 2018: NE, 2019: NE, 2020: NE}
   output:
-    # $491 (then $505) plus $281, less the individual federal rate.
+    # 469 NAC 3-006.01A(1)(d) and 3-006.01A1. The $281 cap gives
+    # 12 x ($491 + $281 - $733) twice, then 12 x ($505 + $281
+    # less $735, $750, $771 and $783) = $468, $468, $612, $432,
+    # $180 and $36. Subtract $940 unused retirement without another
+    # disregard and floor each grant at zero.
+    ne_aabd_standard_of_need:
+      2015: [9264, 0]
+      2016: [9264, 0]
+      2017: [9432, 0]
+      2018: [9432, 0]
+      2019: [9432, 0]
+      2020: [9432, 0]
     ne_aabd:
-      2015: [468, 0]
-      2016: [468, 0]
-      2017: [612, 0]
-      2018: [432, 0]
-      2019: [180, 0]
-      2020: [36, 0]
+      2015: [0, 0]
+      2016: [0, 0]
+      2017: [0, 0]
+      2018: [0, 0]
+      2019: [0, 0]
+      2020: [0, 0]
 
 - name: Only the applicant's rent or verified share enters a shared state budget
   period: 2026-01

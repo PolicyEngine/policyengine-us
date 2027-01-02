@@ -452,3 +452,26 @@
     ssi: 0
   output:
     meets_tanf_non_cash_asset_test: false
+
+# 2,424.78 + (25,075.22 - 22,500.00) = 5,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Texas cash and a vehicle that total exactly the resource limit pass
+  period: 2026-01
+  input:
+    bank_account_assets: 2_424.78
+    household_vehicles_value: 25_075.22
+    household_vehicles_owned: 1
+    state_code: TX
+  output:
+    meets_tanf_non_cash_asset_test: true
+
+# 2,424.78 + (25,075.23 - 22,500.00) = 5,000.01, a cent over the limit.
+- name: Texas cash and a vehicle a cent over the resource limit fail
+  period: 2026-01
+  input:
+    bank_account_assets: 2_424.78
+    household_vehicles_value: 25_075.23
+    household_vehicles_owned: 1
+    state_code: TX
+  output:
+    meets_tanf_non_cash_asset_test: false

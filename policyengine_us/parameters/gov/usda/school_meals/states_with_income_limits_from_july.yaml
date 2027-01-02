@@ -1,16 +1,65 @@
-description: For households without prior approval in these states, the model applies each year's school meal income limits from July, and the limits of the year before from January through June.
-# USDA prescribes the income limits for each 12-month period from July 1
-# through June 30, in every state and every year (42 U.S.C. 1758(b)(1)(A)). In a
-# state that is not listed, the model applies the limits that start in July to
-# the whole calendar year.
-# Georgia's list starts in 2025, the first year in which the model has its copay
-# coverage. Before that, the meal rates and the pandemic waiver also change
-# within the year, and the model follows neither. Changing the limits alone would
-# move some families further from the lawful amount.
+description: From 2024, the model applies federal school meal income limits from July 1 through June 30 in every state for families that explicitly report no approval in the prior year.
+# Under 42 U.S.C. 1758(b)(1)(A), the previous July's limits apply through June.
+# The model uses them only when a family entered false for the prior year's
+# is_approved_for_free_or_reduced_price_school_meals. Otherwise it uses the
+# current July's limits all year. Meal rates stay at January's level all year.
 values:
   0000-01-01: []
-  2025-01-01:
+  2024-01-01:
+    - AK
+    - AL
+    - AR
+    - AZ
+    - CA
+    - CO
+    - CT
+    - DC
+    - DE
+    - FL
     - GA
+    - GU
+    - HI
+    - IA
+    - ID
+    - IL
+    - IN
+    - KS
+    - KY
+    - LA
+    - MA
+    - MD
+    - ME
+    - MI
+    - MN
+    - MO
+    - MS
+    - MT
+    - NC
+    - ND
+    - NE
+    - NH
+    - NJ
+    - NM
+    - NV
+    - NY
+    - OH
+    - OK
+    - OR
+    - PA
+    - PR
+    - RI
+    - SC
+    - SD
+    - TN
+    - TX
+    - UT
+    - VA
+    - VI
+    - VT
+    - WA
+    - WI
+    - WV
+    - WY
 
 metadata:
   unit: list
@@ -19,6 +68,10 @@ metadata:
   reference:
     - title: 42 U.S. Code § 1758(b)(1)(A) - Income guidelines for the 12-month period beginning July 1
       href: https://uscode.house.gov/us/usc/t42/s1758/#b-1-A
+    - title: "USDA Child Nutrition Programs income eligibility guidelines, SY 2023-24, 88 FR 8399"
+      href: https://www.govinfo.gov/content/pkg/FR-2023-02-09/pdf/2023-02739.pdf#page=3
+    - title: "USDA Child Nutrition Programs income eligibility guidelines, SY 2024-25, 89 FR 12813"
+      href: https://www.govinfo.gov/content/pkg/FR-2024-02-20/pdf/2024-03355.pdf#page=2
     - title: "USDA Child Nutrition Programs income eligibility guidelines, SY 2025-26, 90 FR 11938 #page 1-2"
       href: https://www.govinfo.gov/content/pkg/FR-2025-03-13/pdf/2025-03821.pdf#page=1
     - title: "USDA Child Nutrition Programs income eligibility guidelines, SY 2026-27, 91 FR 17932 #page 2-3"

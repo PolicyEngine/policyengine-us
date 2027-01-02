@@ -14,7 +14,7 @@ def own_business_tips(person, period, tips):
     With no reported split, assign as much as possible to wages first.
     """
     reported = person("self_employment_tip_income", period)
-    has_business = person("is_self_employed", period) | np.any(
+    business_income = np.any(
         [
             person(source, period) != 0
             for source in (
@@ -29,7 +29,17 @@ def own_business_tips(person, period, tips):
         ],
         axis=0,
     )
+    has_business = person("is_self_employed", period) | business_income
     wages = max_(0, person("employment_income", period))
+    relief = person("tip_income_sstb_transition_relief_applies", period)
+    if np.any(relief):
+        other_wages = max_(
+            person("irs_employment_income", period),
+            person("payroll_tax_gross_wages", period),
+        )
+        # IRS or payroll wages alone cannot assign tips to a job beside a profit
+        # or loss. Keep the ordinary wage allocation until a split is entered.
+        wages = where(relief & ~business_income, max_(wages, other_wages), wages)
     return where(
         reported >= 0,
         min_(reported, tips),
@@ -53,7 +63,10 @@ def tips_outside_excluded_employer(person, period):
     )
     amount = person("sstb_employer_tip_income", period)
     excluded = person("tipped_employer_is_sstb", period)
-    claims_relief = requirement_entered(person, period) & person(REQUIREMENT, period)
+    claims_relief = (
+        requirement_entered(person, period)
+        | person("tip_income_sstb_transition_relief_applies", period)
+    ) & person(REQUIREMENT, period)
     # Assign tips to wages only once, before removing any employee tips.
     job_tips = max_(0, tips - known_business)
     exclude_all = (amount < 0) & excluded & ~claims_relief
@@ -95,8 +108,7 @@ def self_employment_tip_amounts(person, period, tips, business_tips):
         ],
     )
     # Section 224(c) tests each business alone, but these inputs don't say which
-    # business paid the tips, so several businesses share one limit. With the
-    # split, an entered reported_qualified_business_tips replaces it.
+    # business paid the tips, so several businesses share one limit.
     after_limits = person("reported_qualified_business_tips", period)
     reported = person("self_employment_tip_income", period)
     # A partnership's statement cannot support a partner's deduction under
@@ -105,16 +117,24 @@ def self_employment_tip_amounts(person, period, tips, business_tips):
     partnership_only = (
         (s_corp < 0) & ((earnings > 0) | (combined > s_corp)) & (profit == 0)
     )
+    # Even without a split, a reported zero settles the limit when the
+    # source rule already assigns every tip to the person's business.
+    business_zero = (
+        (reported < 0)
+        & (after_limits == 0)
+        & (person("employment_income", period) == 0)
+        & (business_tips > 0)
+        & (business_tips == tips)
+    )
     after_limits = where(partnership_only, 0, after_limits)
     net_income = where(
-        (after_limits >= 0) & (reported >= 0),
+        ((after_limits >= 0) & (reported >= 0)) | business_zero,
         after_limits,
         max_(0, profit - deductions),
     )
 
     limited_tips = tips - max_(0, business_tips - net_income)
-    # Without the split, the entry shows how many business tips count, but not
-    # whether a job paid the others. So it can raise the result, not lower it.
+    # When a job may have paid the rest, keep those tips in the total.
     counted = min_(business_tips, net_income)
     # Without a split, an explicit after-limit amount also identifies
     # business tips that wages alone would hide.
@@ -146,7 +166,9 @@ def qualified_tips_from_sources(person, period, parameters, tips):
     # Candidate: us:qualified-tips-employer
     # Notice 2025-69 offers broader relief. An explicit true selects it.
     code = person("treasury_tipped_occupation_code", period)
-    groups = parameters(period).gov.irs.deductions.tip_income.employee_occupation_groups
+    p = parameters(period).gov.irs.deductions.tip_income
+    listed = np.isin(code, p.listed_occupation_codes)
+    groups = p.employee_occupation_groups
     # On a joint return, one filer's exclusion identifies the other job
     # as allowed. A dependent's entry cannot identify either employer.
     filer = ~person("is_tax_unit_dependent", period)
@@ -163,13 +185,15 @@ def qualified_tips_from_sources(person, period, parameters, tips):
         amount_entered | spouse_confirms | np.isin(code, groups)
     )
     only_own_business_is_sstb = (
-        (code > 0)
+        listed
         & (person("sstb_self_employment_income", period) > 0)
         & ~person("business_is_sstb", period)
         & (not requirement_entered(person, period))
     )
     return where(
-        person(REQUIREMENT, period),
+        # Preserve an entered eligibility decision without a code, but
+        # an affirmative entry cannot put an unlisted code on Treasury's list.
+        person(REQUIREMENT, period) & ((code == 0) | listed),
         tips,
         (employee_tips + other_business_tips) * only_own_business_is_sstb,
     )
@@ -193,6 +217,11 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     increments = np.floor(magi_excess / p.phase_out.increment)
     phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
     limited_tips = limit_self_employment_tips(person, period, tip_income, business_tips)
+    if p.sstb_transition_relief and has_input_for_period(
+        person.simulation, "tip_income_after_sstb_net_income_limit", period
+    ):
+        supplied = person("tip_income_after_sstb_net_income_limit", period)
+        limited_tips = where(supplied >= 0, min_(limited_tips, supplied), limited_tips)
     qualified_tip_income = min_(
         limited_tips,
         qualified_tips_from_sources(person, period, parameters, tip_income),

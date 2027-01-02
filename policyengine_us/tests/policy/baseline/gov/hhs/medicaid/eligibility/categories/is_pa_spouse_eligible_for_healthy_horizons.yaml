@@ -370,3 +370,22 @@
     people:
       resident1: {medicaid: 8_240.63}
       spouse1: {medicaid: 0}
+
+# 55 Pa. Code 181.81 (5) leaves the help out: 15,600 - 240 = 15,360 is within
+# 15,960. With the help it would be 19,576.
+- name: PA help with shelter doesn't count for a spouse whose partner is in a care home
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      helped: {age: 70, taxable_private_pension_income: 15_600, ssi_receives_outside_shelter_support: true}
+      resident: {age: 50, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [helped, resident]}
+    tax_units:
+      t1: {members: [helped, resident]}
+    households:
+      h1: {members: [helped, resident], state_code: PA}
+  output:
+    people:
+      helped: {medicaid: 9_231.18}

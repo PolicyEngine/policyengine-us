@@ -187,3 +187,87 @@
   output:
     ca_eitc_eligible: [true, false]
     ca_foster_youth_tax_credit: [1_189, 0]
+
+- name: California foster youth credit one dollar below the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 28_356
+    was_in_foster_care: true
+  output:
+    # 28,356 < 28,357, so the reduction is $0.
+    ca_foster_youth_tax_credit: 1_229
+
+- name: California foster youth credit at the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 28_357
+    was_in_foster_care: true
+  output:
+    # 1,229 - 0 × 21.58 = 1,229.
+    ca_foster_youth_tax_credit: 1_229
+
+- name: California foster youth credit one dollar above the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 28_358
+    was_in_foster_care: true
+  output:
+    # 1,229 - 1 / 100 × 21.58 = 1,228.7842.
+    ca_foster_youth_tax_credit: 1_228.7842
+
+- name: California foster youth credit halfway through the phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 31_204
+    was_in_foster_care: true
+  output:
+    # 1,229 - 2,847 / 100 × 21.58 = 614.6174.
+    ca_foster_youth_tax_credit: 614.6174
+
+- name: California foster youth credit at the last eligible whole dollar
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 34_050
+    was_in_foster_care: true
+  output:
+    # 1,229 - 5,693 / 100 × 21.58 = 0.4506.
+    ca_foster_youth_tax_credit: 0.4506
+
+- name: California foster youth credit at the exclusive CalEITC limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 34_051
+    was_in_foster_care: true
+  output:
+    # 34,051 is not below 34,051, so CalEITC and the credit are $0.
+    ca_foster_youth_tax_credit: 0
+
+- name: California foster youth credit one dollar above the CalEITC limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 34_052
+    was_in_foster_care: true
+  output:
+    # 34,052 > 34,051, so CalEITC and the credit are $0.
+    ca_foster_youth_tax_credit: 0

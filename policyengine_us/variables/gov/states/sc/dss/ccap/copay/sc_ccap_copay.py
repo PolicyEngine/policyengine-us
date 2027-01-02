@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.sc.dss.ccap.eligibility.sc_ccap_income_eligible import (
+    family_annual_cents,
+)
 
 
 class sc_ccap_copay(Variable):
@@ -20,6 +23,18 @@ class sc_ccap_copay(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.copay
         monthly_income = spm_unit("sc_ccap_countable_income", period)
+        if (2025, 1, 1) <= period.start < (2026, 10, 1) and has_input_for_period(
+            spm_unit.simulation, "sc_ccap_countable_income", period
+        ):
+            # A monthly override in another home must not erase this home's fee.
+            restored = family_annual_cents(spm_unit, period, parameters) / (
+                100 * MONTHS_IN_YEAR
+            )
+            monthly_income = where(
+                monthly_income == 0,
+                restored.astype(monthly_income.dtype),
+                monthly_income,
+            )
 
         size = spm_unit("sc_ccap_family_size", period)
         max_size = int(p.max_family_size)
@@ -85,6 +100,8 @@ class sc_ccap_copay(Variable):
             weekly_copay_per_child * num_paying * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
         )
         # Cap total family copay at 2% of monthly income.
+        if period.start.year >= 2025:
+            monthly_income = max_(monthly_income, 0)
         monthly_income_cap = monthly_income * p.income_cap_rate
         monthly_copay = min_(uncapped_monthly, monthly_income_cap)
         return where(exempt, 0, monthly_copay)

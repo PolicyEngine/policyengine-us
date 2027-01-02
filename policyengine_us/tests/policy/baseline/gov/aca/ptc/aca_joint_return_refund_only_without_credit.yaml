@@ -1,0 +1,126 @@
+# With no federal credit, both couples meet the full-credit condition.
+# $32,000 / $21,150 is above 150% and below 175% of poverty.
+- name: Covered Connecticut pays the full benchmark with the refund-only couple first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people: &people
+      a: {age: 62, social_security_retirement: 32_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 32_000}
+      d: {age: 60}
+    tax_units: &refund_first
+      first:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      second:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households: &ct
+      home1: {members: [a, b], state_code: CT}
+      home2: {members: [c, d], state_code: CT}
+  output:
+    aca_ptc: [0.0000, 0.0000]
+    ct_covered_connecticut: [48_902.8900, 48_902.8900]
+
+- name: Covered Connecticut pays the full benchmark with the refund-only couple second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people: *people
+    tax_units: &refund_second
+      first:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+      second:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+    households: *ct
+  output:
+    aca_ptc: [0.0000, 0.0000]
+    ct_covered_connecticut: [48_902.8900, 48_902.8900]
+
+# ConnectorCare Plan Type 2B leaves $35,975.32 - 2 * 12 * $53.
+- name: ConnectorCare without the federal credit, refund-only couple first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people: *people
+    tax_units: *refund_first
+    households: &ma
+      home1: {members: [a, b], state_code: MA}
+      home2: {members: [c, d], state_code: MA}
+  output:
+    aca_ptc: [0.0000, 0.0000]
+    ma_connector_care: [34_703.3200, 34_703.3200]
+
+- name: ConnectorCare without the federal credit, refund-only couple second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people: *people
+    tax_units: *refund_second
+    households: *ma
+  output:
+    aca_ptc: [0.0000, 0.0000]
+    ma_connector_care: [34_703.3200, 34_703.3200]
+
+# Cascade Care Savings covers 2 * 12 * $55, below the remaining premium.
+- name: Cascade Care Savings without the federal credit, refund-only couple first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people: *people
+    tax_units: *refund_first
+    households: &wa
+      home1: {members: [a, b], state_code: WA}
+      home2: {members: [c, d], state_code: WA}
+  output:
+    aca_ptc: [0.0000, 0.0000]
+    wa_cascade_care_savings: [1_320.0000, 1_320.0000]
+
+- name: Cascade Care Savings without the federal credit, refund-only couple second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people: *people
+    tax_units: *refund_second
+    households: *wa
+  output:
+    aca_ptc: [0.0000, 0.0000]
+    wa_cascade_care_savings: [1_320.0000, 1_320.0000]
+
+- name: WA one cent before the filing gate leaves nothing to accept after abolition
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.aca_ptc: true
+    people:
+      a: {age: 45, is_aca_ptc_eligible: true}
+      b: {age: 43, is_aca_ptc_eligible: true}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        aca_magi: 22_000
+        aca_fpg: 10_000
+        slcsp: 8_000
+        aca_ptc_before_filing_gate: 0.01
+        aca_joint_return_refund_only: true
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    aca_ptc: 0.0000
+    wa_cascade_care_savings: 1_320.0000  # min($8,000, 24 * $55)

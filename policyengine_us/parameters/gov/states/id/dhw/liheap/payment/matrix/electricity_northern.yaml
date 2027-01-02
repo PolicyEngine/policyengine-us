@@ -6,17 +6,23 @@ description: Idaho provides this base northern electric heating benefit by heati
 1:
   1:
     2025-10-01: 322
+    2026-10-01: 365
   2:
     2025-10-01: 335
+    2026-10-01: 381
   3:
     2025-10-01: 348
+    2026-10-01: 396
 2:
   1:
     2025-10-01: 371
+    2026-10-01: 421
   2:
     2025-10-01: 387
+    2026-10-01: 439
   3:
     2025-10-01: 402
+    2026-10-01: 457
 
 metadata:
   propagate_metadata_to_children: true
@@ -32,3 +38,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1

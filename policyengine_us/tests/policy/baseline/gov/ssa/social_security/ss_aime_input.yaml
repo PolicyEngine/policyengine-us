@@ -9,9 +9,10 @@
 - name: Zero AIME input falls through to computation
   period: 2024
   input:
-    age: 62
-    ss_aime_input: 0
+    age: {2024: 62, 2025: 63}
+    ss_aime_input: {2024: 0, 2025: 0}
     employment_income: 60_000
   output:
-    # With only one year of earnings, AIME = $60,000 / 420
-    ss_aime: 142.857
+    # With only one year of earnings, AIME = $60,000 / 420 = 142.857, cut to
+    # $142. It counts from January 2025 on (42 U.S.C. 415(e) and (f)(2)).
+    ss_aime: {2024: 0, 2025: 142}

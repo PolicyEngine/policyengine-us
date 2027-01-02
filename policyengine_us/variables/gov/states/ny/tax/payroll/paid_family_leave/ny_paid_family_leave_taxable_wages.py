@@ -8,15 +8,27 @@ class ny_paid_family_leave_employment_excluded(Variable):
     label = "Employment excluded from New York Paid Family Leave"
     documentation = (
         "Set true only if none of this worker's employment is covered by "
-        "New York Paid Family Leave for the year. For state employees, "
-        "check contractual coverage. Public employment alone does not "
-        "establish exclusion. A blank entry assumes coverage."
+        "New York Paid Family Leave for the year. This includes a valid "
+        "waiver covering all jobs. For state employees, check contractual "
+        "coverage. Public employment alone does not establish exclusion. "
+        "A worker who has never answered is treated as covered. An answer "
+        "carries forward to later years until another replaces it. Enter "
+        "false for the first year the worker is covered again. Once one "
+        "worker in a run answers for a year, the other workers' earlier "
+        "answers stop carrying forward for that year. In a run with several "
+        "workers, enter an answer for every worker and every year. "
+        "This exclusion cannot split pay between jobs. For mixed jobs, "
+        "enter each year's covered wages in ny_paid_family_leave_taxable_wages "
+        "for every worker in the run. For 2018, enter each worker's covered "
+        "wages after applying each week's cap in "
+        "ny_paid_family_leave_weekly_capped_wages."
     )
     definition_period = YEAR
     default_value = False
     defined_for = StateCode.NY
     reference = (
-        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=19",
+        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=23",
+        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=26",
         "https://www.osc.ny.gov/state-agencies/payroll-bulletins/state-agencies/1619-new-york-state-paid-family-leave-program-ny-paid-family-leave",
     )
 

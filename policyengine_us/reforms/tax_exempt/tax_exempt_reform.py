@@ -28,6 +28,9 @@ def tax_exempt_payroll_tax_gross_wages(person, period, parameters):
     exempt_income = payroll_tax_exempt_income(person, period, parameters)
     income = max_(0, employment_income - fica_deductions)
     pickup = person("md_famli_employer_pickup", period)
+    # The Colorado pickup first enters payroll-tax wages in 2026.
+    if period.start.year >= 2026:
+        pickup = pickup + person("co_famli_employer_pickup", period)
     return max_(income - exempt_income, 0) + pickup
 
 
@@ -56,9 +59,12 @@ def create_tax_exempt() -> Reform:
                 exempt_income += tip_income
             if p.overtime.income_tax_exempt:
                 exempt_income += person("fsla_overtime_premium", period)
-            # Exempt pay can't take the employer's Maryland pickup with it, as
-            # in payroll_tax_gross_wages below.
-            pickup = not_dependent * person("md_famli_employer_pickup", period)
+            # Exempt pay can't take the employer's Colorado or Maryland pickup
+            # with it, as in payroll_tax_gross_wages below.
+            pickup = not_dependent * (
+                person("md_famli_employer_pickup", period)
+                + person("co_famli_employer_pickup", period)
+            )
             return max_(total - pickup - exempt_income, 0) + pickup
 
     class payroll_tax_gross_wages(Variable):

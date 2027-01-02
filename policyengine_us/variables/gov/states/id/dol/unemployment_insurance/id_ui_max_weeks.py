@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class id_ui_max_weeks(Variable):
@@ -21,12 +22,16 @@ class id_ui_max_weeks(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.id.dol.unemployment_insurance.duration
-        base_period_wages = person("id_ui_base_period_wages", period)
-        high_quarter_wages = person("id_ui_high_quarter_wages", period)
+        # Divide whole cents: a float32 ratio can land in the wrong row of the table.
+        base_period_wages = whole_cents(person("id_ui_base_period_wages", period))
+        high_quarter_wages = whole_cents(person("id_ui_high_quarter_wages", period))
         ratio = np.where(
             high_quarter_wages > 0, base_period_wages / high_quarter_wages, 0
         )
-        rate = person("id_ui_forecasted_unemployment_rate", period)
+        # Single precision stores 3% just below 0.03. Adding half the gap to the next
+        # stored number gives the top of the range of rates that are stored as this one.
+        stored_rate = person("id_ui_forecasted_unemployment_rate", period)
+        rate = stored_rate.astype(np.float64) + np.spacing(stored_rate) / 2
         base_weeks = p.base_weeks.calc(ratio)
         reduction = p.rate_reduction.calc(rate)
         return where(base_weeks > 0, max_(base_weeks - reduction, p.minimum_weeks), 0)

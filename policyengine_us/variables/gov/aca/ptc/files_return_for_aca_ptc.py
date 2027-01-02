@@ -7,8 +7,9 @@ class files_return_for_aca_ptc(Variable):
     label = "Files a federal return that claims the ACA premium tax credit"
     documentation = """
     Whether the tax unit files a federal income tax return on which it can
-    claim the premium tax credit. A tax unit that files for any reason
-    (tax_unit_is_filer) can, and so does one that takes up a credit it is
+    claim the premium tax credit. A joint return reported as filed solely to
+    recover withholding or estimated tax cannot claim the credit. Otherwise,
+    a filer qualifies, as does a tax unit that takes up a credit it is
     due: it either receives advance payments, after which it "must file an
     income tax return for that taxable year ... and reconcile the advance
     credit payments" (26 CFR 1.6011-8(a)), or claims the credit on Form 8962
@@ -26,10 +27,13 @@ class files_return_for_aca_ptc(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
         files = tax_unit("tax_unit_is_filer", period)
         ab = getattr(parameters(period).gov, "abolitions", None)
         if ab is not None and "aca_ptc" in ab and bool(ab["aca_ptc"]):
-            return files
+            return files & ~refund_only
         takes_up = tax_unit("effective_takes_up_aca", period)
         credit = tax_unit("aca_ptc_before_filing_gate", period)
-        return files | (takes_up & (credit > 0))
+        return ~refund_only & (files | (takes_up & (credit > 0)))

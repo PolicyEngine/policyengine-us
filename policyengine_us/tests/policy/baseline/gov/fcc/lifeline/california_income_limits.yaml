@@ -1,0 +1,977 @@
+- name: California January and June limits for size 1 in 2025
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 23399.99}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 23400}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 23400.01}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24199.99}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24200}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24200.01}
+      p6_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 21127.49}
+      p7_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 21127.5}
+      p8_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 21127.51}
+      p9_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24000}
+      p10_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 26800}
+      p11_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32000}
+    tax_units:
+      t0: {members: [p0_0]}
+      t1: {members: [p1_0]}
+      t2: {members: [p2_0]}
+      t3: {members: [p3_0]}
+      t4: {members: [p4_0]}
+      t5: {members: [p5_0]}
+      t6: {members: [p6_0]}
+      t7: {members: [p7_0]}
+      t8: {members: [p8_0]}
+      t9: {members: [p9_0]}
+      t10: {members: [p10_0]}
+      t11: {members: [p11_0]}
+    families:
+      f0: {members: [p0_0]}
+      f1: {members: [p1_0]}
+      f2: {members: [p2_0]}
+      f3: {members: [p3_0]}
+      f4: {members: [p4_0]}
+      f5: {members: [p5_0]}
+      f6: {members: [p6_0]}
+      f7: {members: [p7_0]}
+      f8: {members: [p8_0]}
+      f9: {members: [p9_0]}
+      f10: {members: [p10_0]}
+      f11: {members: [p11_0]}
+    spm_units:
+      s0: {members: [p0_0], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0], snap: 0, phone_cost: 600}
+      s6: {members: [p6_0], snap: 0, phone_cost: 600}
+      s7: {members: [p7_0], snap: 0, phone_cost: 600}
+      s8: {members: [p8_0], snap: 0, phone_cost: 600}
+      s9: {members: [p9_0], snap: 0, phone_cost: 600}
+      s10: {members: [p10_0], snap: 0, phone_cost: 600}
+      s11: {members: [p11_0], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0], state_code: CA, is_on_tribal_land: false}
+      h6: {members: [p6_0], state_code: CA, is_on_tribal_land: false}
+      h7: {members: [p7_0], state_code: CA, is_on_tribal_land: false}
+      h8: {members: [p8_0], state_code: CA, is_on_tribal_land: false}
+      h9: {members: [p9_0], state_code: CA, is_on_tribal_land: false}
+      h10: {members: [p10_0], state_code: CA, is_on_tribal_land: false}
+      h11: {members: [p11_0], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0, 228, 228, 228, 133, 0, 0]
+
+- name: California January and June limits for size 3 in 2025
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 39999.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 40000}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 40000.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 41099.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 41100}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 41100.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p6_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 38900}
+      p6_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p6_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1, p0_2]}
+      t1: {members: [p1_0, p1_1, p1_2]}
+      t2: {members: [p2_0, p2_1, p2_2]}
+      t3: {members: [p3_0, p3_1, p3_2]}
+      t4: {members: [p4_0, p4_1, p4_2]}
+      t5: {members: [p5_0, p5_1, p5_2]}
+      t6: {members: [p6_0, p6_1, p6_2]}
+    families:
+      f0: {members: [p0_0, p0_1, p0_2]}
+      f1: {members: [p1_0, p1_1, p1_2]}
+      f2: {members: [p2_0, p2_1, p2_2]}
+      f3: {members: [p3_0, p3_1, p3_2]}
+      f4: {members: [p4_0, p4_1, p4_2]}
+      f5: {members: [p5_0, p5_1, p5_2]}
+      f6: {members: [p6_0, p6_1, p6_2]}
+    spm_units:
+      s0: {members: [p0_0, p0_1, p0_2], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2], snap: 0, phone_cost: 600}
+      s6: {members: [p6_0, p6_1, p6_2], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1, p1_2], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1, p2_2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1, p3_2], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1, p4_2], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1, p5_2], state_code: CA, is_on_tribal_land: false}
+      h6: {members: [p6_0, p6_1, p6_2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0, 228]
+
+- name: California January and June limits for size 4 in 2025
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 48399.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 48400}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 48400.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 49599.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 49600}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 49600.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1, p0_2, p0_3]}
+      t1: {members: [p1_0, p1_1, p1_2, p1_3]}
+      t2: {members: [p2_0, p2_1, p2_2, p2_3]}
+      t3: {members: [p3_0, p3_1, p3_2, p3_3]}
+      t4: {members: [p4_0, p4_1, p4_2, p4_3]}
+      t5: {members: [p5_0, p5_1, p5_2, p5_3]}
+    families:
+      f0: {members: [p0_0, p0_1, p0_2, p0_3]}
+      f1: {members: [p1_0, p1_1, p1_2, p1_3]}
+      f2: {members: [p2_0, p2_1, p2_2, p2_3]}
+      f3: {members: [p3_0, p3_1, p3_2, p3_3]}
+      f4: {members: [p4_0, p4_1, p4_2, p4_3]}
+      f5: {members: [p5_0, p5_1, p5_2, p5_3]}
+    spm_units:
+      s0: {members: [p0_0, p0_1, p0_2, p0_3], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2, p0_3], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1, p1_2, p1_3], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1, p2_2, p2_3], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1, p3_2, p3_3], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1, p4_2, p4_3], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1, p5_2, p5_3], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: California January and June limits for size 5 in 2025
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 56799.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 56800}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 56800.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 58099.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 58100}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 58100.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p6_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 56000}
+      p6_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p6_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p6_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p6_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4]}
+      t1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4]}
+      t2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4]}
+      t3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4]}
+      t4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4]}
+      t5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4]}
+      t6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4]}
+    families:
+      f0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4]}
+      f1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4]}
+      f2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4]}
+      f3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4]}
+      f4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4]}
+      f5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4]}
+      f6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4]}
+    spm_units:
+      s0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], snap: 0, phone_cost: 600}
+      s6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], state_code: CA, is_on_tribal_land: false}
+      h6: {members: [p6_0, p6_1, p6_2, p6_3, p6_4], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0, 228]
+
+- name: California January and June limits for size 1 in 2026
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24199.99}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24200}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24200.01}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24599.99}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24600}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24600.01}
+    tax_units:
+      t0: {members: [p0_0]}
+      t1: {members: [p1_0]}
+      t2: {members: [p2_0]}
+      t3: {members: [p3_0]}
+      t4: {members: [p4_0]}
+      t5: {members: [p5_0]}
+    families:
+      f0: {members: [p0_0]}
+      f1: {members: [p1_0]}
+      f2: {members: [p2_0]}
+      f3: {members: [p3_0]}
+      f4: {members: [p4_0]}
+      f5: {members: [p5_0]}
+    spm_units:
+      s0: {members: [p0_0], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: California January and June limits for size 2 in 2026
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32599.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32600}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32600.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 33299.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 33300}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 33300.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+      t2: {members: [p2_0, p2_1]}
+      t3: {members: [p3_0, p3_1]}
+      t4: {members: [p4_0, p4_1]}
+      t5: {members: [p5_0, p5_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+      f2: {members: [p2_0, p2_1]}
+      f3: {members: [p3_0, p3_1]}
+      f4: {members: [p4_0, p4_1]}
+      f5: {members: [p5_0, p5_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: California January and June limits for size 3 in 2026
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 41099.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 41100}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 41100.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 42099.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 42100}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 42100.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1, p0_2]}
+      t1: {members: [p1_0, p1_1, p1_2]}
+      t2: {members: [p2_0, p2_1, p2_2]}
+      t3: {members: [p3_0, p3_1, p3_2]}
+      t4: {members: [p4_0, p4_1, p4_2]}
+      t5: {members: [p5_0, p5_1, p5_2]}
+    families:
+      f0: {members: [p0_0, p0_1, p0_2]}
+      f1: {members: [p1_0, p1_1, p1_2]}
+      f2: {members: [p2_0, p2_1, p2_2]}
+      f3: {members: [p3_0, p3_1, p3_2]}
+      f4: {members: [p4_0, p4_1, p4_2]}
+      f5: {members: [p5_0, p5_1, p5_2]}
+    spm_units:
+      s0: {members: [p0_0, p0_1, p0_2], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1, p1_2], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1, p2_2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1, p3_2], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1, p4_2], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1, p5_2], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: California January and June limits for size 4 in 2026
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 49599.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 49600}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 49600.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 50799.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 50800}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 50800.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1, p0_2, p0_3]}
+      t1: {members: [p1_0, p1_1, p1_2, p1_3]}
+      t2: {members: [p2_0, p2_1, p2_2, p2_3]}
+      t3: {members: [p3_0, p3_1, p3_2, p3_3]}
+      t4: {members: [p4_0, p4_1, p4_2, p4_3]}
+      t5: {members: [p5_0, p5_1, p5_2, p5_3]}
+    families:
+      f0: {members: [p0_0, p0_1, p0_2, p0_3]}
+      f1: {members: [p1_0, p1_1, p1_2, p1_3]}
+      f2: {members: [p2_0, p2_1, p2_2, p2_3]}
+      f3: {members: [p3_0, p3_1, p3_2, p3_3]}
+      f4: {members: [p4_0, p4_1, p4_2, p4_3]}
+      f5: {members: [p5_0, p5_1, p5_2, p5_3]}
+    spm_units:
+      s0: {members: [p0_0, p0_1, p0_2, p0_3], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2, p0_3], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1, p1_2, p1_3], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1, p2_2, p2_3], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1, p3_2, p3_3], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1, p4_2, p4_3], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1, p5_2, p5_3], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: California January and June limits for size 5 in 2026
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 58099.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p0_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 58100}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 58100.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 59499.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 59500}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 59500.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_2: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_3: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_4: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4]}
+      t1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4]}
+      t2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4]}
+      t3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4]}
+      t4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4]}
+      t5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4]}
+    families:
+      f0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4]}
+      f1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4]}
+      f2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4]}
+      f3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4]}
+      f4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4]}
+      f5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4]}
+    spm_units:
+      s0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1, p0_2, p0_3, p0_4], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1, p1_2, p1_3, p1_4], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1, p2_2, p2_3, p2_4], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1, p3_2, p3_3, p3_4], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1, p4_2, p4_3, p4_4], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1, p5_2, p5_3, p5_4], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: CA then WY at the same wages
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29100}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29100}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: WY, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 0]
+
+- name: WY then CA at the same wages
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29100}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29100}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: WY, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0, 228]
+
+- name: Yearly bills of $180 and $600 count for seven eligible months
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32000}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32000}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 180}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [105, 133]
+
+- name: Retirees count full Social Security only for California and retain federal eligibility
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 70, medicaid_enrolled: false, ssi: 0, social_security: 14000, taxable_private_pension_income: 20500}
+      p1_0: {age: 70, medicaid_enrolled: false, ssi: 0, social_security: 20000, taxable_private_pension_income: 27000}
+      p1_1: {age: 68, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 70, medicaid_enrolled: false, ssi: 0, social_security: 2000, taxable_private_pension_income: 29000}
+      p2_1: {age: 68, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 70, medicaid_enrolled: false, ssi: 0, social_security: 31000, taxable_private_pension_income: 0}
+      p3_1: {age: 60, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0]}
+      t1: {members: [p1_0, p1_1]}
+      t2: {members: [p2_0, p2_1]}
+      t3: {members: [p3_0, p3_1]}
+    families:
+      f0: {members: [p0_0]}
+      f1: {members: [p1_0, p1_1]}
+      f2: {members: [p2_0, p2_1]}
+      f3: {members: [p3_0, p3_1]}
+    marital_units:
+      m1: {members: [p1_0, p1_1]}
+      m2: {members: [p2_0, p2_1]}
+      m3: {members: [p3_0, p3_1]}
+    spm_units:
+      s0: {members: [p0_0], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0, 0, 228, 228]
+
+- name: Child support adds to wages for California
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, child_support_received: 2699.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, child_support_received: 2700}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, child_support_received: 2700.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p3_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, child_support_received: 3599.99}
+      p3_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p4_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, child_support_received: 3600}
+      p4_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p5_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 29000, child_support_received: 3600.01}
+      p5_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+      t2: {members: [p2_0, p2_1]}
+      t3: {members: [p3_0, p3_1]}
+      t4: {members: [p4_0, p4_1]}
+      t5: {members: [p5_0, p5_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+      f2: {members: [p2_0, p2_1]}
+      f3: {members: [p3_0, p3_1]}
+      f4: {members: [p4_0, p4_1]}
+      f5: {members: [p5_0, p5_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+      s3: {members: [p3_0, p3_1], snap: 0, phone_cost: 600}
+      s4: {members: [p4_0, p4_1], snap: 0, phone_cost: 600}
+      s5: {members: [p5_0, p5_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3_0, p3_1], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4_0, p4_1], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5_0, p5_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133, 133, 133, 0]
+
+- name: Dependent Social Security adds to parent wages
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 28600}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0, social_security: 3999.99}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 28600}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0, social_security: 4000}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 28600}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0, social_security: 4000.01}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+      t2: {members: [p2_0, p2_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+      f2: {members: [p2_0, p2_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [133, 133, 0]
+
+- name: California includes excluded Medicaid waiver pay
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 34000, qualified_medicaid_waiver_payments: 4000}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32000, qualified_medicaid_waiver_payments: 3000}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [0, 133]
+
+- name: Entered ratio represents $29610 before child support
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 45, medicaid_enrolled: false, ssi: 0, child_support_received: 2089.99}
+      p0_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 45, medicaid_enrolled: false, ssi: 0, child_support_received: 2090}
+      p1_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+      p2_0: {age: 45, medicaid_enrolled: false, ssi: 0, child_support_received: 2090.01}
+      p2_1: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0_0, p0_1]}
+      t1: {members: [p1_0, p1_1]}
+      t2: {members: [p2_0, p2_1]}
+    families:
+      f0: {members: [p0_0, p0_1]}
+      f1: {members: [p1_0, p1_1]}
+      f2: {members: [p2_0, p2_1]}
+    spm_units:
+      s0: {members: [p0_0, p0_1], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.4}
+      s1: {members: [p1_0, p1_1], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.4}
+      s2: {members: [p2_0, p2_1], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.4}
+    households:
+      h0: {members: [p0_0, p0_1], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1_0, p1_1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2_0, p2_1], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 228, 133]
+
+- name: Unrelated adults sharing an address enter just one poverty ratio
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, medicaid_enrolled: false, ssi: 0}
+      p1_0: {age: 35, medicaid_enrolled: false, ssi: 0, employment_income: 60000}
+    tax_units:
+      t0: {members: [p0_0]}
+      t1: {members: [p1_0]}
+    families:
+      f0: {members: [p0_0]}
+      f1: {members: [p1_0]}
+    marital_units:
+      m0: {members: [p0_0]}
+      m1: {members: [p1_0]}
+    spm_units:
+      s0: {members: [p0_0], snap: 0, phone_cost: 600, fcc_fpg_ratio: 0}
+      s1: {members: [p1_0], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [p0_0, p1_0], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [228, 0]
+
+- name: California payroll deductions and the 2025 single-person limits
+  period: 2025
+  input:
+    people:
+      a: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 27000, traditional_401k_contributions_desired: 5000}
+      b: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 23400, traditional_401k_contributions_desired: 1000}
+      c: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 23400.01, traditional_401k_contributions_desired: 1000}
+      d: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24200, traditional_401k_contributions_desired: 1000}
+      e: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24200.01, traditional_401k_contributions_desired: 1000}
+      g: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24500, pre_tax_health_insurance_premiums: 1500}
+      k: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 26000, traditional_401k_contributions_desired: 5000}
+      l: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24000, traditional_401k_contributions_desired: 0, pre_tax_health_insurance_premiums: 0, dependent_care_employer_benefits: 0}
+      below_january: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 23399.99, traditional_401k_contributions_desired: 1000}
+      below_june: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24199.99, traditional_401k_contributions_desired: 1000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+      te: {members: [e]}
+      tg: {members: [g]}
+      tk: {members: [k]}
+      tl: {members: [l]}
+      tjanuary: {members: [below_january]}
+      tjune: {members: [below_june]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+      fc: {members: [c]}
+      fd: {members: [d]}
+      fe: {members: [e]}
+      fg: {members: [g]}
+      fk: {members: [k]}
+      fl: {members: [l]}
+      fjanuary: {members: [below_january]}
+      fjune: {members: [below_june]}
+    spm_units:
+      sa: {members: [a], snap: 0, phone_cost: 600}
+      sb: {members: [b], snap: 0, phone_cost: 600}
+      sc: {members: [c], snap: 0, phone_cost: 600}
+      sd: {members: [d], snap: 0, phone_cost: 600}
+      se: {members: [e], snap: 0, phone_cost: 600}
+      sg: {members: [g], snap: 0, phone_cost: 600}
+      sk: {members: [k], snap: 0, phone_cost: 600}
+      sl: {members: [l], snap: 0, phone_cost: 600}
+      sjanuary: {members: [below_january], snap: 0, phone_cost: 600}
+      sjune: {members: [below_june], snap: 0, phone_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+      hc: {members: [c], state_code: CA, is_on_tribal_land: false}
+      hd: {members: [d], state_code: CA, is_on_tribal_land: false}
+      he: {members: [e], state_code: CA, is_on_tribal_land: false}
+      hg: {members: [g], state_code: CA, is_on_tribal_land: false}
+      hk: {members: [k], state_code: CA, is_on_tribal_land: false}
+      hl: {members: [l], state_code: CA, is_on_tribal_land: false}
+      hjanuary: {members: [below_january], state_code: CA, is_on_tribal_land: false}
+      hjune: {members: [below_june], state_code: CA, is_on_tribal_land: false}
+  output:
+    # A, E and G exceed $24,200 before deductions. B and $23,399.99
+    # meet $23,400 for 12 x $19. C, D, L and $24,199.99 qualify only
+    # from June for 7 x $19. K passes federally at $26,000 - $5,000
+    # = $21,000 <= $21,127.50 for 12 x $19.
+    lifeline: [0.0000, 228.0000, 133.0000, 133.0000, 0.0000, 0.0000, 228.0000, 133.0000, 228.0000, 133.0000]
+
+- name: California payroll deductions in 2026
+  period: 2026
+  input:
+    people:
+      adult: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 25000, traditional_401k_contributions_desired: 2000}
+    spm_units:
+      unit: {members: [adult], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [adult], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $23,000 + $2,000 = $25,000 exceeds both $24,200 and $24,600.
+    lifeline: 0.0000
+
+- name: California payroll deductions with Medicaid waiver pay
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32000, qualified_medicaid_waiver_payments: 2000, traditional_401k_contributions_desired: 1000}
+      child: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      tax: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [parent, child], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $29,000 + $2,000 waiver pay + $1,000 deferred = $32,000.
+    # Above $31,700 but within $32,600 from June, so 7 x $19.
+    lifeline: 133.0000
+
+- name: California payroll deductions include untaxed dependent care
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 33600, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      tax: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [parent, child], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $28,600 + $5,000 untaxed care = $33,600, above $32,600.
+    lifeline: 0.0000
+
+- name: California payroll deductions exclude care already taxed
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 32000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 5000}
+      child: {age: 8, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      tax: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [parent, child], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $27,000 + $5,000 taxed care already gives $32,000.
+    # $31,700 < $32,000 <= $32,600, so 7 x $19.
+    lifeline: 133.0000
+
+- name: California payroll deductions with a directly entered 401(k) contribution
+  period: 2025
+  input:
+    people:
+      adult: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 27000, traditional_401k_contributions: 5000}
+    spm_units:
+      unit: {members: [adult], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [adult], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $22,000 + $5,000 = $27,000 exceeds $24,200.
+    lifeline: 0.0000
+
+- name: California payroll deductions in the first of two homes
+  period: 2025
+  input:
+    people:
+      a: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 27000, traditional_401k_contributions_desired: 5000}
+      b: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+    spm_units:
+      sa: {members: [a], snap: 0, phone_cost: 600}
+      sb: {members: [b], snap: 0, phone_cost: 600}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $27,000 exceeds $24,200. $23,400 < $24,000 <= $24,200 gives 7 x $19.
+    lifeline: [0.0000, 133.0000]
+
+- name: California payroll deductions in the second of two homes
+  period: 2025
+  input:
+    people:
+      b: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 24000}
+      a: {age: 45, medicaid_enrolled: false, ssi: 0, employment_income: 27000, traditional_401k_contributions_desired: 5000}
+    tax_units:
+      tb: {members: [b]}
+      ta: {members: [a]}
+    families:
+      fb: {members: [b]}
+      fa: {members: [a]}
+    spm_units:
+      sb: {members: [b], snap: 0, phone_cost: 600}
+      sa: {members: [a], snap: 0, phone_cost: 600}
+    households:
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+  output:
+    # $23,400 < $24,000 <= $24,200 gives 7 x $19. $27,000 exceeds $24,200.
+    lifeline: [133.0000, 0.0000]

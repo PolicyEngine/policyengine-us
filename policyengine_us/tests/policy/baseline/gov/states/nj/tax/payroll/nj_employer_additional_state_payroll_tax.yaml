@@ -62,3 +62,52 @@
   output:
     nj_employer_temporary_disability_insurance_contribution: 0
     nj_employer_workforce_fund_contribution: 0
+
+- name: NJ town outside disability coverage still pays workforce contributions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NJ, NJ]
+    employment_income: [60_000, 60_000]
+    nj_public_employment_excluded_from_temporary_disability_insurance: [true, false]
+  output:
+    # Both pay 0.1175% of $44,800. Only the covered employer adds 0.5%.
+    nj_employer_temporary_disability_insurance_contribution: [0, 224]
+    nj_employer_workforce_fund_contribution: [52.64, 52.64]
+    nj_employer_additional_state_payroll_tax: [52.64, 276.64]
+
+- name: NJ employers apply the UI ceiling only after removing excluded public wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NJ, NJ]
+    employment_income: [55_000, 55_000]
+    nj_public_employment_excluded_from_temporary_disability_insurance: [true, false]
+    nj_excluded_public_disability_wages: [10_000, 40_000]
+  output:
+    # 0.5% of $44,800 and $15,000 respectively.
+    nj_employer_temporary_disability_insurance_contribution: [224, 75]
+    nj_employer_workforce_fund_contribution: [52.64, 52.64]
+
+- name: NJ employer disability just below, at and above the covered wage ceiling
+  period: 2026
+  absolute_error_margin: 0.00002
+  input:
+    state_code: [NJ, NJ, NJ]
+    employment_income: [54_799.99, 54_800, 54_800.01]
+    nj_excluded_public_disability_wages: [10_000, 10_000, 10_000]
+  output:
+    # 0.5% of $44,799.99, $44,800 and $44,800, each $224 to cents.
+    nj_employer_temporary_disability_insurance_contribution: [223.99995, 224, 224]
+
+- name: NJ employer disability preserves lower UI wages and zero overrides the flag.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    employment_income: [55_000, 0, 60_000, 60_000]
+    nj_taxable_earnings_for_state_unemployment_tax: [12_000, 20_000, 44_800, 44_800]
+    nj_public_employment_excluded_from_temporary_disability_insurance: [false, true, true, true]
+    nj_excluded_public_disability_wages: [10_000, 0, -1, 60_000]
+  output:
+    nj_employer_temporary_disability_insurance_contribution: [60, 100, 0, 0]

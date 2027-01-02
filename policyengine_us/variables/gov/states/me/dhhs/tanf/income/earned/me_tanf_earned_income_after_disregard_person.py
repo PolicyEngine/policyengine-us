@@ -26,7 +26,7 @@ class me_tanf_earned_income_after_disregard_person(Variable):
         # ii. 50% disregard of remaining earnings
         p = parameters(period).gov.states.me.dhhs.tanf.earned_income
 
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = person("me_tanf_gross_earned_income", period)
 
         year = period.this_year
         in_secondary_school = person("is_in_secondary_school", year)

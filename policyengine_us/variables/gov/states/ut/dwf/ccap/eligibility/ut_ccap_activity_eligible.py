@@ -12,27 +12,17 @@ def _annual_pay(person, period, variable):
 def _monthly_entry(person, period, variable):
     """Identify explicit monthly zeros before Core fills other people's rows."""
     simulation = person.simulation
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
-    )
-    rows = (situation or {}).get(person.entity.plural)
-    if not rows or person.count % len(rows):
+    holder = simulation.get_holder(variable)
+    branch = holder._branch_storing(period, simulation.branch_name)
+    # The shared Holder hook records full set_input writes under their
+    # original period, and removes the marker when a branch drops its input.
+    if (branch, period) in getattr(holder, "_ltss_set_inputs", ()):
+        return True
+    entry = getattr(holder, "_ut_ccap_rows", {}).get((branch, str(period)))
+    if entry is None:
         return False
-    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
-        simulation, "default_input_period", None
-    )
-
-    def entered(value):
-        if isinstance(value, dict):
-            return value.get(str(period)) is not None
-        return (
-            value is not None and default is not None and to_period(default) == period
-        )
-
-    # Axes repeat the base population. Nonzero axis values stand on their own.
-    return np.tile(
-        [entered(row.get(variable)) for row in rows.values()], person.count // len(rows)
-    )
+    stride, rows = entry
+    return np.isin(np.arange(person.count) % stride, list(rows))
 
 
 def _reported_work(person, period, hours_variable, pay_variable):
@@ -110,6 +100,7 @@ def _annual_work_hours(
     employee_hours = hours - business_hours
     return (
         combined,
+        has_employee_work & has_business_work,
         employee_hours,
         business_hours,
         where(
@@ -160,6 +151,7 @@ def _qualifying_work_hours(person, period, parameters):
 
     (
         combined,
+        mixed_work,
         usual_employee_hours,
         usual_business_hours,
         annual_employee_hours,
@@ -179,13 +171,21 @@ def _qualifying_work_hours(person, period, parameters):
     ).gov.states.ut.dwf.ccap.rates.participation_hours.weeks_per_month
     employee_hours = _hours(employee_hours)
     employee_pay = _cents(employee_pay) / 100
+    # A current week replaces the usual week only inside a complete,
+    # minimum-wage-qualified record. A mixed job still needs its annual split.
+    current = -1
+    if has_input_for_period(person.simulation, "ut_ccap_current_weekly_hours", period):
+        current = person("ut_ccap_current_weekly_hours", period)
+    use_current = (current >= 0) & ~mixed_work
     employee_qualifying_hours = where(
         ~combined & (employee_hours >= 0),
         where(
             (employee_hours > 0)
             & _pays_the_minimum(employee_pay, employee_hours * minimum_wage),
-            where(
-                usual_employee_hours > 0, usual_employee_hours, employee_hours / weeks
+            select(
+                [use_current, usual_employee_hours > 0],
+                [current, usual_employee_hours],
+                default=employee_hours / weeks,
             ),
             0,
         ),
@@ -197,10 +197,10 @@ def _qualifying_work_hours(person, period, parameters):
         where(
             (business_hours > 0)
             & _pays_the_minimum(business_cents / 100, required_pay),
-            where(
-                usual_business_hours > 0,
-                usual_business_hours,
-                business_hours / (3 * weeks),
+            select(
+                [use_current, usual_business_hours > 0],
+                [current, usual_business_hours],
+                default=business_hours / (3 * weeks),
             ),
             0,
         ),
@@ -221,9 +221,11 @@ class ut_ccap_activity_eligible(Variable):
         "three prior months of business hours and net profits for the wage test. "
         "Incomplete records use annual earnings, combined for mixed work without "
         "a usable split. Enter unpaid months explicitly because yearly zero pay "
-        "can be a default. Qualifying work counts at usual pre-response weekly "
-        "hours where known. From August 2026, enrolled families retain activity "
-        "eligibility between reviews."
+        "can be a default. For a single source, report a changed average week "
+        "in ut_ccap_current_weekly_hours. Otherwise report usual weekly hours. "
+        "From April 2026, report enrollment for each covered month (or the "
+        "whole year if applicable) and mark the review month. Participation "
+        "is protected between reviews."
     )
     definition_period = MONTH
     defined_for = StateCode.UT
@@ -232,6 +234,7 @@ class ut_ccap_activity_eligible(Variable):
         "https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm",
         "https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1",
         "https://jobs.utah.gov/customereducation/services/childcare/employmentsupport.html",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/Obsolete_Policy/Obsolete_300/O330/Obsolete_330-2_%284_1_26_to_7_31_26%29__ESCC_Participation.htm",
         "https://jobs.utah.gov/Infosource/eligibilitymanual/300_Participation_Requirements/330-2_ESCC_Participation.htm",
         "https://rules.utah.gov/wp-content/uploads/uac20_01.pdf#page=280",
     )
@@ -290,8 +293,13 @@ class ut_ccap_activity_eligible(Variable):
         eligible = hours_eligible | meets_ccdf
         # Manual 330-2 protects the determination for 365 days. Use reported
         # status rather than inferring a review from a change in earnings.
-        if period.start >= (2026, 8, 1):
+        if period.start >= (2026, 4, 1) and has_input_for_period(
+            spm_unit.simulation, "ut_ccap_enrolled", period
+        ):
             enrolled = spm_unit("ut_ccap_enrolled", period)
-            review = spm_unit("ut_ccap_at_redetermination", period)
-            return eligible | (enrolled & ~review)
+            if has_input_for_period(
+                spm_unit.simulation, "ut_ccap_at_redetermination", period
+            ):
+                enrolled = enrolled & ~spm_unit("ut_ccap_at_redetermination", period)
+            return eligible | enrolled
         return eligible

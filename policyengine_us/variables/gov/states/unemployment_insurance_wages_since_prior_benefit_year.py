@@ -25,7 +25,9 @@ class unemployment_insurance_wages_since_prior_benefit_year(Variable):
         "to the day the new claim was filed unless the state's documentation "
         "gives another end date or says that later work counts. A later year "
         "without its own value keeps the last one entered, in the same "
-        "dollars. A direct input that PolicyEngine cannot derive from annual "
+        "dollars. Left at zero, it counts as no such pay, so a claimant with "
+        "an earlier benefit year can lose part or all of the benefit. "
+        "A direct input that PolicyEngine cannot derive from annual "
         "data. It has an effect only in states whose documentation says they "
         "use it."
     )

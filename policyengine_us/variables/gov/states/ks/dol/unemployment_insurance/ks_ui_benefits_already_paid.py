@@ -28,8 +28,13 @@ class ks_ui_benefits_already_paid(Variable):
     blank, because a blank reads as zero once anybody
     in the simulation has weeks entered for that year. Without weeks, a payment entered
     in ks_ui for last year counts if last year has no ks_ui_gross_weekly_earnings. It
-    then counts as full payments. If some weeks had earnings, enter those earnings and
-    the weeks too. If the
+    then counts as full payments. With earnings and no weeks out of work,
+    a consistent ks_ui_weeks_already_paid_reported this year also establishes
+    the count for last year's entered payment. If prior earnings are unknown,
+    supply actual dollars as well as paid weeks. Entering zero in last year's
+    ks_ui means nothing was paid, as does entering zero this year in
+    ks_ui_benefits_already_paid_reported. Without either entry, the model
+    works out last year's payment from that year's weeks and wages. If the
     year before is not entered, or describes no claim or another one, the amount is zero,
     and ks_ui says what the claim gets.
     """

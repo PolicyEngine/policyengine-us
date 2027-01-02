@@ -1,0 +1,12 @@
+description: USDA counts each person's net income from these businesses for WIC income eligibility.
+values:
+  2009-01-01:
+    - sstb_self_employment_income
+    - farm_operations_income
+metadata:
+  unit: list
+  period: year
+  label: WIC additional business income sources
+  reference:
+    - title: 7 CFR 246.7(d)(2)(ii) - Definition of income
+      href: https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(ii)

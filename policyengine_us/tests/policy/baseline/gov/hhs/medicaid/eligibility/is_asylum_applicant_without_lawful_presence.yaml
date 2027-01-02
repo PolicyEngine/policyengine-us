@@ -634,7 +634,9 @@
     slcsp: 8000
     filing_status: SEPARATE
   output:
-    wa_cascade_care_savings: 0
+    # Section 4(3) allows separate filing. $30,000 < 2.5 * $15,960.
+    # Section 5 gives min(12 * $185, $8,000 - $0 federal credit) = $2,220.
+    wa_cascade_care_savings: 2220
 
 - name: Case 45, each Washington household keeps its own subsidy and premium cap.
   period: 2027
@@ -682,8 +684,11 @@
       home_refugee: {members: [refugee], state_code: WA}
       home_separate: {members: [separate], state_code: WA}
   output:
-    wa_cascade_care_savings_credit_barred_by_status: [true, true, false, false, true, true, true, true, true, false, false, false, false]
-    wa_cascade_care_savings: [2220, 2220, 2220, 2220, 2220, 2220, 0, 2220, 2000, 0, 0, 0, 0]
+    # Section 4(3) allows the last separate filer. Under section 5,
+    # min(12 * $185, $8,000 - $0) = $2,220, still capped at $2,000
+    # for the cheaper plan. $39,900.01 exceeds 2.5 * $15,960.
+    wa_cascade_care_savings_credit_barred_by_status: [true, true, false, false, true, true, true, true, true, false, false, false, true]
+    wa_cascade_care_savings: [2220, 2220, 2220, 2220, 2220, 2220, 0, 2220, 2000, 0, 0, 0, 2220]
 
 - name: Case 46, a visa holder can still qualify for the federal credit in 2026.
   period: 2026

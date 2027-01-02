@@ -1357,3 +1357,195 @@
     meets_snap_non_parent_student_exception:
       2026-03: [false, false, false, true, false]
       2026-04: [false, false, false, false, false]
+
+# $100 monthly is below the standard deduction. Two members get
+# 9 x $546 + 3 x $562 = $6,600, one gets 9 x $298 + 3 x $306 = $3,600.
+- name: California student parents with missing personal shares
+  period: 2026
+  input:
+    people:
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+    tax_units:
+      missing: {members: [missing, missing_child]}
+    spm_units:
+      missing: {members: [missing, missing_child], tanf: 1_200}
+    households:
+      missing: {members: [missing, missing_child], state_code: CA}
+  output:
+    snap: [6_600]
+
+- name: California student parents with paid personal shares
+  period: 2026
+  input:
+    people:
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {2026: 600}}
+      paid_child: {age: 13}
+    tax_units:
+      paid: {members: [paid, paid_child]}
+    spm_units:
+      paid: {members: [paid, paid_child], tanf: 1_200}
+    households:
+      paid: {members: [paid, paid_child], state_code: CA}
+  output:
+    snap: [6_600]
+
+- name: California student parents with zero personal shares
+  period: 2026
+  input:
+    people:
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+    tax_units:
+      zero: {members: [zero, zero_child]}
+    spm_units:
+      zero: {members: [zero, zero_child], tanf: 1_200}
+    households:
+      zero: {members: [zero, zero_child], state_code: CA}
+  output:
+    snap: [3_600]
+
+- name: California student parents with missing, paid, zero personal shares
+  period: 2026
+  input:
+    people:
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {2026: 600}}
+      paid_child: {age: 13}
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+    tax_units:
+      missing: {members: [missing, missing_child]}
+      paid: {members: [paid, paid_child]}
+      zero: {members: [zero, zero_child]}
+    spm_units:
+      missing: {members: [missing, missing_child], tanf: 1_200}
+      paid: {members: [paid, paid_child], tanf: 1_200}
+      zero: {members: [zero, zero_child], tanf: 1_200}
+    households:
+      missing: {members: [missing, missing_child], state_code: CA}
+      paid: {members: [paid, paid_child], state_code: CA}
+      zero: {members: [zero, zero_child], state_code: CA}
+  output:
+    snap: [6_600, 6_600, 3_600]
+
+- name: California student parents with zero, paid, missing personal shares
+  period: 2026
+  input:
+    people:
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {"2026": 600}}
+      paid_child: {age: 13}
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+    tax_units:
+      zero: {members: [zero, zero_child]}
+      paid: {members: [paid, paid_child]}
+      missing: {members: [missing, missing_child]}
+    spm_units:
+      zero: {members: [zero, zero_child], tanf: 1_200}
+      paid: {members: [paid, paid_child], tanf: 1_200}
+      missing: {members: [missing, missing_child], tanf: 1_200}
+    households:
+      zero: {members: [zero, zero_child], state_code: CA}
+      paid: {members: [paid, paid_child], state_code: CA}
+      missing: {members: [missing, missing_child], state_code: CA}
+  output:
+    snap: [3_600, 6_600, 6_600]
+
+# Rule 2221(b) includes the birthday month. Three members get
+# 9 x $785 + 3 x $808 = $9,489. Losing December costs $808 - $562.
+- name: Vermont college students turning 18 with a caretaker and a Reach Up grant
+  period: 2026
+  input:
+    people:
+      parent1: {age: 40, person_id: 11}
+      child1: {age: 13, person_id: 12, parent_1_id: 11}
+      december:
+        age: 18
+        person_id: 13
+        parent_1_id: 11
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17.95
+          2026-12: 18.03
+      parent2: {age: 40, person_id: 21}
+      child2: {age: 13, person_id: 22, parent_1_id: 21}
+      november:
+        age: 18
+        person_id: 23
+        parent_1_id: 21
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18.03
+          2026-12: 18.03
+      parent3: {age: 40, person_id: 31}
+      child3: {age: 13, person_id: 32, parent_1_id: 31}
+      zero:
+        age: 18
+        person_id: 33
+        parent_1_id: 31
+        is_full_time_college_student: true
+        tanf_person: 0
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17.95
+          2026-12: 18.03
+    tax_units:
+      family1: {members: [parent1, child1]}
+      december: {members: [december]}
+      family2: {members: [parent2, child2]}
+      november: {members: [november]}
+      family3: {members: [parent3, child3]}
+      zero: {members: [zero]}
+    marital_units:
+      p1: {members: [parent1]}
+      c1: {members: [child1]}
+      s1: {members: [december]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      s2: {members: [november]}
+      p3: {members: [parent3]}
+      c3: {members: [child3]}
+      s3: {members: [zero]}
+    spm_units:
+      family1: {members: [parent1, child1, december], tanf: 1_200}
+      family2: {members: [parent2, child2, november], tanf: 1_200}
+      family3: {members: [parent3, child3, zero], tanf: 1_200}
+    households:
+      home1: {members: [parent1, child1, december], state_code: VT}
+      home2: {members: [parent2, child2, november], state_code: VT}
+      home3: {members: [parent3, child3, zero], state_code: VT}
+  output:
+    snap: [9_489, 9_243, 9_243]

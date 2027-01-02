@@ -1,8 +1,8 @@
 description: Georgia uses the poverty guidelines from this many years before the model year for the federal income floor under the Low Income Home Energy Assistance Program.
 # HHS makes each January's guidelines mandatory for LIHEAP from the next
 # October 1, so model period 2025 (FY2025) uses the 2024 guidelines, 2026
-# (FY2026) the 2025 guidelines and the carried-forward 2027 estimate the 2026
-# guidelines. Georgia's own limit uses state median income.
+# (FY2026) the 2025 guidelines and 2027 (FY2027) the 2026 guidelines.
+# Georgia's own limit uses state median income.
 values:
   2024-10-01: 1
 metadata:

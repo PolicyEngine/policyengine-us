@@ -60,8 +60,15 @@ class nd_tanf_eligible(Variable):
         immigration_eligible = spm_unit.any(immigration_status & ~left_out)
         income_eligible = spm_unit("nd_tanf_income_eligible", period)
         resources_eligible = spm_unit("nd_tanf_resources_eligible", period)
+        denied = (
+            is_caretaker
+            & is_minor
+            & person("nd_tanf_minor_caretaker_denied_living_apart", period)
+        )
+        living_arrangement_denied = spm_unit.any(denied) & ~spm_unit.any(~is_minor)
         return (
             demographic_eligible
+            & ~living_arrangement_denied
             & immigration_eligible
             & income_eligible
             & resources_eligible

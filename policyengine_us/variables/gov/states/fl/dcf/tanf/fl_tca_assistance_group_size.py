@@ -40,9 +40,9 @@ class fl_tca_assistance_group_size(Variable):
     has the whole family (see fl_tca_is_in_filing_unit).
 
     In both cases the income of everybody else in the SPM unit counts, such as
-    the income of a pregnant applicant's husband (DCF 2220.0414.05). Assets and
-    housing costs come from the whole SPM unit. That is wrong for an SSI
-    recipient, whose assets DCF leaves out (2220.0409). A linked family has the
+    the income of a pregnant applicant's husband (DCF 2220.0414.05). DCF
+    2220.0409 excludes SSI recipients' personal savings. A supplied SPM unit
+    savings total counts in full because ownership is unknown. A linked family has the
     housing costs of each SPM unit that it comes from.
     """
     defined_for = StateCode.FL

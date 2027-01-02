@@ -1,0 +1,14 @@
+description: The Administration for Children and Families counts each person's net income from these businesses for Head Start and Early Head Start.
+values:
+  2021-01-01:
+    - sstb_self_employment_income
+    - farm_operations_income
+metadata:
+  unit: list
+  period: year
+  label: Head Start additional business income sources
+  reference:
+    - title: 45 CFR 1305.2 Terms (Income)
+      href: https://www.ecfr.gov/current/title-45/section-1305.2
+    - title: 45 CFR 1302.12(i)(1)(i) Verifying eligibility
+      href: https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(i)(1)(i)

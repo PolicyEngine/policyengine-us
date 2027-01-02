@@ -1,6 +1,9 @@
 import numpy as np
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_authorization_date import (
+    months_since_decision,
+)
 
 
 class ma_ccfa_lottery_income(Variable):
@@ -34,7 +37,12 @@ class ma_ccfa_lottery_income(Variable):
                 window = f"day:{first_day}:{days}"
                 lump_sums = person("ma_ccfa_lottery_lump_sum", window, options=[ADD])
                 installments = person("ma_ccfa_lottery_monthly_installments", period)
-                monthly_amount = max_(lump_sums, 0) / 12 + max_(installments, 0)
+                # Only the lump sum is spread over the assessment year.
+                elapsed = months_since_decision(authorization_date, period)
+                share = max_(lump_sums, 0) / MONTHS_IN_YEAR
+                monthly_amount = max_(installments, 0)
+                if elapsed < MONTHS_IN_YEAR:
+                    monthly_amount = monthly_amount + share
                 income = where(
                     authorization_dates == authorization_date, monthly_amount, income
                 )

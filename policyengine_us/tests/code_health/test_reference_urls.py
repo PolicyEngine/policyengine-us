@@ -17,13 +17,16 @@ import pytest
 from policyengine_us.model_api import REPO
 
 URL = re.compile(r"https?://")
-# A URL may embed another URL as a Wayback Machine snapshot target
-# (web.archive.org/web/<timestamp>/https://...) or as the value of a query
-# parameter (viewdocument/?docName=https://... or ?a=1&url=https://...). The
-# parameter must sit in the query, before any "#": an "=" inside a fragment,
-# as in x.pdf#page=https://..., marks two URLs fused together.
+# A URL may embed another URL as the snapshot target of the Wayback Machine
+# (web.archive.org/web/<timestamp>/https://...) or of Archive-It
+# (wayback.archive-it.org/all/<timestamp>/https://...), or as the value of a
+# query parameter (viewdocument/?docName=https://... or ?a=1&url=https://...).
+# The parameter must sit in the query, before any "#": an "=" inside a
+# fragment, as in x.pdf#page=https://..., marks two URLs fused together.
 EMBEDDED_URL_PREFIX = re.compile(
-    r"(?:web\.archive\.org/web/\d+[a-z_]*/|\?(?:[^#\s]*&)?[^?&#=\s]*=)$"
+    r"(?:web\.archive\.org/web/\d+[a-z_]*/"
+    r"|wayback\.archive-it\.org/(?:all|\d+)/\d+[a-z_]*/"
+    r"|\?(?:[^#\s]*&)?[^?&#=\s]*=)$"
 )
 # Punctuation that ends a sentence rather than a URL cited in prose.
 TRAILING_PUNCTUATION = ".,;:!?'\""
@@ -112,6 +115,7 @@ def documentation_url_problems(documentation, reference):
         "26 U.S. Code § 1(h)(3)",
         "placeholder",
         "http://web.archive.org/web/20091202182220/http://www.mass.gov/g.pdf",
+        "https://wayback.archive-it.org/all/20230204215417/https://hhs.iowa.gov/6-B.pdf#page=71",
         "https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/43/01072.htm",
         "https://a.gov/view?a=1&url=https://b.gov/2.pdf",
         "https://web.archive.org/web/2021id_/https://a.gov/view?url=https://b.gov",

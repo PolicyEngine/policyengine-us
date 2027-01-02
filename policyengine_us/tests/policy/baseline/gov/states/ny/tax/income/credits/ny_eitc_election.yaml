@@ -259,3 +259,136 @@
     # 8,000 x 34% x 30%, and 7,400 x 34% x 30%.
     ny_eitc: [816, 754.80, 754.80]
     nyc_eitc: [136, 125.80, 125.80]
+
+- name: 2021 printed EIC distinguishes the earnings years unless both share a row
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: 35, employment_income: {2019: 7050, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child0: {age: 5, is_tax_unit_dependent: true}
+      parent1: {age: 35, employment_income: {2019: 7051, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child1: {age: 5, is_tax_unit_dependent: true}
+      parent2: {age: 35, employment_income: {2019: 27200, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child2: {age: 5, is_tax_unit_dependent: true}
+      parent3: {age: 35, employment_income: {2019: 7050, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child3: {age: 5, is_tax_unit_dependent: true}
+      parent4: {age: 35, employment_income: {2019: 7049, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child4: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [parent0, child0], dependent_care_assistance_qualified_expenses: 6000, eitc: 2389}
+      unit1: {members: [parent1, child1], dependent_care_assistance_qualified_expenses: 6000, eitc: 2389}
+      unit2: {members: [parent2, child2], dependent_care_assistance_qualified_expenses: 6000, eitc: 2389}
+      unit3: {members: [parent3, child3], dependent_care_assistance_qualified_expenses: 6000, eitc: 2406}
+      unit4: {members: [parent4, child4], dependent_care_assistance_qualified_expenses: 6000, eitc: 2389}
+    households:
+      home0: {members: [parent0, child0], state_code: NY, in_nyc: true}
+      home1: {members: [parent1, child1], state_code: NY, in_nyc: true}
+      home2: {members: [parent2, child2], state_code: NY, in_nyc: true}
+      home3: {members: [parent3, child3], state_code: NY, in_nyc: true}
+      home4: {members: [parent4, child4], state_code: NY, in_nyc: true}
+  output:
+    # Pub. 596: 34% of 7,025 and 7,075 rounds up to 2,389 and 2,406.
+    # At 27,225, 3,618 - 15.98% x 7,705 rounds to 2,387.
+    # Current NY earnings are 8,000. The last two use 7,050 and
+    # 7,049 (same printed row, so keep the closer formula amount).
+    ny_eitc: [816, 816, 816, 719.10, 718.998]
+    ny_supplemental_eitc: [204, 204, 204, 179.775, 179.7495]
+    nyc_eitc: [136, 136, 136, 119.85, 119.833]
+
+- name: 2021 lower prior credit on a return run alone
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2019: 35000, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child], dependent_care_assistance_qualified_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: NY, in_nyc: true}
+  output:
+    # 3,618 - 15.98% x 15,480 = 1,144.296 < 2,380. NY uses 34% x 8,000.
+    ny_eitc: 816
+    ny_supplemental_eitc: 204
+    nyc_eitc: 136
+
+- name: 2021 lower prior credit beside another return entering eitc_phase_out_rate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2019: 35000, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 35}
+    tax_units:
+      family: {members: [parent, child], dependent_care_assistance_qualified_expenses: 6000}
+      unrelated: {members: [other], eitc_phase_out_rate: 0.1598}
+    households:
+      home: {members: [parent, child], state_code: NY, in_nyc: true}
+      elsewhere: {members: [other], state_code: CA}
+  output:
+    # 3,618 - 15.98% x 15,480 = 1,144.296 < 2,380. NY uses 34% x 8,000.
+    ny_eitc: [816, 0]
+    ny_supplemental_eitc: [204, 0]
+    nyc_eitc: [136, 0]
+
+- name: 2021 lower prior credit beside another return entering eitc_maximum
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2019: 35000, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 35}
+    tax_units:
+      family: {members: [parent, child], dependent_care_assistance_qualified_expenses: 6000}
+      unrelated: {members: [other], eitc_maximum: 3618}
+    households:
+      home: {members: [parent, child], state_code: NY, in_nyc: true}
+      elsewhere: {members: [other], state_code: CA}
+  output:
+    # 3,618 - 15.98% x 15,480 = 1,144.296 < 2,380. NY uses 34% x 8,000.
+    ny_eitc: [816, 0]
+    ny_supplemental_eitc: [204, 0]
+    nyc_eitc: [136, 0]
+
+- name: 2021 lower prior credit beside another return entering eitc_phase_in_rate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2019: 35000, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 35}
+    tax_units:
+      family: {members: [parent, child], dependent_care_assistance_qualified_expenses: 6000}
+      unrelated: {members: [other], eitc_phase_in_rate: 0.34}
+    households:
+      home: {members: [parent, child], state_code: NY, in_nyc: true}
+      elsewhere: {members: [other], state_code: CA}
+  output:
+    # 3,618 - 15.98% x 15,480 = 1,144.296 < 2,380. NY uses 34% x 8,000.
+    ny_eitc: [816, 0]
+    ny_supplemental_eitc: [204, 0]
+    nyc_eitc: [136, 0]
+
+- name: 2021 lower prior credit beside another return entering eitc_phase_out_start
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: {2019: 35000, 2021: 13000}, dependent_care_employer_benefits: 6000}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 35}
+    tax_units:
+      family: {members: [parent, child], dependent_care_assistance_qualified_expenses: 6000}
+      unrelated: {members: [other], eitc_phase_out_start: 19520}
+    households:
+      home: {members: [parent, child], state_code: NY, in_nyc: true}
+      elsewhere: {members: [other], state_code: CA}
+  output:
+    # 3,618 - 15.98% x 15,480 = 1,144.296 < 2,380. NY uses 34% x 8,000.
+    ny_eitc: [816, 0]
+    ny_supplemental_eitc: [204, 0]
+    nyc_eitc: [136, 0]

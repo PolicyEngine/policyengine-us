@@ -19,6 +19,9 @@ from policyengine_us.tools.per_capita_uprating import DERIVED_FROM, per_capita_p
 EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.employment_income")
 SELF_EMPLOYMENT = per_capita_path("calibration.gov.irs.soi.self_employment_income")
 CAPITAL_GAINS = per_capita_path("calibration.gov.irs.soi.long_term_capital_gains")
+SHORT_TERM_CAPITAL_GAINS = per_capita_path(
+    "calibration.gov.irs.soi.short_term_capital_gains"
+)
 ALIMONY = per_capita_path("calibration.gov.irs.soi.alimony_income")
 UNEMPLOYMENT = per_capita_path("calibration.gov.irs.soi.unemployment_compensation")
 DEFAULT = per_capita_path("calibration.gov.cbo.income_by_source.adjusted_gross_income")
@@ -56,11 +59,18 @@ EXPECTED = {
     "disability_benefits": EMPLOYMENT,
     "tax_exempt_disability_benefits": EMPLOYMENT,
     "disability_benefits_before_minimum_retirement_age": EMPLOYMENT,
+    "disability_benefits_from_federal_plan": EMPLOYMENT,
+    "disability_benefits_from_state_or_local_plan": EMPLOYMENT,
+    "disability_benefits_from_military_plan": EMPLOYMENT,
     "self_employed_pension_contributions_desired": SELF_EMPLOYMENT,
     "self_employment_income_without_material_participation": SELF_EMPLOYMENT,
     # Components of capital gains.
     "long_term_capital_gains_on_collectibles": CAPITAL_GAINS,
     "long_term_capital_loss_carryover": CAPITAL_GAINS,
+    "own_long_term_capital_loss_carryover": CAPITAL_GAINS,
+    "estate_or_trust_long_term_capital_loss_carryover": CAPITAL_GAINS,
+    "own_short_term_capital_loss_carryover": SHORT_TERM_CAPITAL_GAINS,
+    "estate_or_trust_short_term_capital_loss_carryover": SHORT_TERM_CAPITAL_GAINS,
     "collectibles_gain_or_loss": CAPITAL_GAINS,
     "section_1202_gain": CAPITAL_GAINS,
     "unrecaptured_section_1250_gain_before_losses": CAPITAL_GAINS,
@@ -87,6 +97,9 @@ EXPECTED = {
     "other_health_insurance_premiums": ESI,
     # Premiums for plans bought directly.
     "health_insurance_premiums": DIRECT_PURCHASE,
+    # The part of those premiums that an S corporation pays, plus any long-term
+    # care insurance premiums it pays.
+    "s_corp_shareholder_health_insurance_premiums": DIRECT_PURCHASE,
     # Long-term care insurance premiums, whose deductible limits follow
     # medical care prices.
     "long_term_health_insurance_premiums": MEDICAL_CPI,

@@ -121,7 +121,7 @@
     ut_fep_gross_income_eligible: true
     ut_fep_net_income_eligible: true
     ut_fep_countable_income: 371.80
-    ut_fep: 159.20
+    ut_fep: 159
 
 - name: One cent over the two-person gross ceiling
   period: 2026-01

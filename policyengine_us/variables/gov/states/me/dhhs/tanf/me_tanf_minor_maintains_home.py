@@ -3,8 +3,13 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     PARENT_AGE_GAP,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as SMALLEST_AGE_GAP,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
+    possible_parent,
 )
 
 
@@ -16,9 +21,12 @@ class me_tanf_minor_maintains_home(Variable):
         "Whether a person under 18 who lives without any adult is a parent of "
         "another SPM unit member, or is pregnant and alone in the SPM unit. "
         "own_children_in_household, is_parent and the parent ids say who is a "
-        "parent. For a child without a parent id, so does an age at least 15 "
-        "years above the child's. A brother or sister that much older counts as "
-        "the parent unless the child's parent ids are entered."
+        "parent. When the only parent ID of a child at least 12 years younger "
+        "names someone living elsewhere, a minor who reports a child counts as "
+        "the other parent. "
+        "A sibling who reports no child needs no entry to be left out. "
+        "When the child has no parent IDs, anyone at least 15 years older "
+        "counts as a parent, including a brother or sister."
     )
     definition_period = YEAR
     reference = (
@@ -36,9 +44,25 @@ class me_tanf_minor_maintains_home(Variable):
 
         everyone = np.ones(person.count, dtype=bool)
         entered_parent = is_parent_of_child_in_spm_unit(person, period, everyone)
-        # The age gap isn't Maine's rule. It stands in for a missing entry.
         unit = person.spm_unit
-        unnamed_child_age = where(has_parent_ids(person, period), np.inf, age)
+        # A blank or repeated ID leaves room for a second parent. Siblings
+        # can share these entries, so require a separate report of a child.
+        id_1 = person("parent_1_id", period)
+        id_2 = person("parent_2_id", period)
+        first, second = co_resident_parent_indices(person, period)
+        has_ids = has_parent_ids(person, period)
+        one_absent_parent = (
+            has_ids
+            & ((id_1 == 0) | (id_2 == 0) | (id_1 == id_2))
+            & (first < 0)
+            & (second < 0)
+        )
+        youngest = unit.min(where(one_absent_parent, age, np.inf))
+        entered_parent = entered_parent | (
+            possible_parent(person, period) & (age - youngest >= SMALLEST_AGE_GAP)
+        )
+        # The age gap isn't Maine's rule. It stands in for a missing entry.
+        unnamed_child_age = where(has_ids, np.inf, age)
         parent_by_age = age - unit.min(unnamed_child_age) >= PARENT_AGE_GAP
 
         # Section E(2)(b): a pregnant person without a child gets an adult-only

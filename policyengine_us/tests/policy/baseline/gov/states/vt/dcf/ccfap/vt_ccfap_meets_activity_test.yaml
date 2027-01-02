@@ -477,3 +477,211 @@
     # With no share on $30,000, $495 x 52 / 12 = $2,145.
     vt_ccfap_meets_activity_test: true
     vt_ccfap: 2_145
+
+- name: Separate filers need care for different children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      other: {age: 31, own_children_in_household: 1}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # Only the infant receives $495 x 52 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: An idle filer whose child stays home cannot block infant care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      other: {age: 31, own_children_in_household: 1}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # Only the infant receives $495 x 52 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: A second linked parent can provide care across returns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, person_id: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 31, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # One of two linked parents lacks a service need.
+    vt_child_care_subsidies: 0
+
+- name: Approved activity covers the second linked parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, person_id: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 31, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0, meets_ccdf_activity_test: true}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # Only the infant receives $495 x 52 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: Linked teen parent reports is_in_secondary_school as true
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 30_000}
+      parent: {age: 17, person_id: 1, is_in_secondary_school: true}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+    spm_units:
+      unit0: {members: [grandmother, parent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [grandmother, parent, infant], state_code: VT}
+  output:
+    # Reported attendance qualifies for $495 x 52. Age alone is insufficient.
+    vt_child_care_subsidies: 25_740
+
+- name: Linked teen parent reports is_in_k12_school as true
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 30_000}
+      parent: {age: 17, person_id: 1, is_in_k12_school: true}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+    spm_units:
+      unit0: {members: [grandmother, parent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [grandmother, parent, infant], state_code: VT}
+  output:
+    # Reported attendance qualifies for $495 x 52. Age alone is insufficient.
+    vt_child_care_subsidies: 25_740
+
+- name: Linked teen parent reports is_in_secondary_school as false
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 30_000}
+      parent: {age: 17, person_id: 1, is_in_secondary_school: false}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+    spm_units:
+      unit0: {members: [grandmother, parent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [grandmother, parent, infant], state_code: VT}
+  output:
+    # Reported attendance qualifies for $495 x 52. Age alone is insufficient.
+    vt_child_care_subsidies: 0
+
+- name: Grandparent claiming the infant reports NOT_PRIMARY_CARETAKER
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      grandparent: {age: 60, vt_ccfap_primary_caretaker_status: NOT_PRIMARY_CARETAKER}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [grandparent, infant]}
+    spm_units:
+      unit0: {members: [worker, grandparent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, grandparent, infant], state_code: VT}
+  output:
+    # The working parent qualifies for $495 x 52 unless the idle claimant is responsible.
+    vt_child_care_subsidies: 25_740
+
+- name: Grandparent claiming the infant reports PRIMARY_CARETAKER
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      grandparent: {age: 60, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [grandparent, infant]}
+    spm_units:
+      unit0: {members: [worker, grandparent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, grandparent, infant], state_code: VT}
+  output:
+    # The working parent qualifies for $495 x 52 unless the idle claimant is responsible.
+    vt_child_care_subsidies: 0
+
+- name: Worker turns 18 in February with confirmed responsibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 18, monthly_age: {"2026-01": 17}, employment_income: 30_000, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      claimant: {age: 45}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [claimant, infant]}
+    spm_units:
+      unit0: {members: [worker, infant], spm_unit_assets: 0}
+      unit1: {members: [claimant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant], state_code: VT}
+      unit1: {members: [claimant], state_code: VT}
+  output:
+    # $495 x 52 / 12 = $2,145 for 12 confirmed months or 11 adult months.
+    vt_child_care_subsidies: [25_740, 0]
+
+- name: Worker turns 18 in February without relationship evidence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 18, monthly_age: {"2026-01": 17}, employment_income: 30_000}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      claimant: {age: 45}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [claimant, infant]}
+    spm_units:
+      unit0: {members: [worker, infant], spm_unit_assets: 0}
+      unit1: {members: [claimant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant], state_code: VT}
+      unit1: {members: [claimant], state_code: VT}
+  output:
+    # $495 x 52 / 12 = $2,145 for 12 confirmed months or 11 adult months.
+    vt_child_care_subsidies: [23_595, 0]

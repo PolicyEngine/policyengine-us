@@ -1,4 +1,26 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import claim_start_dates
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_dates,
+)
+
+
+def open_claim_payments(person, period):
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    paid = person("unemployment_insurance_benefits_already_paid", period)
+    return where(days < 0, paid, -1)
+
+
+def read_for_known_balance(person, period, parameters, earliest, read):
+    # A missing payment history retains the annual estimate. An explicit
+    # zero identifies an open claim with its entire balance remaining.
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    if not days.size:
+        return read(parameters(period))
+    dated = where(open_claim_payments(person, period) >= 0, days, max_(days, 0))
+    dates = claim_start_dates(dated, period)
+    dates = np.where(dated < 0, np.maximum(dates, np.datetime64(earliest)), dates)
+    return read_at_dates(dates, parameters, read)
 
 
 class unemployment_insurance_benefits_already_paid(Variable):
@@ -20,8 +42,8 @@ class unemployment_insurance_benefits_already_paid(Variable):
         "of the start day; later weeks belong to a new claim. A value set for one "
         "year does not carry over to later years. A direct input that "
         "PolicyEngine cannot derive from annual data. Alaska uses it for "
-        "first and repeat claims (see ak_ui). New Jersey uses it for a claim "
-        "that began in the previous year (see nj_ui)."
+        "first and repeat claims (see ak_ui). New Jersey, South Dakota and Utah use "
+        "it for a claim that began in the previous year (see nj_ui, sd_ui and ut_ui)."
     )
     unit = USD
     definition_period = YEAR

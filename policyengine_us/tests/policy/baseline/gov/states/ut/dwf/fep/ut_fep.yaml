@@ -101,8 +101,8 @@
     ut_fep_demographic_eligible: true
     tanf_gross_earned_income: 400.50
   output:
-    # $531 - ($400.50 - $100) / 2 = $380.75.
-    ut_fep: 380.75
+    # $531 - ($400.50 - $100) / 2 = $380.75, so DWS 610-3 pays $380.
+    ut_fep: 380
 
 - name: Utah TANF - family of 3 with a payment each month before
   period: 2023

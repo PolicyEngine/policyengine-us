@@ -1,21 +1,33 @@
 description: Georgia provides this cooling payment by income level under the Low Income Home Energy Assistance Program.
 # The matrices print one cooling amount per income level for every main heating
-# fuel. FY2027 has no posted matrix; the FY2027 plan keeps the $400 minimum and $500
-# maximum, so the FY2026 amounts carry forward.
+# fuel.
 lower_income:
-  2024-10-01: 500
+  2020-10-01: 400
+  2021-10-01: 450
+  2023-10-01: 500
 higher_income:
-  2024-10-01: 400
+  2020-10-01: 350
+  2023-10-01: 400
 metadata:
   unit: currency-USD
   period: year
   label: Georgia LIHEAP cooling payment by income level
   propagate_metadata_to_children: true
   reference:
+    - title: Georgia FY2021 LIHEAP State Plan, sections 2.5 and 2.6
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/GA_Plan_2021.pdf#page=9
+    - title: Georgia FY2022 LIHEAP Eligibility Guidelines and Payment Assistance Schedule
+      href: https://dfcs.georgia.gov/document/document/fy-22-liheap-cooling-eligibility-guidelinesdocx/download
+    - title: Georgia FY2023 LIHEAP Heating and Cooling Eligibility Guidelines and Payment Assistance Schedule
+      href: https://liheapch.acf.gov/docs/2023/benefits-matricies/GA_BenefitMatrix_2023.pdf
+    - title: Georgia Benefit Matrix, FY2024 income guidelines
+      href: https://liheapch.acf.gov/docs/2024/benefits-matricies/GA_BenefitMatrix_2024.pdf
     - title: Georgia Benefit Matrix, FY2025 income guidelines, step 2 (cooling benefit, Level I and Level II)
       href: https://liheapch.acf.gov/docs/2025/benefits-matricies/GA_BenefitMatrix_2025.pdf
     - title: Georgia Benefit Matrix, FY2026 income guidelines, step 2 (cooling benefit, Level I and Level II)
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/GA_BenefitMatrix_Heat-Cool_2026.pdf
+    - title: Georgia Benefit Matrix, FY2027 income guidelines, MATRIX sheet step 2 (cooling benefit, Level I and Level II)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx
     - title: Georgia FY2025 LIHEAP State Plan, section 3.6
       href: https://liheapch.acf.gov/docs/2025/state-plans/GA_Plan_2025.pdf#page=11
     - title: Georgia FY2026 LIHEAP State Plan, section 3.6

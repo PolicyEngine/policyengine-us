@@ -1,4 +1,66 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income import (
+    annual_income_in_cents,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    magi_dependents,
+)
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+
+def _entries(population, name, year):
+    """Read this year's original rows before Core fills omissions with zero."""
+    sim = population.simulation
+    if not has_input_for_period(sim, name, year):
+        return None
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    values = []
+    for row in (situation or {}).get(population.entity.plural, {}).values():
+        value = row.get(name)
+        # The US builder moves entered wages to the pre-response variable.
+        if name == "employment_income_before_lsr" and value is None:
+            value = row.get("employment_income")
+        if isinstance(value, dict):
+            value = value.get(str(year), value.get(year.start.year))
+        values.append(value)
+    # A full-array set_input need not appear in the original situation.
+    if not any(value is not None for value in values):
+        return population(name, year)
+    return np.resize(np.asarray(values, dtype=np.float64), population.count)
+
+
+def _source_cents(amounts, entries, year):
+    cents = annual_income_in_cents(amounts, year)
+    if entries is None:
+        return cents
+    # At large incomes adjacent cents can share one float32 value. Use
+    # the original entry only where it reproduces the stored amount.
+    matches = entries.astype(amounts.dtype) == amounts
+    return where(matches, annual_income_in_cents(entries, year), cents)
+
+
+def _magi_cents(tax_unit, year):
+    income = tax_unit("medicaid_magi", year)
+    entries = _entries(tax_unit, "medicaid_magi", year)
+    cents = _source_cents(income, entries, year)
+    entered = tax_unit.filled_array(False) if entries is None else ~np.isnan(entries)
+    if entered.all():
+        return cents
+
+    # Recover each earner's cents before combining them. Only use the
+    # breakdown when it accounts for the return, including MAGI adjustments.
+    person = tax_unit.members
+    included = ~magi_dependents(person, year) | person(
+        "medicaid_person_is_required_to_file", year
+    )
+    amounts = person("medicaid_magi_person", year) * included
+    total = tax_unit.sum(amounts.astype(np.float64))
+    wages = _entries(person, "employment_income_before_lsr", year)
+    member_cents = tax_unit.sum(_source_cents(amounts, wages, year))
+    matches = total.astype(income.dtype) == income
+    return where(~entered & matches, max_(0, member_cents), cents)
 
 
 class ga_chip_premium(Variable):
@@ -42,21 +104,32 @@ class ga_chip_premium(Variable):
             & ~person("is_american_indian_or_alaska_native_for_chip", year)
         )
         n_chip_children = tax_unit.sum(charged_child)
-        income_level = tax_unit("tax_unit_medicaid_income_level", year)
+        name = "tax_unit_medicaid_income_level"
+        entries = _entries(tax_unit, name, year)
+        entered = (
+            tax_unit.filled_array(False) if entries is None else ~np.isnan(entries)
+        )
+        income_level = tax_unit(name, year)
+        if not entered.all():
+            income_cents = _magi_cents(tax_unit, year)
+            size = tax_unit("tax_unit_size", year) + add(
+                tax_unit, year, ["current_pregnancies"]
+            )
+            state_group = tax_unit.household("state_group_str", year)
+            guideline = fpg(size, state_group, year, parameters).astype(np.float64)
 
         def calc_premium(scale):
-            # Manual 2194's premium tiers include their lower FPL thresholds.
-            # Core stores the income ratio as float32, but the scale compares
-            # it with float64 thresholds. Restore the exact threshold only
-            # when its representation matches the stored ratio, so ratios
-            # genuinely below a threshold remain in the preceding tier.
-            bracket_income = income_level.astype(np.float64)
+            # A lower income can have the same stored ratio as the cutoff.
+            # Match stored thresholds only for directly entered ratios.
+            bracket_income = where(entered, income_level.astype(np.float64), -np.inf)
             for threshold in scale.thresholds:
-                bracket_income = where(
-                    income_level == np.asarray(threshold, dtype=income_level.dtype),
-                    threshold,
-                    bracket_income,
-                )
+                if not np.isfinite(threshold):
+                    continue
+                exact = income_level == np.asarray(threshold, dtype=income_level.dtype)
+                if not entered.all():
+                    cutoff = np.rint(guideline * threshold * 100)
+                    exact = where(entered, exact, income_cents >= cutoff)
+                bracket_income = where(exact, threshold, bracket_income)
             return scale.calc(bracket_income)
 
         per_child = calc_premium(p.per_child)

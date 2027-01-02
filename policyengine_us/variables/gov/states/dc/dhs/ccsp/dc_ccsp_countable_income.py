@@ -9,6 +9,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
+    linked_child_count,
 )
 
 # A named parent and another adult this many years apart aren't taken for the
@@ -22,39 +23,76 @@ def current_family_rules(period):
 
 
 def family_members(spm_unit, period):
-    """Manual §2.5.5 includes children at home and their resident parents."""
+    """Determine the applicant's family under manual §2.5.5.
+
+    A child whom an ID links to another adult at home and whom no applicant
+    claims belongs to that adult's family.
+    An adult whose income counts brings their own children at home.
+    """
     person = spm_unit.members
     if not current_family_rules(period):
         return np.ones(person.count, dtype=bool)
+    year = period.this_year
     caregiver = person("dc_ccsp_caregiver", period)
     settled, _ = caregiver_matches(person, period, caregiver)
-    child = person("is_child", period.this_year) | person(
-        "is_tax_unit_dependent", period
-    )
+    dependent = person("is_tax_unit_dependent", period)
+    child = person("is_child", year) | dependent
+    # The parents of the children in care, and an adult who may be the parent
+    # that a child in care leaves blank.
+    applicants = caregiver | _spouse_of(person, period, caregiver)
+    possible = _may_be_the_unnamed_parent(person, period, child | applicants)
+    applicants = applicants | possible | _spouse_of(person, period, possible)
+
     unit = spm_unit.members_entity_id
-    parents = caregiver.copy()
-    for parent in co_resident_parent_indices(person, period):
-        named = child & (parent >= 0) & (unit[parent] == unit)
-        parents[parent[named]] = True
-    # A count may belong to a child outside care. Do not drop that parent
-    # just because only the attending child's caregivers decide activity.
+    links = [
+        (parent, child & (parent >= 0) & (unit[parent] == unit))
+        for parent in co_resident_parent_indices(person, period)
+    ]
+    named = np.zeros(person.count, dtype=bool)
+    theirs = np.zeros(person.count, dtype=bool)
+    for parent, linked in links:
+        named = named | linked
+        theirs = theirs | (linked & applicants[parent])
+    # Section 2.5.5 leaves out children "who are living at the same address but
+    # are not dependents of the applicant". A parent ID has to show it.
+    filer = person("is_tax_unit_head_or_spouse", period)
+    claimed = dependent & person.tax_unit.any(applicants & filer)
+    child = child & (applicants | theirs | claimed | ~named)
+
+    parents = applicants.copy()
+    for parent, linked in links:
+        parents[parent[linked & child]] = True
+    # A count may belong to a child outside care whom no ID explains. Do not
+    # drop that parent just because only the attending child's caregivers
+    # decide activity.
     outside = child & ~children_in_care(person, period)
-    has_children = person("own_children_in_household", period.this_year) > 0
-    partner = person("is_unmarried_partner_of_household_head", period.this_year)
-    parents |= has_children & (partner | person.spm_unit.any(outside))
-    members = child | parents | _spouse_of(person, period, parents)
-    unnamed = _may_be_the_unnamed_parent(person, period, members)
-    return ~settled | person.spm_unit.any(unnamed) | members
+    unexplained = person("own_children_in_household", year) > linked_child_count(
+        person, period
+    )
+    partner = person("is_unmarried_partner_of_household_head", year)
+    parents |= unexplained & (partner | person.spm_unit.any(outside))
+    # Whoever's income counts brings the own children at home, and those
+    # bring their other resident parent.
+    while True:
+        adults = parents | _spouse_of(person, period, parents)
+        added = np.zeros(person.count, dtype=bool)
+        for parent, linked in links:
+            added |= linked & adults[parent] & ~child
+        if not added.any():
+            return ~settled | child | adults
+        child = child | added
+        for parent, linked in links:
+            parents[parent[linked & added]] = True
 
 
 def _may_be_the_unnamed_parent(person, period, members):
     """Adults who may be the second parent of a child who names only one.
 
     The same entries describe a couple with a common child and a parent whose
-    partner isn't the other parent. So the whole unit counts until an entry
-    tells: the child's second parent ID, also one that names somebody who
-    lives elsewhere, or parent IDs that make the two adults parent and child
-    or siblings.
+    partner isn't the other parent. So that adult counts, with spouse and
+    children, until an entry tells: the child's second parent ID, also one
+    that names somebody who lives elsewhere, or parent IDs that make the
+    two adults parent and child or siblings.
     """
     year = period.this_year
     child = children_in_care(person, period)
@@ -94,16 +132,24 @@ def _may_be_the_unnamed_parent(person, period, members):
     return result
 
 
-def annual_family_income(spm_unit, period, members, sources):
+def annual_family_cents(spm_unit, period, members, sources):
     # Restore cents before summing. A float32 monthly total can put the
     # family on the wrong side of a limit even when each entry is exact.
     person = spm_unit.members
     cents = np.zeros(person.count, dtype=np.float64)
     for source in sources:
-        monthly = has_input_for_period(person.simulation, source, period)
-        amount = person(source, period if monthly else period.this_year)
-        cents += np.rint(amount.astype(np.float64) * 100) * (12 if monthly else 1)
-    return spm_unit.sum(where(members, cents, 0)) / 100
+        annual = person(source, period.this_year).astype(np.float64)
+        amount = np.rint(annual * 100)
+        if has_input_for_period(person.simulation, source, period):
+            # A monthly array can contain padding for annual entries.
+            monthly = person(source, period).astype(np.float64)
+            amount = where(monthly != 0, np.rint(monthly * 100) * 12, amount)
+        cents += amount
+    return spm_unit.sum(where(members, cents, 0))
+
+
+def annual_family_income(spm_unit, period, members, sources):
+    return annual_family_cents(spm_unit, period, members, sources) / 100
 
 
 def adjusted_standards(spm_unit, period, parameters):
@@ -129,12 +175,36 @@ def adjusted_standards(spm_unit, period, parameters):
 
 def fee_ratio(person, period, parameters):
     unit = person.spm_unit.reference_entity
-    ratio = unit("dc_ccsp_countable_income", period) / unit("spm_unit_fpg", period)
-    standards = adjusted_standards(unit, period, parameters)
-    if standards is not None:
-        changed, annual, guideline, _ = standards
-        ratio = where(changed, annual / guideline, ratio)
-    return unit.project(ratio)
+    if not current_family_rules(period):
+        income = unit("dc_ccsp_countable_income", period)
+        return unit.project(income / unit("spm_unit_fpg", period))
+
+    year = period.this_year
+    members = family_members(unit, period)
+    guideline = unit("spm_unit_fpg", year)
+    changed = unit.any(~members)
+    if changed.any():
+        group = unit.household("state_group_str", year)
+        adjusted = fpg(unit.sum(members), group, year, parameters)
+        guideline = where(changed, adjusted, guideline)
+
+    sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
+    cents = annual_family_cents(unit, period, members, sources)
+    if has_input_for_period(unit.simulation, "dc_ccsp_countable_income", period):
+        monthly = unit("dc_ccsp_countable_income", period).astype(np.float64)
+        cents = where(monthly != 0, np.rint(monthly * 100) * 12, cents)
+
+    # The scale prints the top income of each row, 150% of the guideline for
+    # the last row without a fee. A cent more belongs to the next row, so
+    # round the percentage up.
+    guideline_cents = np.rint(guideline.astype(np.float64) * 100)
+    percent = -np.floor_divide(
+        -100 * cents,
+        guideline_cents,
+        out=np.zeros_like(guideline_cents),
+        where=guideline_cents > 0,
+    )
+    return unit.project(percent / 100)
 
 
 class dc_ccsp_countable_income(Variable):

@@ -631,7 +631,7 @@
     # ($4,000 - $1,000) x 68% + $304 versus ($4,000 - $1,600) x 63% + $225.
     mn_homestead_credit_refund: [2_344, 1_737, 2_344]
 
-- name: A 2024 claimant counts Worksheet 5 income but still uses taxes paid
+- name: A 2024 claimant counts Worksheet 5 income but a zero payable bill prevents a refund
   period: 2024
   input:
     state_code: MN
@@ -642,11 +642,11 @@
     mn_homestead_credit_refund_co_occupant_income: 30_000
   output:
     # Minn. Stat. § 290A.05(a) includes the nondependent adult child's
-    # $30,000 once, bringing $50,000 to $80,000. The $0 bill is ignored.
+    # $30,000 once, bringing $50,000 to $80,000.
     mn_homestead_credit_refund_household_income: 80_000
-    # 2024 schedule: ($4,000 - 2% of $80,000) x 63% = $1,512 instead
-    # of ($4,000 - 2% of $50,000) x 68% = $2,040.
-    mn_homestead_credit_refund: 1_512
+    # Despite $4,000 paid, $0 payable fails the positive-tax test, so refund = $0.
+    mn_homestead_credit_refund_eligible: false
+    mn_homestead_credit_refund: 0
 
 - name: A blank Worksheet 5 leaves 2024 household income unchanged
   period: 2024
@@ -658,8 +658,9 @@
     mn_special_refund_current_property_taxes: 0
   output:
     mn_homestead_credit_refund_household_income: 50_000
-    # ($4,000 - 2% of $50,000) x 68%.
-    mn_homestead_credit_refund: 2_040
+    # Despite $4,000 paid, $0 payable fails the positive-tax test, so refund = $0.
+    mn_homestead_credit_refund_eligible: false
+    mn_homestead_credit_refund: 0
 
 - name: An explicit zero on Worksheet 5 matches a blank in 2024
   period: 2024
@@ -672,7 +673,9 @@
     mn_homestead_credit_refund_co_occupant_income: 0
   output:
     mn_homestead_credit_refund_household_income: 50_000
-    mn_homestead_credit_refund: 2_040
+    # Despite $4,000 paid, $0 payable fails the positive-tax test, so refund = $0.
+    mn_homestead_credit_refund_eligible: false
+    mn_homestead_credit_refund: 0
 
 - name: Home-use cents on either side of the half dollar select the correct 2025 band
   period: 2025
@@ -762,3 +765,119 @@
   output:
     mn_homestead_credit_refund_property_taxes: 4_000
     mn_homestead_credit_refund: 1_737
+
+- name: Each 2023 owner uses their own qualified bill, home share or paid fallback
+  period: 2023
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    age: [34, 34, 34, 34, 34, 34]
+    employment_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+    real_estate_taxes: [4_000, 0, 4_000, 4_000, 4_000, 4_000]
+    mn_homestead_credit_refund_co_occupant_income: [30_000, 30_000, 30_000, 30_000, 30_000, 30_000]
+    mn_homestead_credit_refund_qualified_property_taxes: [5_200, 5_200, -1, 0, -1, -1]
+    mn_special_refund_current_property_taxes: [-1, -1, 6_500, 6_500, -1, 5_200]
+    mn_special_refund_current_home_use_fraction: [-1, -1, 0.8, 0.8, -1, -1]
+  output:
+    # §§ 290A.03 subd. 13 and 290A.05(a): $6,500 x 80% = $5,200.
+    # Qualified zero overrides that bill. Only two missing bills use taxes paid.
+    mn_homestead_credit_refund_household_income: [80_000, 80_000, 80_000, 80_000, 80_000, 80_000]
+    mn_homestead_credit_refund_property_taxes: [5_200, 5_200, 5_200, 0, 4_000, 5_200]
+    mn_homestead_credit_refund_eligible: [true, true, true, false, true, true]
+    # § 290A.04: 63% of ($5,200 or $4,000 less 2% of $80,000).
+    mn_homestead_credit_refund: [2_268, 2_268, 2_268, 0, 1_512, 2_268]
+
+- name: A 2023 owner with only a current statement uses the home portion
+  period: 2023
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_homestead_credit_refund_co_occupant_income: 30_000
+    mn_special_refund_current_property_taxes: 6_500
+    mn_special_refund_current_home_use_fraction: 0.8
+  output:
+    mn_homestead_credit_refund_eligible: true
+    mn_homestead_credit_refund: 2_268
+
+- name: A 2023 owner omitting both bills uses taxes paid with Worksheet 5
+  period: 2023
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_homestead_credit_refund_co_occupant_income: 30_000
+  output:
+    mn_homestead_credit_refund_eligible: true
+    mn_homestead_credit_refund: 1_512
+
+- name: A 2023 owner omitting both bills and Worksheet 5 uses wages and taxes paid
+  period: 2023
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+  output:
+    mn_homestead_credit_refund_eligible: true
+    # ($4,000 - 2% of $50,000) x 68% = $2,040.
+    mn_homestead_credit_refund: 2_040
+
+- name: Each 2024 owner uses their own qualified bill, home share or paid fallback
+  period: 2024
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    age: [34, 34, 34, 34, 34, 34]
+    employment_income: [50_000, 50_000, 50_000, 50_000, 50_000, 50_000]
+    real_estate_taxes: [4_000, 0, 4_000, 4_000, 4_000, 4_000]
+    mn_homestead_credit_refund_co_occupant_income: [30_000, 30_000, 30_000, 30_000, 30_000, 30_000]
+    mn_homestead_credit_refund_qualified_property_taxes: [5_200, 5_200, -1, 0, -1, -1]
+    mn_special_refund_current_property_taxes: [-1, -1, 6_500, 6_500, -1, 5_200]
+    mn_special_refund_current_home_use_fraction: [-1, -1, 0.8, 0.8, -1, -1]
+  output:
+    # §§ 290A.03 subd. 13 and 290A.05(a): $6,500 x 80% = $5,200.
+    # Qualified zero overrides that bill. Only two missing bills use taxes paid.
+    mn_homestead_credit_refund_household_income: [80_000, 80_000, 80_000, 80_000, 80_000, 80_000]
+    mn_homestead_credit_refund_property_taxes: [5_200, 5_200, 5_200, 0, 4_000, 5_200]
+    mn_homestead_credit_refund_eligible: [true, true, true, false, true, true]
+    # § 290A.04: 63% of ($5,200 or $4,000 less 2% of $80,000).
+    mn_homestead_credit_refund: [2_268, 2_268, 2_268, 0, 1_512, 2_268]
+
+- name: A 2024 owner with only a current statement uses the home portion
+  period: 2024
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_homestead_credit_refund_co_occupant_income: 30_000
+    mn_special_refund_current_property_taxes: 6_500
+    mn_special_refund_current_home_use_fraction: 0.8
+  output:
+    mn_homestead_credit_refund_eligible: true
+    mn_homestead_credit_refund: 2_268
+
+- name: A 2024 owner omitting both bills uses taxes paid with Worksheet 5
+  period: 2024
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_homestead_credit_refund_co_occupant_income: 30_000
+  output:
+    mn_homestead_credit_refund_eligible: true
+    mn_homestead_credit_refund: 1_512
+
+- name: A 2024 owner omitting both bills and Worksheet 5 uses wages and taxes paid
+  period: 2024
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+  output:
+    mn_homestead_credit_refund_eligible: true
+    # ($4,000 - 2% of $50,000) x 68% = $2,040.
+    mn_homestead_credit_refund: 2_040

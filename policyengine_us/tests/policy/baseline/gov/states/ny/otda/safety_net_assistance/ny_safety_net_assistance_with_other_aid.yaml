@@ -4,6 +4,9 @@
 # Six months at $789 give $4,734. Nine months at $994 and $87 give
 # $8,946 and $783. A declined benefit stays unpaid after the switch.
 # HUD subtracts 30% of ($9,468 - 2 × $500) from $12,000.
+# New York County's waiver of the SNAP time limit ends on February 28, 2026.
+# March to May are the three countable months (7 CFR 273.24(b)), so an adult
+# under the limit is in the SNAP unit through May: 5 × $298 for one adult.
 
 - name: Parent and two children with receipt omitted
   period: 2026
@@ -385,7 +388,7 @@
       adult: {members: [adult0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
     ny_safety_net_assistance_for_benefits: 4776
-    household_net_income: 5435
+    household_net_income: 6329
     hud_countable_unearned_income: 4776
     ny_household_gross_income: 4776
 
@@ -405,7 +408,7 @@
       adultOff: {members: [adultOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
     ny_safety_net_assistance_for_benefits: 4776
-    household_net_income: 5435
+    household_net_income: 6329
     hud_countable_unearned_income: 4776
     ny_household_gross_income: 4776
 
@@ -849,8 +852,8 @@
       coupleOff: {household_net_income: 26791.2}
       older: {household_net_income: 9090}
       olderOff: {household_net_income: 9090}
-      adult: {household_net_income: 5435}
-      adultOff: {household_net_income: 5435}
+      adult: {household_net_income: 6329}
+      adultOff: {household_net_income: 6329}
     people:
       older0: {ssi: 0, ny_ssp: 0}
       olderOff0: {ssi: 0, ny_ssp: 0}
@@ -880,6 +883,8 @@
 
 # SSL §§ 158–159. Only the named spouse loses 12 × ($994 + $23).
 # SNAP rises by $183 at the larger grant, reducing the net loss to $12,021.
+# SNAP covers both spouses through May and the older one after that:
+# 5 × $546 + 4 × $298 + 3 × $306 = $4,840 without a deduction for income.
 - name: Older spouse names the $398 monthly payment
   period: 2026
   absolute_error_margin: 0.005
@@ -898,7 +903,7 @@
     ny_safety_net_assistance_for_benefits: 4776
     ssi: [0, 0]
     ny_ssp: [0, 0]
-    household_net_income: 10299
+    household_net_income: 11043
 
 - name: Older spouse names the $541 payment using the benefits source
   period: 2026
@@ -914,8 +919,8 @@
     ny_safety_net_assistance_for_benefits: 6492
     ssi: [0, 0]
     ny_ssp: [0, 0]
-    snap: 4096
-    household_net_income: 12015
+    snap: 4840
+    household_net_income: 12759
 
 - name: Neither the $541 payment nor the receipt flag names a spouse
   period: 2026
@@ -931,8 +936,8 @@
     ny_safety_net_assistance_for_benefits: 6492
     ssi: [11928, 0]
     ny_ssp: [276, 0]
-    snap: 3913
-    household_net_income: 24036
+    snap: 4657
+    household_net_income: 24780
 
 # $25,913.60 less the same $12,204.
 - name: Named older parent and a child
@@ -949,7 +954,9 @@
     ny_ssp: [0, 0]
     household_net_income: 13709.60
 
-# $15,640.77 less $6,888 Family Assistance plus $2,852 more SNAP.
+# $16,786.77 less $6,888 Family Assistance plus $2,495 more SNAP. SNAP covers
+# both spouses through May and the pregnant one after that:
+# 5 × $546 + 4 × ($298 - $15) + 3 × ($306 - $11) = $4,747.
 - name: Named pregnant spouse before the first child arrives
   period: 2026
   absolute_error_margin: 0.005
@@ -961,8 +968,8 @@
   output:
     ny_safety_net_assistance_for_benefits: 6492
     tanf: 0
-    snap: 3958
-    household_net_income: 11604.77
+    snap: 4747
+    household_net_income: 12393.77
 
 - name: A pregnant adult dependent does not make either parent a caretaker
   period: 2026
@@ -1115,4 +1122,4 @@
     ny_safety_net_assistance_for_benefits: [6492, 6492]
     ssi: [0, 0, 11928, 0]
     ny_ssp: [0, 0, 276, 0]
-    household_net_income: [12015, 24036]
+    household_net_income: [12759, 24780]

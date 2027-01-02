@@ -20,7 +20,10 @@ class federal_scholarship_qualified_contributions_eligible(Variable):
         cash = person("resolved_charitable_cash_donations_50_pct", period)
         filing_status = person.tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
-        filer = person("is_tax_unit_head", period) | (
-            joint & person("is_tax_unit_spouse", period)
+        sole_filer = person.tax_unit.nb_persons() == 1
+        filer = (
+            sole_filer
+            | person("is_tax_unit_head", period)
+            | (joint & person("is_tax_unit_spouse", period))
         )
         return where(filer, min_(max_(qualified, 0), max_(cash, 0)), 0)

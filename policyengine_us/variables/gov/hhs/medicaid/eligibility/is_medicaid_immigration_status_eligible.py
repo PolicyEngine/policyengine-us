@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    yearly_federal_medicaid_immigration_status_eligible,
+)
 
 
 class is_medicaid_immigration_status_eligible(Variable):
@@ -24,8 +27,8 @@ class is_medicaid_immigration_status_eligible(Variable):
         immigration_status = person("immigration_status", period)
         # The federal test: citizens, qualified noncitizens exempt from or past the
         # five-year bar, and the lawfully residing option in 42 USC 1396b(v)(4).
-        federally_eligible = person(
-            "is_federal_medicaid_immigration_status_eligible", period
+        federally_eligible = yearly_federal_medicaid_immigration_status_eligible(
+            person, period, parameters
         )
 
         # Special handling for undocumented immigrants in states that cover

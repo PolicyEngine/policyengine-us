@@ -73,6 +73,8 @@ metadata:
     href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-32.pdf#page=3
   - title: West Virginia Income Maintenance Manual, Chapter 4, Appendix B (effective October 1, 2026)
     href: https://bfa.wv.gov/media/40020/download?inline#page=403
+  - title: New Hampshire He-W 700, Appendix B (effective October 1, 2026)
+    href: https://gc.nh.gov/rules/state_agencies/he-w700.html
 AK_C:
   2010-01-01: 0
   2017-10-01: 100
@@ -420,6 +422,7 @@ NH:
   2023-10-01: 204
   2024-10-01: 211
   2025-10-01: 217
+  2026-10-01: 225
 NJ:
   2010-01-01: 0
   2018-10-01: 0

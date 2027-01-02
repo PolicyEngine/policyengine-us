@@ -31,25 +31,26 @@ def caretaker_relationship(person, period, federal_limit):
     year = period.this_year
     unit = person.spm_unit.reference_entity.members_entity_id
     with_parent = np.zeros(person.count, dtype=bool)
+    linked_parent = np.zeros(person.count, dtype=bool)
     parent_in_household = np.zeros(person.count, dtype=bool)
     for parent in co_resident_parent_indices(person, year):
+        linked_parent[parent[parent >= 0]] = True
         parent_in_household |= parent >= 0
         with_parent |= (parent >= 0) & (unit[parent] == unit)
 
     # A known parent or partner is not a presumed child. With no
     # links, two close-in-age adults or teens may be co-parents.
     # Use the household parent-gap convention for an inferred caretaker.
-    partner = person.marital_unit.nb_persons() == 2
-    parent = person("is_parent", year)
     age = person("age_in_month", period)
+    # A shared marital unit alone is weak evidence for a child under 16.
+    partner = (age >= 16) & (person.marital_unit.nb_persons() == 2)
+    own_child = person("own_children_in_household", year) > 0
+    parent = person("is_parent", year) | own_child | linked_parent
     oldest = person.spm_unit.max(age)
     possible_parent = age - person.spm_unit.min(age) >= PARENT_AGE_GAP
     possible_peer = oldest - age < PARENT_AGE_GAP
     ambiguous = possible_parent & possible_peer
     fallback = (age < oldest) & ~partner & ~parent & ~ambiguous
-    # For students beyond the federal child limit, age alone cannot
-    # distinguish a partner from a child. Keep direct parent links first.
-    own_child = person("own_children_in_household", year) > 0
     head = person("is_tax_unit_head", year)
     spouse = person("is_tax_unit_spouse", year)
     dependent = person("is_tax_unit_dependent", year)
@@ -58,16 +59,16 @@ def caretaker_relationship(person, period, federal_limit):
         "is_household_spouse", year
     )
     household_head = person("is_household_head", year)
-    adult_partner = household_partner.copy()
+    partner_of_head = household_head & person.household.any(household_partner)
+    fallback &= ~(household_partner | partner_of_head)
+    # Beyond the federal limit, require additional support and check tax roles.
+    tax_partner = np.zeros(person.count, dtype=bool)
     supported = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         older = (member >= 0) & (age[member] > age)
         same_return = older & (tax_unit[member] == tax_unit)
-        adult_partner |= older & household_head & household_partner[member]
-        adult_partner |= same_return & (
-            (head & spouse[member]) | (spouse & head[member])
-        )
+        tax_partner |= same_return & ((head & spouse[member]) | (spouse & head[member]))
         supported |= same_return & dependent & head[member]
         supported |= older & own_child[member] & (age[member] - age >= PARENT_AGE_GAP)
-    fallback &= (age < federal_limit) | (supported & ~adult_partner & ~own_child)
+    fallback &= (age < federal_limit) | (supported & ~tax_partner)
     return where(parent_in_household, with_parent, fallback)

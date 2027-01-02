@@ -18,6 +18,7 @@ class il_tanf_countable_gross_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         adult = person("il_tanf_adult_in_filing_unit", period)
+        adult = adult & ~person("il_tanf_disability_excluded_parent", period)
         return spm_unit.sum(adult * il_tanf_budgeted_earnings(person, period))
 
 

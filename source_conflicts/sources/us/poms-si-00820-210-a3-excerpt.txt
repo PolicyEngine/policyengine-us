@@ -1,0 +1,7 @@
+Source: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+Retrieved: 2026-11-30 (UTC)
+SHA256 of retrieved HTML: e1bedb2d49702d593dc986656303a3b41ae31ea84bcf6581a520b58e9dd01693
+Extraction: SSA POMS SI 00820.210 A.3, text excerpts.
+
+If Social Security tax is not paid
+the deduction does not apply.

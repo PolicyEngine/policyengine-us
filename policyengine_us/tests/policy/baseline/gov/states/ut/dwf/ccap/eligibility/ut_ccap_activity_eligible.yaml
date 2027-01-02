@@ -944,7 +944,7 @@
   output:
     ut_ccap_activity_eligible: [false, true, true]
 
-- name: Protection begins in August 2026 and applies only to the unit between reviews.
+- name: Protection begins in April 2026 and applies only to the unit between reviews.
   period: 2026-08
   input:
     people:
@@ -971,7 +971,8 @@
       home: {members: [parent, child], state_code: {2026: UT}}
       other_home: {members: [other, second_child], state_code: {2026: UT}}
   output:
-    # Both earn one cent less than 65 x $7.25.
+    # Both earn $471.24, one cent below 65 x $7.25. Under manual 330-2
+    # both are protected from April until the second family's August review.
     ut_ccap_activity_eligible:
-      2026-07: [false, false]
+      2026-07: [true, true]
       2026-08: [true, false]

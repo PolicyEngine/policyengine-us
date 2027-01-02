@@ -1,0 +1,677 @@
+# ACIN I-48-16 p. 3 and MPP 44-133.21 exclude the recipient and their income.
+- name: 1. A child keeps CalWORKs when the parent receives CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &single
+    people:
+      parent: &recipient
+        age: 66
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 0
+      child: &child {age: 8}
+    families: &pair {family: {members: [parent, child]}}
+    tax_units: *pair
+    marital_units: &separate
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    spm_units:
+      unit: &unit {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: &la {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output: &one
+    ca_tanf_receives_capi: [true, false]
+    ca_tanf: 8_847  # 9 x 734 + 3 x 747
+
+- name: 1a. A small pension is excluded
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &small
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 2_400}
+      child: *child
+  output: *one  # 9 x 734 + 3 x 747
+
+- name: 1b. A pension of 640 per month is excluded
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &medium
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 7_680}
+      child: *child
+  output: *one  # 9 x 734 + 3 x 747
+
+- name: 1c. CAPI still pays 53.94 per month
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 14_400}
+      child: *child
+  output: *one  # 1,233.94 - (1,200 - 20) > 0, child gets 8,847.
+
+- name: 1d. One cent of monthly CAPI is enough
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 15_047.16}
+      child: *child
+  output: *one  # 1,233.94 - (1,253.93 - 20) = 0.01, child gets 8,847.
+
+- name: 1e. The parent has one quarter too few for SSI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, ssi_qualifying_quarters_earnings: 39}
+      child: *child
+  output: *one  # 39 < 40, child gets 9 x 734 + 3 x 747.
+
+- name: 1f. Assets at the CAPI limit
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, bank_account_assets: 2_000}
+      child: *child
+  output: *one  # Limit inclusive, 9 x 734 + 3 x 747.
+
+- name: 1g. First qualifying age for CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, age: 65}
+      child: *child
+  output: *one  # Age 65 qualifies, 9 x 734 + 3 x 747.
+
+- name: 1h. Applicant household
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    spm_units:
+      unit: {<<: *unit, is_tanf_enrolled: false}
+  output: *one  # No countable income, 9 x 734 + 3 x 747.
+
+- name: 1i. Fresno County
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    households:
+      home: {<<: *la, county_str: FRESNO_COUNTY_CA}
+  output:
+    <<: *one
+    ca_tanf: 8_379  # 9 x 695 + 3 x 708
+
+- name: 1j. Child alone in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input: *single
+  output: &prior {<<: *one, ca_tanf: 8_808}  # 12 x 734
+
+- name: 1k. Small pension in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input: *small
+  output: *prior  # Pension excluded, 12 x 734.
+
+- name: 1l. Larger pension in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input: *medium
+  output: *prior  # Pension excluded, 12 x 734.
+
+- name: 1m. First modeled year
+  period: 2015
+  absolute_error_margin: 0.1
+  input: *single
+  output: {<<: *one, ca_tanf: 4_200}  # 12 x 350
+
+- name: 2. The spouse and child stay in the unit
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &married
+    people: &couple
+      parent: *recipient
+      spouse: &spouse {age: 55}
+      child: *child
+    families: &three {family: {members: [parent, spouse, child]}}
+    tax_units: *three
+    marital_units:
+      adults: {members: [parent, spouse]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, spouse, child]}
+    households:
+      home: {<<: *la, members: [parent, spouse, child]}
+  output: &two
+    ca_tanf_receives_capi: [true, false, false]
+    ca_tanf: 11_211  # 9 x 930 + 3 x 947
+
+- name: 2a. The spouse's wages count
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *married
+    people: {<<: *couple, spouse: {<<: *spouse, employment_income: 24_000}}
+  output: {<<: *two, ca_tanf: 2_811}  # 11,211 - 12 x (2,000 - 600) / 2
+
+- name: 2b. The recipient's pension is excluded
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *married
+    people: {<<: *couple, parent: {<<: *recipient, pension_income: 12_000}}
+  output: *two  # 9 x 930 + 3 x 947
+
+- name: 2c. Married recipient with pension in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    <<: *married
+    people: {<<: *couple, parent: {<<: *recipient, pension_income: 2_640}}
+  output: {<<: *two, ca_tanf: 11_160}  # 12 x 930
+
+- name: 2d. Both parents receive CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *married
+    people: {<<: *couple, spouse: {<<: *recipient, age: 67}}
+  output:
+    ca_tanf_receives_capi: [true, true, false]
+    ca_tanf: 8_847  # 9 x 734 + 3 x 747
+
+- name: 3. Grandmother files separately
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &extended
+    people: &generations
+      parent: &adult {age: 35}
+      child: *child
+      grandmother: &older {<<: *recipient, age: 70}
+    families: &related {family: {members: [parent, child, grandmother]}}
+    tax_units:
+      <<: *pair
+      older: {members: [grandmother]}
+    marital_units:
+      <<: *separate
+      older: {members: [grandmother]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, grandmother]}
+    households:
+      home: &extended_home {<<: *la, members: [parent, child, grandmother]}
+  output: &remaining
+    ca_tanf_receives_capi: [false, false, true]
+    ca_tanf: 11_211  # 9 x 930 + 3 x 947
+
+- name: 3a. Grandmother is a tax dependent
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *extended
+    people: {<<: *generations, grandmother: {<<: *older, is_tax_unit_dependent: true}}
+    tax_units: *related
+  output: *remaining  # 9 x 930 + 3 x 947
+
+- name: 3b. Grandmother receives survivor benefits
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *extended
+    people: {<<: *generations, grandmother: {<<: *older, social_security_survivors: 6_000}}
+  output: *remaining  # Exclude 500 per month, pay 9 x 930 + 3 x 947.
+
+- name: 3c. Parent earns 2000 per month
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *extended
+    people: {<<: *generations, parent: {<<: *adult, employment_income: 24_000}}
+  output: {<<: *remaining, ca_tanf: 2_811}  # 11,211 - 12 x 700
+
+- name: 3d. Parent earns 2500 per month
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *extended
+    people: {<<: *generations, parent: {<<: *adult, employment_income: 30_000}}
+  output: {<<: *remaining, ca_tanf: 0}  # (2,500 - 600) / 2 = 950 > 947
+
+- name: 4. A disabled child receives CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent: &citizen {age: 40}
+      disabled: &disabled
+        <<: *recipient
+        age: 10
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      child: *child
+    families: &siblings {family: {members: [parent, disabled, child]}}
+    tax_units: *siblings
+    marital_units:
+      <<: *separate
+      sibling: {members: [disabled]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, disabled, child]}
+    households:
+      home: {<<: *la, members: [parent, disabled, child]}
+  output:
+    ca_tanf_receives_capi: [false, true, false]
+    ca_tanf: 11_211  # Parent and sibling, 9 x 930 + 3 x 947.
+
+- name: 4a. The caretaker of an only child on CAPI remains
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people: {parent: *citizen, child: *disabled}
+  output:
+    ca_tanf_receives_capi: [false, true]
+    ca_tanf: 8_847  # MPP 82-820.23 caretaker, 9 x 734 + 3 x 747.
+
+- name: 5. Both the parent and only child receive CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people: {parent: *recipient, child: *disabled}
+  output:
+    ca_tanf_receives_capi: [true, true]
+    ca_tanf: 0  # No members remain.
+
+- name: 6. Grandparent on CAPI raises a child
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *older, is_grandparent_raising_grandchild: true}
+      child: *child
+  output: *one  # 9 x 734 + 3 x 747 pending the higher caretaker rate (#14237).
+
+- name: 7. Reported payments identify the recipient even with TPS
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {age: 66, immigration_status: TPS, ca_capi_person: 14_807.28}
+      child: *child
+  output: *one  # 14,807.28 / 12 > 0, child gets 9 x 734 + 3 x 747.
+
+# Alameda GA Regulations 9-5-1.56 and .6 count CAPI toward the grant limit.
+- name: A1. A parent excluded from CalWORKs cannot also collect GA
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    households:
+      home: &alameda {<<: *la, county_str: ALAMEDA_COUNTY_CA}
+  output:
+    <<: *one  # 9 x 734 + 3 x 747
+    ca_ala_general_assistance: 0  # CAPI exceeds 336.
+
+- name: A2. Grandmother receives CAPI and parent receives CalWORKs
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *extended
+    households:
+      home: {<<: *extended_home, county_str: ALAMEDA_COUNTY_CA}
+  output:
+    <<: *remaining  # 9 x 930 + 3 x 947
+    ca_ala_general_assistance: 0  # Neither adult can receive GA.
+
+- name: A3. Single adult on CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people: {parent: *recipient}
+    families: &alone {single: {members: [parent]}}
+    marital_units: *alone
+    tax_units: *alone
+    spm_units:
+      unit: {<<: *unit, members: [parent]}
+    households:
+      home: {<<: *alameda, members: [parent]}
+  output:
+    ca_tanf_receives_capi: [true]
+    ca_tanf: 0  # No child.
+    ca_ala_general_assistance: 0  # CAPI exceeds 336.
+
+- name: A4. Only the spouse remains in the modeled GA case
+  period: 2026-01
+  absolute_error_margin: 0.1
+  input:
+    people: {parent: *recipient, spouse: *spouse}
+    families: &adults {adults: {members: [parent, spouse]}}
+    marital_units: *adults
+    tax_units: *adults
+    spm_units:
+      unit: {<<: *unit, members: [parent, spouse]}
+    households:
+      home: {<<: *alameda, members: [parent, spouse]}
+  output:
+    ca_tanf_receives_capi: [true, false]
+    ca_tanf: 0  # No child.
+    # January, a month that the county pays with or without its limit of three months.
+    ca_ala_general_assistance: 336  # Until spousal income is counted.
+
+- name: 8. Pension exhausts CAPI exactly
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 15_047.28}
+      child: *child
+  output:
+    ca_tanf_receives_capi: [false, false]  # 1,253.94 - 20 = 1,233.94
+    ca_tanf: 0  # Pension exceeds 947.
+
+- name: 9. Assets exceed the CAPI limit by one dollar
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, bank_account_assets: 2_001}
+      child: *child
+  output: &full
+    ca_tanf_receives_capi: [false, false]
+    ca_tanf: 11_211  # 9 x 930 + 3 x 947
+
+- name: 10. Parent below the CAPI age threshold
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, age: 64}
+      child: *child
+  output: *full  # 64 < 65, 9 x 930 + 3 x 947.
+
+- name: 11. Citizen parent receives SSI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people: {parent: {age: 66}, child: *child}
+  output: &ssi
+    ca_tanf_receives_capi: [false, false]
+    ca_tanf: 9_753  # SSI triggers the higher table, 9 x 809 + 3 x 824.
+
+- name: 12. Forty quarters qualify the parent for SSI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, ssi_qualifying_quarters_earnings: 40}
+      child: *child
+  output: *ssi  # 9 x 809 + 3 x 824
+
+- name: 13. Family reports no CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    spm_units:
+      unit: {<<: *unit, ca_capi: 0}
+  output: *full  # Both remain, 9 x 930 + 3 x 947.
+
+- name: 14. Parent reports no CAPI in January
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, ca_capi_person: {2026-01: 0}}
+      child: *child
+  output: *full  # Annual unit unchanged, 9 x 930 + 3 x 947.
+
+- name: 15. Undocumented parent cannot receive calculated CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: &barred {age: 66, immigration_status: UNDOCUMENTED}
+      child: *child
+  output: {<<: *full, ca_tanf: 5_605.5000}  # 11,211 / 2 pending mixed-status fix.
+
+- name: 16. Pension of an undocumented parent still counts
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *barred, pension_income: 7_680}
+      child: *child
+  output: {<<: *full, ca_tanf: 1_765.5000}  # (11,211 - 7,680) / 2
+
+- name: 17. Family total alone identifies no recipient
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people: {parent: *citizen, child: *child}
+    spm_units:
+      unit: {<<: *unit, ca_capi: 12_000}
+  output: *full  # Neither has a personal amount, 9 x 930 + 3 x 947.
+
+- name: 18. Entering a family zero affects only the last household
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: *recipient
+      ac: *child
+      b: *adult
+      bc: *child
+      bg: *older
+      c: *barred
+      cc: *child
+      d: *recipient
+      dc: *child
+    families:
+      first: &a {members: [a, ac]}
+      second: &b {members: [b, bc, bg]}
+      third: &c {members: [c, cc]}
+      fourth: &d {members: [d, dc]}
+    tax_units:
+      first: *a
+      second: &b_tax {members: [b, bc]}
+      separate: &g_tax {members: [bg]}
+      third: *c
+      fourth: *d
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      bg: *g_tax
+      c: {members: [c]}
+      cc: {members: [cc]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+    spm_units:
+      first: &au_a {<<: *a, is_tanf_enrolled: true}
+      second: &au_b {<<: *b, is_tanf_enrolled: true}
+      third: &au_c {<<: *c, is_tanf_enrolled: true}
+      fourth: &au_d {<<: *d, is_tanf_enrolled: true, ca_capi: 0}
+    households:
+      first: &ha {<<: [*a, *la]}
+      second: &hb {<<: [*b, *la]}
+      third: &hc {<<: [*c, *la]}
+      fourth: &hd {<<: [*d, *la]}
+  output:
+    ca_tanf_receives_capi: [true, false, false, false, true, false, false, false, false]
+    ca_tanf: [8_847, 11_211, 5_605.5000, 11_211]  # One, two, half of two, two.
+
+- name: 19. Entering a family zero affects only the first household
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      d: *recipient
+      dc: *child
+      c: *barred
+      cc: *child
+      b: *adult
+      bc: *child
+      bg: *older
+      a: *recipient
+      ac: *child
+    families: {fourth: *d, third: *c, second: *b, first: *a}
+    tax_units: {fourth: *d, third: *c, second: *b_tax, separate: *g_tax, first: *a}
+    marital_units:
+      d: {members: [d]}
+      dc: {members: [dc]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      bg: *g_tax
+      a: {members: [a]}
+      ac: {members: [ac]}
+    spm_units: {fourth: *au_d, third: *au_c, second: *au_b, first: *au_a}
+    households: {fourth: *hd, third: *hc, second: *hb, first: *ha}
+  output:
+    ca_tanf_receives_capi: [false, false, false, false, false, false, true, true, false]
+    ca_tanf: [11_211, 5_605.5000, 11_211, 8_847]  # Two, half of two, two, one.
+
+- name: 20. Only the second parent reports January CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: *recipient
+      ac: *child
+      d: &january {<<: *recipient, ca_capi_person: {2026-01: 1_233.94}}
+      dc: *child
+    families: &pairs {first: *a, second: *d}
+    tax_units: *pairs
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+    spm_units:
+      first: *au_a
+      second: &neighbor {<<: *d, is_tanf_enrolled: true}
+    households: {first: *ha, second: *hd}
+  output: &both
+    ca_tanf_receives_capi: [true, false, true, false]
+    ca_tanf: [8_847, 8_847]  # Both children get 9 x 734 + 3 x 747.
+
+- name: 21. Only the first parent reports January CAPI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people: {d: *january, dc: *child, a: *recipient, ac: *child}
+    families: &reverse {second: *d, first: *a}
+    tax_units: *reverse
+    marital_units:
+      d: {members: [d]}
+      dc: {members: [dc]}
+      a: {members: [a]}
+      ac: {members: [ac]}
+    spm_units: {second: *neighbor, first: *au_a}
+    households: {second: *hd, first: *ha}
+  output: *both  # Both children get 9 x 734 + 3 x 747.
+
+- name: 22. CAPI paid in December only, with a pension
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: {<<: *recipient, pension_income: 14_400, ca_capi_person: {2026-12: 53.94}}
+      child: *child
+    spm_units:
+      unit: {<<: *unit, ca_capi: 53.94}
+  output:
+    ca_tanf_receives_capi: [false, false]  # 53.94 - 53.94 leaves nothing for January to November.
+    ca_tanf: 0  # Annual unit unchanged, 1,200 > 947.
+
+- name: 22a. CAPI paid in December only, without a pension
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people:
+      parent: &december {<<: *recipient, ca_capi_person: {2026-12: 1_233.94}}
+      child: *child
+    spm_units:
+      unit: {<<: *unit, ca_capi: 1_233.94}
+  output: *full  # Annual unit unchanged, 9 x 930 + 3 x 947.
+
+- name: 22b. The family total also covers the months without a personal amount
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    <<: *single
+    people: {parent: *december, child: *child}
+    spm_units:
+      unit: {<<: *unit, ca_capi: 14_807.28}
+  output: *one  # 14,807.28 - 1,233.94 = 11 x 1,233.94, child gets 9 x 734 + 3 x 747.
+
+- name: 23. The second family's months do not complete the first parent's year
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: &late
+        <<: *recipient
+        pension_income: 14_400
+        bank_account_assets: 2_001
+        ca_capi_person: {2026-12: 53.94}
+      ac: *child
+      d: &early
+        <<: *recipient
+        ca_capi_person: {2026-01: 1_233.94, 2026-02: 1_233.94, 2026-03: 1_233.94, 2026-04: 1_233.94, 2026-05: 1_233.94, 2026-06: 1_233.94, 2026-07: 1_233.94, 2026-08: 1_233.94, 2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94}
+      dc: *child
+    families: *pairs
+    tax_units: *pairs
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+    spm_units: {first: *au_a, second: *neighbor}
+    households: {first: *ha, second: *hd}
+  output:
+    ca_tanf_receives_capi: [false, false, true, false]
+    ca_tanf: [0, 8_847]  # As alone: 1,200 > 947, and 9 x 734 + 3 x 747.
+
+- name: 24. The first family's months do not complete the second parent's year
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people: {d: *early, dc: *child, a: *late, ac: *child}
+    families: *reverse
+    tax_units: *reverse
+    marital_units:
+      d: {members: [d]}
+      dc: {members: [dc]}
+      a: {members: [a]}
+      ac: {members: [ac]}
+    spm_units: {second: *neighbor, first: *au_a}
+    households: {second: *hd, first: *ha}
+  output:
+    ca_tanf_receives_capi: [true, false, false, false]
+    ca_tanf: [8_847, 0]  # As alone: 9 x 734 + 3 x 747, and 1,200 > 947.

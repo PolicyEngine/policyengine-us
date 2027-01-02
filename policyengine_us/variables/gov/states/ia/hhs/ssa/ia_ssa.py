@@ -128,7 +128,6 @@ class ia_ssa(Variable):
         # 83, 92, 96 and 99 use the one-person guideline).
         # NOTE: SSI's deeming and couple computation, read here and in
         # ia_ssa_smme_countable_income for anyone SSI counts, do not yet stop
-        # for an applicant at the $30 facility rate (20 CFR 416.1163(f)(5)),
         # for a spouse who is not aged, blind or disabled and has entered a
         # medical facility, or for a spouse in a privately paid facility (20
         # CFR 416.1167, 416.1149, 416.1801(c); issue 10455), so the SSI

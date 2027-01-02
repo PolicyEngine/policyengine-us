@@ -1,0 +1,528 @@
+# A person who turns 65 during the year and got SSI before that for blindness or a
+# disability keeps it for the whole year. A claim based on age is first paid in the month
+# after the one in which the person reaches 65 (42 USC 1382(c)(1) and (7), 20 CFR 416.501).
+# The federal rate is $994 a month in 2026 and $967 in 2025.
+
+- name: A yearly SSI total for the year before shows a claim older than age 65.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2025: 11_604}
+  output:
+    # The total is 12 x $967. Nobody has a claim based on age before the month of
+    # reaching 65, December 2026, so the older claim goes on: 12 x $994 = $11,928.
+    ssi:
+      2026: 11_928
+      2026-01: 994
+
+- name: A yearly SSI total for the year before counts when it is above zero.
+  period: 2026
+  input:
+    people:
+      one_dollar:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 1}
+      zero:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 0}
+      blank:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+      january:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2025: 11_604}
+      january_zero:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2025: 0}
+    marital_units:
+      first: {members: [one_dollar]}
+      second: {members: [zero]}
+      third: {members: [blank]}
+      fourth: {members: [january]}
+      fifth: {members: [january_zero]}
+    households:
+      first: {members: [one_dollar]}
+      second: {members: [zero]}
+      third: {members: [blank]}
+      fourth: {members: [january]}
+      fifth: {members: [january_zero]}
+  output:
+    # An older claim pays 12 x $994 = $11,928. A claim based on age pays nothing in 2026
+    # for December 15, and February through December, 11 x $994 = $10,934, for January 2.
+    ssi: [11_928, 0, 0, 11_928, 10_934]
+
+- name: A total for the year before counts ahead of a household that enters its December.
+  period: 2026
+  input:
+    people:
+      total:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 11_604}
+      december:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-12: 0}
+    marital_units:
+      first: {members: [total]}
+      second: {members: [december]}
+    households:
+      first: {members: [total]}
+      second: {members: [december]}
+  output:
+    # 12 x $994 = $11,928, and no payable month for a claim based on age.
+    ssi: [11_928, 0]
+
+- name: A total for the year before counts behind a household that enters its December.
+  period: 2026
+  input:
+    people:
+      december:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-12: 0}
+      total:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 11_604}
+    marital_units:
+      first: {members: [december]}
+      second: {members: [total]}
+    households:
+      first: {members: [december]}
+      second: {members: [total]}
+  output:
+    # No payable month for a claim based on age, and 12 x $994 = $11,928.
+    ssi: [0, 11_928]
+
+- name: SSI reported for November counts ahead of households that enter later months.
+  period: 2026
+  input:
+    people:
+      november:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-11: true}
+      december:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-12: true}
+      stopped:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-11: true, 2025-12: false}
+      no_report:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2026: false}
+      blank:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+    marital_units:
+      first: {members: [november]}
+      second: {members: [december]}
+      third: {members: [stopped]}
+      fourth: {members: [no_report]}
+      fifth: {members: [blank]}
+    households:
+      first: {members: [november]}
+      second: {members: [december]}
+      third: {members: [stopped]}
+      fourth: {members: [no_report]}
+      fifth: {members: [blank]}
+  output:
+    # The first two got SSI in the last month they entered, so the older claim goes on:
+    # 12 x $994 = $11,928. The third entered that it had stopped by December. A claim
+    # based on age has no payable month in 2026.
+    ssi: [11_928, 11_928, 0, 0, 0]
+
+- name: SSI reported for November counts behind households that enter later months.
+  period: 2026
+  input:
+    people:
+      blank:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+      no_report:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2026: false}
+      stopped:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-11: true, 2025-12: false}
+      december:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-12: true}
+      november:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-11: true}
+    marital_units:
+      first: {members: [blank]}
+      second: {members: [no_report]}
+      third: {members: [stopped]}
+      fourth: {members: [december]}
+      fifth: {members: [november]}
+    households:
+      first: {members: [blank]}
+      second: {members: [no_report]}
+      third: {members: [stopped]}
+      fourth: {members: [december]}
+      fifth: {members: [november]}
+  output:
+    # The same five as above, in the opposite order.
+    ssi: [0, 0, 0, 11_928, 11_928]
+
+- name: A full SSI total for the year keeps the California supplement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    ssi: {2026: 11_928}
+  output:
+    # A claim based on age is first paid in January 2027, so it explains none of the
+    # total. The older claim brings the supplement in each month: 12 x $239.94.
+    ssi: 11_928
+    ca_state_supplement_person: 2_879.28
+
+- name: A yearly SSI total shows an older claim above the most that a claim based on age pays.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      cent_below:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 9_939.99}
+      most:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 9_940}
+      cent_above:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 9_940.01}
+      most_with_december:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 9_940, 2026-12: 994}
+      full_with_december:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        ssi: {2026: 11_928, 2026-12: 994}
+      month_only:
+        age: 65
+        social_security_birth_month: 11
+        social_security_birth_day: 15
+        ssi: {2026-12: 1_233.94}
+    marital_units:
+      first: {members: [cent_below]}
+      second: {members: [most]}
+      third: {members: [cent_above]}
+      fourth: {members: [most_with_december]}
+      fifth: {members: [full_with_december]}
+      sixth: {members: [month_only]}
+    households:
+      first: {members: [cent_below], state_code: CA}
+      second: {members: [most], state_code: CA}
+      third: {members: [cent_above], state_code: CA}
+      fourth: {members: [most_with_december], state_code: CA}
+      fifth: {members: [full_with_december], state_code: CA}
+      sixth: {members: [month_only], state_code: CA}
+  output:
+    # A claim based on age pays March through December, at most 10 x $994 = $9,940, and
+    # brings 10 x $239.94 = $2,399.40. Above that the claim is older: 12 x $239.94 =
+    # $2,879.28. A payment entered for December alone, here $994 + $239.94, is no yearly
+    # total: a November 15 birthday brings December's $239.94.
+    ca_state_supplement_person: [2_399.40, 2_399.40, 2_879.28, 2_399.40, 2_879.28, 239.94]
+
+- name: A full SSI total leaves a new claim in a later household alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      total:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026: 11_928}
+      new:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+    marital_units:
+      first: {members: [total]}
+      second: {members: [new]}
+    households:
+      first: {members: [total], state_code: CA}
+      second: {members: [new], state_code: CA}
+  output:
+    # 12 x $239.94 = $2,879.28, and August through December, 5 x $239.94 = $1,199.70.
+    ca_state_supplement_person: [2_879.28, 1_199.70]
+
+- name: A full SSI total leaves a new claim in an earlier household alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      new:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      total:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2026: 11_928}
+    marital_units:
+      first: {members: [new]}
+      second: {members: [total]}
+    households:
+      first: {members: [new], state_code: CA}
+      second: {members: [total], state_code: CA}
+  output:
+    # August through December, 5 x $239.94 = $1,199.70, and 12 x $239.94 = $2,879.28.
+    ca_state_supplement_person: [1_199.70, 2_879.28]
+
+- name: The last entry before the year shows whether an older claim goes on.
+  period: 2026
+  input:
+    people:
+      november:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967}
+      one_dollar:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 1}
+      zero:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 0}
+      payment_ended:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967, 2025-12: 0}
+      report_ended:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 967}
+        receives_ssi: {2025-01: true, 2025-12: false}
+      report_goes_on:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 967}
+        receives_ssi: {2025-01: true}
+    marital_units:
+      first: {members: [november]}
+      second: {members: [one_dollar]}
+      third: {members: [zero]}
+      fourth: {members: [payment_ended]}
+      fifth: {members: [report_ended]}
+      sixth: {members: [report_goes_on]}
+    households:
+      first: {members: [november]}
+      second: {members: [one_dollar]}
+      third: {members: [zero]}
+      fourth: {members: [payment_ended]}
+      fifth: {members: [report_ended]}
+      sixth: {members: [report_goes_on]}
+  output:
+    # An older claim pays 12 x $994 = $11,928, also beside a household that enters zero for
+    # December. A claim based on age has no payable month in 2026. The fifth person entered
+    # that SSI had ended by December, so December's twelfth of the $967 shows nothing.
+    ssi: [11_928, 11_928, 0, 0, 0, 11_928]
+
+- name: The last entry before the year counts the same in the other order.
+  period: 2026
+  input:
+    people:
+      report_goes_on:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 967}
+        receives_ssi: {2025-01: true}
+      report_ended:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025: 967}
+        receives_ssi: {2025-01: true, 2025-12: false}
+      payment_ended:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967, 2025-12: 0}
+      zero:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 0}
+      one_dollar:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 1}
+      november:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        ssi: {2025-11: 967}
+    marital_units:
+      first: {members: [report_goes_on]}
+      second: {members: [report_ended]}
+      third: {members: [payment_ended]}
+      fourth: {members: [zero]}
+      fifth: {members: [one_dollar]}
+      sixth: {members: [november]}
+    households:
+      first: {members: [report_goes_on]}
+      second: {members: [report_ended]}
+      third: {members: [payment_ended]}
+      fourth: {members: [zero]}
+      fifth: {members: [one_dollar]}
+      sixth: {members: [november]}
+  output:
+    # The same six as above.
+    ssi: [11_928, 0, 0, 0, 11_928, 11_928]
+
+- name: SSI reported for November counts ahead of other spellings of December.
+  period: 2026
+  input:
+    people:
+      november:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-11: true}
+      december:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {"month:2025-12:1": true}
+      first_day:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {"2025-12-01": true}
+    marital_units:
+      first: {members: [november]}
+      second: {members: [december]}
+      third: {members: [first_day]}
+    households:
+      first: {members: [november]}
+      second: {members: [december]}
+      third: {members: [first_day]}
+  output:
+    # Core reads "month:2025-12:1" and "2025-12-01" as 2025-12. The three older claims go
+    # on: 12 x $994 = $11,928 each.
+    ssi: [11_928, 11_928, 11_928]
+
+- name: SSI reported for November counts behind other spellings of December.
+  period: 2026
+  input:
+    people:
+      first_day:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {"2025-12-01": true}
+      december:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {"month:2025-12:1": true}
+      november:
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 15
+        receives_ssi: {2025-11: true}
+    marital_units:
+      first: {members: [first_day]}
+      second: {members: [december]}
+      third: {members: [november]}
+    households:
+      first: {members: [first_day]}
+      second: {members: [december]}
+      third: {members: [november]}
+  output:
+    # 12 x $994 = $11,928 for each.
+    ssi: [11_928, 11_928, 11_928]
+
+- name: A yearly SSI total with payments entered for two of its months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      more:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2026: 10_934, 2026-11: 497, 2026-12: 497}
+      most:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2026: 9_940, 2026-11: 497, 2026-12: 497}
+      cent_above:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+        ssi: {2026: 9_940.01, 2026-11: 497, 2026-12: 497}
+    marital_units:
+      first: {members: [more]}
+      second: {members: [most]}
+      third: {members: [cent_above]}
+    households:
+      first: {members: [more], state_code: CA}
+      second: {members: [most], state_code: CA}
+      third: {members: [cent_above], state_code: CA}
+  output:
+    # A claim based on age pays from February. With $497 in November and in December, it
+    # pays at most 9 x $994 + 2 x $497 = $9,940, and brings 11 x $239.94 = $2,639.34.
+    # Above that the claim is older: 12 x $239.94 = $2,879.28. The first person's $10,934
+    # leaves $9,940 for January through October, which is all ten months.
+    ca_state_supplement_person: [2_879.28, 2_639.34, 2_879.28]

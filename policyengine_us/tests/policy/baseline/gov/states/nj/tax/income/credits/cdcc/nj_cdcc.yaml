@@ -1332,3 +1332,532 @@
         state_code: NJ
   output:
     nj_cdcc: [100]
+
+- name: New Jersey had no child and dependent care credit in 2017.
+  period: 2017
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+  output:
+    nj_cdcc: 0
+
+- name: At $40,000 of taxable income, the 2018 credit matches 30% of the federal credit.
+  period: 2018
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+  output:
+    nj_cdcc: 180
+
+- name: The 2017 property tax deduction lowers taxable income without a state dependent care credit.
+  period: 2017
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_gross_income: 50_000
+    nj_taxable_income_before_property_tax_deduction: 45_000
+    real_estate_taxes: 20_000
+    cdcc: 600
+  output:
+    nj_property_tax_deduction: 10_000
+    nj_taxable_income: 35_000
+    nj_cdcc: 0
+
+# Each pair uses the inclusive upper edge and one dollar above it.
+# Apply 50/40, 40/30, 30/20, 20/10, and 10/0 percent to $600.
+- name: Original New Jersey dependent care credit bracket edges in 2018
+  period: 2018
+  input: &original_cdcc_edges
+    state_code: &nj_filers [NJ, NJ, NJ, NJ, NJ, NJ, NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_001, 30_000, 30_001, 40_000, 40_001, 50_000, 50_001, 60_000, 60_001]
+    cdcc: &federal_credits [600, 600, 600, 600, 600, 600, 600, 600, 600, 600]
+  output: &cdcc_at_edges
+    nj_cdcc: [300, 240, 240, 180, 180, 120, 120, 60, 60, 0]
+
+- name: Original New Jersey dependent care credit bracket edges in 2019
+  period: 2019
+  input: *original_cdcc_edges
+  output: *cdcc_at_edges
+
+- name: Original New Jersey dependent care credit bracket edges in 2020
+  period: 2020
+  input: *original_cdcc_edges
+  output: *cdcc_at_edges
+
+# The same percentage pairs now apply to brackets spaced $30,000 apart.
+- name: New Jersey dependent care credit bracket edges widen in 2021
+  period: 2021
+  input:
+    state_code: *nj_filers
+    nj_taxable_income: [30_000, 30_001, 60_000, 60_001, 90_000, 90_001, 120_000, 120_001, 150_000, 150_001]
+    cdcc: *federal_credits
+  output: *cdcc_at_edges
+
+# At 50 percent, $1,000 and $1,050 give $500 and $525, and $2,000 and $2,100
+# give $1,000 and $1,050. The limits are $500 for one qualifying individual
+# and $1,000 for two or more.
+- name: New Jersey limits the 2018 credit by the number of qualifying individuals
+  period: 2018
+  input: &limit_filers
+    state_code: [NJ, NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_000, 20_000, 20_000, 20_000]
+    count_cdcc_eligible: [1, 1, 2, 2, 3]
+    cdcc: [1_000, 1_050, 2_000, 2_100, 2_100]
+  output: &limited_credits
+    nj_cdcc: [500, 500, 1_000, 1_000, 1_000]
+
+- name: New Jersey limits the 2019 credit by the number of qualifying individuals
+  period: 2019
+  input: *limit_filers
+  output: *limited_credits
+
+- name: New Jersey limits the 2020 credit by the number of qualifying individuals
+  period: 2020
+  input: *limit_filers
+  output: *limited_credits
+
+- name: New Jersey removes the limit in 2021
+  period: 2021
+  input: *limit_filers
+  output:
+    nj_cdcc: [500, 525, 1_000, 1_050, 1_050]
+
+# The number supplied from Form 2441 sets the limit when it differs from the
+# count of annual ages.
+- name: New Jersey limits the 2020 credit by the supplied Form 2441 count
+  period: 2020
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_000, 20_000, 20_000]
+    count_cdcc_eligible: [0, 1, 1, 2]
+    nj_cdcc_qualifying_individuals: [2, 1, 2, 1]
+    cdcc: [2_100, 1_050, 1_050, 1_050]
+  output:
+    nj_cdcc: [1_000, 500, 525, 500]
+
+# $600 × 30% × 6 / 12 = $90.
+- name: Six qualifying months halve the historical New Jersey credit
+  period: 2020
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_qualifying_individuals: 1
+    nj_cdcc_residency_months: 6
+  output:
+    nj_cdcc: 90
+    taxsim_state_cdcc: 90
+
+# The 50% matches of $525 and $1,050 hit the $500 and $1,000 limits.
+# Six of 12 months gives $250 and $500. The Pennsylvania filer gets no NJ credit.
+- name: New Jersey prorates after applying the historical Form 2441 limits
+  period: 2020
+  input:
+    state_code: [NJ, NJ, PA]
+    nj_taxable_income: [20_000, 20_000, 20_000]
+    cdcc: [1_050, 2_100, 1_050]
+    nj_cdcc_qualifying_individuals: [1, 2, 1]
+    nj_cdcc_residency_months: [6, 6, 6]
+  output:
+    nj_cdcc: [250, 500, 0]
+    taxsim_state_cdcc: [250, 500, 0]
+
+# $600 × 40% × 6 / 12 = $120.
+- name: Six qualifying months halve the refundable New Jersey credit
+  period: 2021
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_residency_months: 6
+  output:
+    nj_cdcc: 120
+    taxsim_state_cdcc: 120
+
+# Both filers get $2,100 × 50% = $1,050 once the limits expire.
+- name: New Jersey's 2021 credit is independent of the supplied Form 2441 count
+  period: 2021
+  input:
+    state_code: [NJ, NJ]
+    nj_taxable_income: [20_000, 20_000]
+    cdcc: [2_100, 2_100]
+    nj_cdcc_qualifying_individuals: [1, 2]
+  output:
+    nj_cdcc: [1_050, 1_050]
+    taxsim_state_cdcc: [1_050, 1_050]
+
+# A separate filer lives apart from a spouse who itemizes and pays $3,000 for
+# the care of a five-year-old and of a child who turns 13 during the year. The
+# federal credit is $3,000 × 35% = $1,050, below the $1,567.02 of modeled tax
+# on $15,000 - $354 of optional sales tax = $14,646 of taxable income. The 2018
+# IRS table gives $354 for three people with income under $20,000.
+# New Jersey taxable income is $15,000 - $1,000 - $3,000 = $11,000, so
+# the match is $1,050 × 50% = $525.
+- name: New Jersey's 2018 limit counts one qualifying individual from annual ages
+  period: 2018
+  input:
+    people: &birthday_people
+      parent:
+        age: 35
+        employment_income: 15_000
+        is_tax_unit_head: true
+        is_separated: true
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+      older_child:
+        age: 13
+        is_tax_unit_dependent: true
+    spm_units: &birthday_spm_units
+      spm_unit:
+        members: &birthday_members [parent, younger_child, older_child]
+        childcare_expenses: 3_000
+    households: &birthday_households
+      household:
+        members: *birthday_members
+        state_code: NJ
+    tax_units: &birthday_tax_units
+      tax_unit:
+        members: *birthday_members
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+  output:
+    count_cdcc_eligible: 1
+    taxable_income: 14_646
+    income_tax_before_credits: 1_567.02
+    cdcc: 1_050
+    nj_taxable_income: 11_000
+    nj_cdcc: 500
+    taxsim_state_cdcc: 500
+
+- name: New Jersey's 2018 limit uses two qualifying individuals claimed on Form 2441
+  period: 2018
+  input:
+    people: *birthday_people
+    spm_units: *birthday_spm_units
+    households: *birthday_households
+    tax_units:
+      tax_unit:
+        members: *birthday_members
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+        nj_cdcc_qualifying_individuals: 2
+  output:
+    cdcc: 1_050
+    nj_taxable_income: 11_000
+    nj_cdcc: 525
+    taxsim_state_cdcc: 525
+
+# In 2021 the federal credit is $3,000 x 50% = $1,500, and New Jersey matches
+# half of it without a limit.
+- name: New Jersey has no limit for the same return in 2021
+  period: 2021
+  input:
+    people: *birthday_people
+    spm_units: *birthday_spm_units
+    households: *birthday_households
+    tax_units: *birthday_tax_units
+  output:
+    cdcc: 1_500
+    nj_taxable_income: 11_000
+    nj_cdcc: 750
+    taxsim_state_cdcc: 750
+
+# Full-year taxable income is $170,000 - $1,000 = $169,000, above $150,000.
+# Using the resident return for eligibility would give $600 × 40% × 6/12 = $120.
+- name: Part-year care credit uses full-year income for eligibility in 2022
+  period: 2022
+  input: &part_year_high_income
+    state_code: NJ
+    filing_status: SINGLE
+    employment_income: 170_000
+    nj_agi: 42_500
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_residency_months: 6
+    nj_cdcc_full_year_taxable_income: 169_000
+  output: &no_part_year_credit
+    nj_cdcc: 0
+    taxsim_state_cdcc: 0
+
+- name: Part-year care credit uses full-year income for eligibility in 2025
+  period: 2025
+  input: *part_year_high_income
+  output: *no_part_year_credit
+
+# $150,000 qualifies and $150,001 does not. At $40,000 on the resident
+# return, the eligible filer receives $600 × 40% × 6/12 = $120.
+- name: Supplied full-year taxable income controls part-year care credit eligibility
+  period: 2025
+  input:
+    state_code: [NJ, NJ]
+    nj_taxable_income: [40_000, 40_000]
+    nj_cdcc_full_year_taxable_income: [150_000, 150_001]
+    cdcc: [600, 600]
+    nj_cdcc_residency_months: [6, 6]
+  output:
+    nj_cdcc: [120, 0]
+    taxsim_state_cdcc: [120, 0]
+
+# A $600 × 50% = $300 match prorates by 0/12 and 12/12 at the bounds.
+- name: Out of range New Jersey residency months cannot make a negative or oversized credit
+  period: 2021
+  input:
+    state_code: [NJ, NJ]
+    nj_taxable_income: [30_000, 30_000]
+    cdcc: [600, 600]
+    nj_cdcc_residency_months: [-1, 13]
+  output:
+    nj_cdcc: [0, 300]
+    taxsim_state_cdcc: [0, 300]
+
+# Worksheet J caps the annual match before multiplying by months / 12.
+- name: Care before a thirteenth birthday and the one-person federal maximum
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: &apart {age: 35, is_tax_unit_head: true, is_separated: true}
+      a1: &eight {age: 8, is_tax_unit_dependent: true}
+      b1: &thirteen {age: 13, is_tax_unit_dependent: true}
+      p2: *apart
+      a2: *eight
+      b2: *thirteen
+      p3: *apart
+      a3: *eight
+      b3: *thirteen
+      p4: *apart
+      a4: *eight
+      b4: *thirteen
+      p5: *apart
+      a5: *eight
+      b5: *thirteen
+      p6: *apart
+      a6: *eight
+      b6: *thirteen
+      p7: *apart
+      a7: *eight
+      p8: *apart
+      a8: *eight
+    tax_units:
+      t1: {members: &m1 [p1, a1, b1], filing_status: SEPARATE, nj_taxable_income: 13_000, cdcc: 2_000, nj_cdcc_residency_months: 6}
+      t2: {members: &m2 [p2, a2, b2], filing_status: SEPARATE, nj_taxable_income: 13_000, cdcc: 1_050, nj_cdcc_residency_months: 11}
+      t3: {members: &m3 [p3, a3, b3], filing_status: SEPARATE, nj_taxable_income: 13_000, cdcc: 1_050, nj_cdcc_residency_months: 11, nj_cdcc_qualifying_individuals: 2}
+      t4: {members: &m4 [p4, a4, b4], filing_status: SEPARATE, nj_taxable_income: 20_000, cdcc: 1_049.99}
+      t5: {members: &m5 [p5, a5, b5], filing_status: SEPARATE, nj_taxable_income: 20_000, cdcc: 1_050}
+      t6: {members: &m6 [p6, a6, b6], filing_status: SEPARATE, nj_taxable_income: 20_000, cdcc: 1_050.01}
+      t7: {members: &m7 [p7, a7], filing_status: SEPARATE, nj_taxable_income: 20_000, cdcc: 1_050}
+      t8: {members: &m8 [p8, a8], filing_status: SEPARATE, nj_taxable_income: 20_000, cdcc: 1_050.01}
+    households:
+      h1: {members: *m1, state_code: NJ}
+      h2: {members: *m2, state_code: NJ}
+      h3: {members: *m3, state_code: NJ}
+      h4: {members: *m4, state_code: NJ}
+      h5: {members: *m5, state_code: NJ}
+      h6: {members: *m6, state_code: NJ}
+      h7: {members: *m7, state_code: NJ}
+      h8: {members: *m8, state_code: NJ}
+  output:
+    nj_cdcc: [500, 458.33, 481.25, 500, 500, 525.005, 500, 500]
+
+- name: One Form 2441 entry leaves another family's age count intact
+  period: 2018
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true}
+      child1: *eight
+      parent2: {age: 35, is_tax_unit_head: true}
+      child2: {age: 6, is_tax_unit_dependent: true}
+      child3: *eight
+    tax_units:
+      first: {members: &first [parent1, child1], nj_taxable_income: 20_000, cdcc: 1_050, nj_cdcc_qualifying_individuals: 1}
+      second: {members: &second [parent2, child2, child3], nj_taxable_income: 20_000, cdcc: 2_100}
+    households:
+      home1: {members: *first, state_code: NJ}
+      home2: {members: *second, state_code: NJ}
+  output:
+    nj_cdcc: [500, 1_000]
+
+- name: January 17 arrivals count twelve months but still test annual income
+  period: 2025
+  input:
+    state_code: [NJ, NJ, NJ, NJ]
+    nj_taxable_income: [40_000, 40_000, 40_000, 40_000]
+    cdcc: [600, 600, 600, 600]
+    nj_cdcc_residency_months: [12, 12, 12, 12]
+    nj_cdcc_full_year_taxable_income: [149_999.99, 150_000, 150_000.01, 150_001]
+  output:
+    nj_cdcc: [240, 240, 0, 0]
+
+- name: Full-year resident needs no part-year entries
+  period: 2025
+  input:
+    state_code: NJ
+    nj_taxable_income: 40_000
+    cdcc: 600
+  output:
+    nj_cdcc: 240
+
+- name: Resident medical expenses do not establish annual taxable income
+  period: 2025
+  input:
+    state_code: [NJ, NJ]
+    filing_status: [SINGLE, SINGLE]
+    employment_income: [151_100, 151_100]
+    itemized_medical_expenses: [1_000, 1_000]
+    nj_agi: [42_500, 42_500]
+    nj_taxable_income: [40_000, 40_000]
+    cdcc: [600, 600]
+    nj_cdcc_residency_months: [6, 6]
+    nj_cdcc_full_year_taxable_income: [0, 150_100]
+  output:
+    nj_cdcc: [120, 0]
+
+- name: Annual wages alone do not establish 2022 full-year taxable income
+  period: 2022
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    employment_income: 170_000
+    nj_agi: 42_500
+    nj_taxable_income: 40_000
+    cdcc: 600
+    nj_cdcc_residency_months: 6
+  output:
+    nj_cdcc: 120
+
+- name: One annual income entry leaves another part-year return eligible
+  period: 2025
+  input:
+    people:
+      first: {age: 35}
+      second: {age: 35, employment_income: 170_000}
+    tax_units:
+      t1: {members: [first], nj_taxable_income: 40_000, cdcc: 600, nj_cdcc_residency_months: 6, nj_cdcc_full_year_taxable_income: 150_001}
+      t2: {members: [second], filing_status: SINGLE, nj_agi: 42_500, nj_taxable_income: 40_000, cdcc: 600, nj_cdcc_residency_months: 6}
+    households:
+      h1: {members: [first], state_code: NJ}
+      h2: {members: [second], state_code: NJ}
+  output:
+    nj_cdcc: [0, 120]
+
+# $400 × 40% × 11/12 = $146.67 unless annual income disqualifies the filer.
+- name: Eleven months of care with an annual deduction unknown to the resident return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: &earner {age: 35, employment_income: 157_500}
+      a1: *eight
+      p2: *earner
+      a2: *eight
+      p3: *earner
+      a3: *eight
+    tax_units:
+      t1: {members: [p1, a1], nj_taxable_income: 41_000, cdcc: 400, nj_cdcc_residency_months: 11}
+      t2: {members: [p2, a2], nj_taxable_income: 41_000, cdcc: 400, nj_cdcc_residency_months: 11, nj_cdcc_full_year_taxable_income: 145_000}
+      t3: {members: [p3, a3], nj_taxable_income: 41_000, cdcc: 400, nj_cdcc_residency_months: 11, nj_cdcc_full_year_taxable_income: 155_000}
+    households:
+      h1: {members: [p1, a1], state_code: NJ}
+      h2: {members: [p2, a2], state_code: NJ}
+      h3: {members: [p3, a3], state_code: NJ}
+  output:
+    nj_cdcc: [146.67, 146.67, 0]
+
+- name: Eleven months without any annual income entries in the simulation
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *earner
+      child: *eight
+    tax_units:
+      filer: {members: [parent, child], nj_taxable_income: 41_000, cdcc: 400, nj_cdcc_residency_months: 11}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    nj_cdcc: 146.67
+
+- name: Care for a child who turned thirteen with omitted or supplied months
+  period: 2018
+  input:
+    people:
+      p1: {age: 35}
+      c1: *thirteen
+      p2: {age: 35}
+      c2: *thirteen
+    tax_units:
+      t1: {members: [p1, c1], nj_taxable_income: 40_000, cdcc: 400}
+      t2: {members: [p2, c2], nj_taxable_income: 40_000, cdcc: 400, nj_cdcc_residency_months: 3}
+    households:
+      h1: {members: [p1, c1], state_code: NJ}
+      h2: {members: [p2, c2], state_code: NJ}
+  output:
+    nj_cdcc: [120, 30]
+
+- name: Six months with only annual wages to set the match rate
+  period: 2022
+  input:
+    people: &annual_wage_family
+      parent: {age: 35, employment_income: 102_500}
+      child: *eight
+    spm_units: &annual_wage_care
+      family: {members: [parent, child], childcare_expenses: 3_000}
+    tax_units:
+      filer: {members: [parent, child], nj_cdcc_residency_months: 6}
+    households: &annual_wage_home
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    nj_cdcc: 60
+
+- name: Six months with the resident return's income to set the match rate
+  period: 2022
+  input:
+    people: *annual_wage_family
+    spm_units: *annual_wage_care
+    tax_units:
+      filer:
+        members: [parent, child]
+        nj_cdcc_residency_months: 6
+        nj_agi: 51_250
+        nj_taxable_income: 48_750
+    households: *annual_wage_home
+  output:
+    nj_cdcc: 120
+
+- name: The age exception covers the birthday year alone
+  period: 2018
+  input:
+    people:
+      p1: *apart
+      a1: *eight
+      b1: {age: 12, is_tax_unit_dependent: true}
+      p2: *apart
+      a2: *eight
+      b2: *thirteen
+      p3: *apart
+      a3: *eight
+      b3: {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      t1: {members: *m1, filing_status: SEPARATE, nj_taxable_income: 13_000, cdcc: 2_000, nj_cdcc_residency_months: 6}
+      t2: {members: *m2, filing_status: SEPARATE, nj_taxable_income: 13_000, cdcc: 2_000, nj_cdcc_residency_months: 6}
+      t3: {members: *m3, filing_status: SEPARATE, nj_taxable_income: 13_000, cdcc: 2_000, nj_cdcc_residency_months: 6}
+    households:
+      h1: {members: *m1, state_code: NJ}
+      h2: {members: *m2, state_code: NJ}
+      h3: {members: *m3, state_code: NJ}
+  output:
+    nj_cdcc: [500, 500, 250]
+
+- name: Federal match starts at zero and residency is bounded to twelve months
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    state_code: [NJ, NJ, NJ, NJ, NJ, NJ, NJ]
+    nj_taxable_income: [20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000]
+    cdcc: [-0.01, 0, 0.01, 600, 600, 600, 600]
+    nj_cdcc_residency_months: [12, 12, 12, 0, 1, 11, 12]
+  output:
+    nj_cdcc: [0, 0, 0.005, 0, 25, 275, 300]

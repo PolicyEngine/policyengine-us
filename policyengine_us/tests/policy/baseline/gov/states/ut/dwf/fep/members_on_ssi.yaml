@@ -1,0 +1,495 @@
+# R986-200-205(2)(a) excludes SSI recipients from size and income.
+# DWS Table 1 and R986-200-239 give the monthly standards and tests.
+- name: Only child receives SSI and the parent still qualifies
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4596.0000  # 12 * 383
+
+- name: One of two children receives SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, receives_ssi: true}
+      sibling: {age: 9}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: UT}
+  output:
+    ut_fep: 6372.0000  # 12 * 531
+
+- name: Parent on SSI receives Social Security
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, social_security: 4800}
+      child: {age: 5}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4596.0000  # 12 * 383, excluding the parent's $400 per month
+
+- name: New applicant exceeds the one-person net limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 6000}
+      child: {age: 6, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0.0000  # 500 - 100 >= 329
+
+- name: Enrolled parent gets the half disregard in the net test
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 6000}
+      child: {age: 6, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 2196.0000  # 12 * (383 - (500 - 100) / 2)
+
+- name: Applicant one cent below the one-person net limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 428.99}
+      child: {age: 6, receives_ssi: {2026: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 218  # 383 - 328.99 / 2 = 218.505, and the cents are dropped
+
+- name: Applicant exactly at the strict one-person net limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 429}
+      child: {age: 6, receives_ssi: {2026: true}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0.0000  # 429 - 100 = 329
+
+- name: Both parent and child receive SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 6, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0.0000
+    ut_fep_payment_standard: 0.0000
+    ut_fep_gross_income_eligible: {2026-01: false}
+    ut_fep_net_income_eligible: {2026-01: false}
+
+- name: Child starts receiving SSI in February
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child:
+        age: 6
+        receives_ssi:
+          2026-01: false
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4744.0000  # 531 + 11 * 383
+
+- name: Child names a second unmarried parent on SSI filing separately
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      other: {age: 35, person_id: 2, receives_ssi: true}
+      child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [other]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [other]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child, other]}
+    households:
+      home: {members: [parent, child, other], state_code: UT}
+  output:
+    ut_fep: 6372.0000  # 12 * 531
+
+- name: Disabled adult brother on SSI is a dependent on the family return
+  period: 2026
+  input:
+    people:
+      parent: {age: 50}
+      child: {age: 9}
+      brother: {age: 25, is_disabled: true, is_tax_unit_dependent: true, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child, brother]}
+    spm_units:
+      unit: {members: [parent, child, brother]}
+    households:
+      home: {members: [parent, child, brother], state_code: UT}
+  output:
+    ut_fep: 6372.0000  # 12 * 531
+
+- name: Neither parent nor child receives SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 6372.0000
+
+- name: Older adult on a return of their own leaves when the model pays SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600}
+      child: {age: 5}
+      adult: {age: 65}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+  output:
+    # The adult of 65 has no income and gets SSI, so two people count.
+    # 6,600 / 12 = 550 of pension isn't below their 456 limit.
+    ut_fep: 0.0000
+
+- name: Only child receives SSI under the 2012 schedule
+  period: 2012
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 3456.0000  # 12 * 288
+
+- name: Only the first home reports SSI for a child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, receives_ssi: true}
+      other: {age: 35}
+      minor: {age: 6}
+    tax_units:
+      family: {members: [parent, child]}
+      second: {members: [other, minor]}
+    spm_units:
+      unit: {members: [parent, child]}
+      second: {members: [other, minor]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second: {members: [other, minor], state_code: UT}
+  output:
+    ut_fep: [4596.0000, 6372.0000]
+
+- name: Only the last home reports SSI for a child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6}
+      other: {age: 35}
+      minor: {age: 6, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+      second: {members: [other, minor]}
+    spm_units:
+      unit: {members: [parent, child]}
+      second: {members: [other, minor]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second: {members: [other, minor], state_code: UT}
+  output:
+    ut_fep: [6372.0000, 4596.0000]
+
+- name: Unmarried parents with the second parent and the child on SSI
+  period: 2026
+  input:
+    people:
+      first: {age: 36, person_id: 1, own_children_in_household: 1}
+      second: {age: 34, person_id: 2, own_children_in_household: 1, receives_ssi: true, social_security: 5472}
+      child: {age: 6, person_id: 3, parent_1_id: 1, receives_ssi: true}
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: UT}
+  output:
+    # Only the first parent counts. The $456 a month of Social Security is out.
+    ut_fep: 4596  # 12 * 383
+
+- name: Unmarried parents with the second parent and the child on SSI and less Social Security
+  period: 2026
+  input:
+    people:
+      first: {age: 36, person_id: 1, own_children_in_household: 1}
+      second: {age: 34, person_id: 2, own_children_in_household: 1, receives_ssi: true, social_security: 4716}
+      child: {age: 6, person_id: 3, parent_1_id: 1, receives_ssi: true}
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: UT}
+  output:
+    # Only the first parent counts. The $393 a month of Social Security is out.
+    ut_fep: 4596  # 12 * 383
+
+- name: Unmarried parents without parent links or child counts
+  period: 2026
+  input:
+    people:
+      first: {age: 36}
+      second: {age: 34, receives_ssi: true, social_security: 5472}
+      child: {age: 6, receives_ssi: true}
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: UT}
+  output:
+    # No family tie is asked for. Only the first parent counts.
+    ut_fep: 4596  # 12 * 383
+
+- name: Unmarried parents with only the second parent on SSI
+  period: 2026
+  input:
+    people:
+      first: {age: 36, person_id: 1, own_children_in_household: 1}
+      second: {age: 34, person_id: 2, own_children_in_household: 1, receives_ssi: true, social_security: 5472}
+      child: {age: 6, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: UT}
+  output:
+    # The first parent and the child count, without the Social Security.
+    ut_fep: 6372  # 12 * 531
+
+- name: Unmarried parents with the second parent and the child on SSI in 2021
+  period: 2021
+  input:
+    people:
+      first: {age: 35, person_id: 1, own_children_in_household: 1}
+      second: {age: 28, person_id: 2, own_children_in_household: 1, receives_ssi: true, social_security: 4788}
+      child: {age: 3, person_id: 3, parent_1_id: 1, receives_ssi: true}
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+    marital_units:
+      first_alone: {members: [first]}
+      second_alone: {members: [second]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: UT}
+  output:
+    # Only the first parent counts. The $399 a month of Social Security is out.
+    ut_fep: 3456  # 12 * 288
+
+- name: Young child and grown son on his own return both on SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 46}
+      child: {age: 7, receives_ssi: true}
+      son: {age: 20, receives_ssi: true}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [son]}
+    marital_units:
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+      son_alone: {members: [son]}
+    spm_units:
+      unit: {members: [parent, child, son]}
+    households:
+      home: {members: [parent, child, son], state_code: UT}
+  output:
+    # Only the parent counts.
+    ut_fep: 4596  # 12 * 383
+
+- name: Grandmother on SSI with Social Security on her own return
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      grandmother: {age: 70, receives_ssi: true, social_security: 3600}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [grandmother]}
+    marital_units:
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+      grandmother_alone: {members: [grandmother]}
+    spm_units:
+      unit: {members: [parent, child, grandmother]}
+    households:
+      home: {members: [parent, child, grandmother], state_code: UT}
+  output:
+    # The parent and the child count, without the $300 a month.
+    ut_fep: 6372  # 12 * 531
+
+- name: Working parent whose spouse is on SSI with Social Security
+  period: 2026
+  input:
+    people:
+      worker: {age: 35, employment_income: 3600}
+      spouse: {age: 36, receives_ssi: true, social_security: 6000}
+      child: {age: 5}
+    tax_units:
+      family: {members: [worker, spouse, child]}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [worker, spouse, child]}
+    households:
+      home: {members: [worker, spouse, child], state_code: UT}
+  output:
+    # Two people count. $300 - $100 = $200 is below $456, and half of it comes
+    # off. The spouse's $500 a month is out.
+    ut_fep: 5172  # 12 * (531 - 200 / 2)
+
+- name: Aunt caring for an only child on SSI
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45}
+      child: {age: 8, receives_ssi: true}
+    tax_units:
+      family: {members: [aunt, child]}
+    marital_units:
+      aunt_alone: {members: [aunt]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [aunt, child]}
+    households:
+      home: {members: [aunt, child], state_code: UT}
+  output:
+    # R986-200-205(2): a specified relative who isn't on SSI may receive a
+    # payment that doesn't include the child.
+    ut_fep: 4596  # 12 * 383
+
+- name: Parent of 66 with a pension who doesn't take up SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, pension_income: 1320, takes_up_ssi_if_eligible: false}
+      child: {age: 7}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    # Two people count, and $1,320 / 12 = $110 of pension comes off.
+    ut_fep: 5052  # 12 * (531 - 110)

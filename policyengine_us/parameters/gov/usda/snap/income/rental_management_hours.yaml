@@ -1,0 +1,10 @@
+description: The Department of Agriculture treats net rent as earned income when a household member manages the property for at least this many hours per week on average under the Supplemental Nutrition Assistance Program.
+values:
+  2009-01-01: 20
+metadata:
+  unit: hours
+  period: week
+  label: SNAP weekly rental management hours threshold
+  reference:
+    - title: 7 CFR 273.9(b)(1)(ii)
+      href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)(ii)

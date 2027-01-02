@@ -1,0 +1,10 @@
+description: The US applies the Social Security Windfall Elimination Provision to workers who first become eligible for retirement benefits in this year or later.
+values:
+  2021-01-01: 1986
+metadata:
+  unit: year
+  period: year
+  label: Social Security Windfall Elimination Provision first eligibility year
+  reference:
+    - title: 42 U.S.C. 415(a)(7)(A) (2023 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm

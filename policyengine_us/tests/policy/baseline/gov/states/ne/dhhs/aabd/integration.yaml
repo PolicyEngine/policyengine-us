@@ -1831,3 +1831,240 @@
       p29a: {members: [p29a], state_code: {2026: NE}}
   output:
     ne_aabd: [0, 1447, 0, 0, 242, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]
+
+- name: A preceding joint return cannot dilute the applicant's mortgage
+  period: 2026
+  input:
+    people:
+      first: &owner {age: 42, second_residence_value: 10000}
+      second: *owner
+      client: &resident {age: 75, second_residence_value: 10000, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY}
+      below: *resident
+      limit: *resident
+      above: *resident
+    marital_units: &units
+      pair: {members: [first, second]}
+      single: {members: [client]}
+      below: {members: [below]}
+      limit: {members: [limit]}
+      above: {members: [above]}
+    spm_units: *units
+    tax_units:
+      pair: {members: [first, second]}
+      single: {members: [client], second_home_mortgage_balance: 9000}
+      below: {members: [below], second_home_mortgage_balance: 8000.01}
+      limit: {members: [limit], second_home_mortgage_balance: 8000}
+      above: {members: [above], second_home_mortgage_balance: 7999.99}
+    households:
+      pair: {members: [first, second], state_code: NE}
+      single: {members: [client], state_code: NE}
+      below: {members: [below], state_code: NE}
+      limit: {members: [limit], state_code: NE}
+      above: {members: [above], state_code: NE}
+  output:
+    # Equity up to $2,000 permits 12 x ($1,447 - $994).
+    ne_aabd:
+      2026: [0, 0, 5436, 5436, 5436, 0]
+      2026-01: [0, 0, 453, 453, 453, 0]
+
+- name: A smaller preceding return cannot erase the pensioner's excess equity
+  period: 2026
+  input:
+    people:
+      a: &small_owner {age: 42, second_residence_value: 2500}
+      b: *small_owner
+      pensioner: {<<: *resident, taxable_pension_income: 13200}
+    marital_units: &two_units
+      pair: {members: [a, b]}
+      single: {members: [pensioner]}
+    spm_units: *two_units
+    tax_units:
+      pair: {members: [a, b]}
+      single: {members: [pensioner], second_home_mortgage_balance: 7000}
+    households:
+      pair: {members: [a, b], state_code: NE}
+      single: {members: [pensioner], state_code: NE}
+  output:
+    ne_aabd: [0, 0, 0]
+
+- name: Monthly wages determine whether an SSI application is required
+  period: 2026
+  input:
+    people:
+      seasonal: &seasonal
+        age: 75
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+        takes_up_ssi_if_eligible: false
+        employment_income: 30000
+        ne_aabd_monthly_earnings: {2026-01: 5000, 2026-02: 5000, 2026-03: 5000, 2026-04: 5000, 2026-05: 5000, 2026-06: 5000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      pending:
+        <<: *seasonal
+        ne_aabd_ssi_application_pending: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unknown: {<<: *seasonal, ne_aabd_monthly_earnings: -1}
+    marital_units: &workers
+      seasonal: {members: [seasonal]}
+      pending: {members: [pending]}
+      unknown: {members: [unknown]}
+    spm_units: *workers
+    tax_units: *workers
+    households:
+      seasonal: {members: [seasonal], state_code: NE}
+      pending: {members: [pending], state_code: NE}
+      unknown: {members: [unknown], state_code: NE}
+  output:
+    ne_aabd:
+      2026: [0, 8682, 2874]
+      2026-01: [0, 0, 239.5]
+      2026-07: [0, 1447, 239.5]
+
+- name: July 2022 uses the SSI rate for the first full amendment month
+  period: 2022-07
+  input:
+    people:
+      zero: &worker
+        age: {2022: 75}
+        employment_income: {2022: 30000}
+        ne_aabd_alternate_living_arrangement: {2022: ASSISTED_LIVING_FACILITY}
+        takes_up_ssi_if_eligible: {2022: false}
+        ne_aabd_monthly_earnings: {2022-06: 0, 2022-07: 0}
+      below: {<<: *worker, ne_aabd_monthly_earnings: 1766.98}
+      equal: {<<: *worker, ne_aabd_monthly_earnings: 1767}
+    marital_units: &boundary_units
+      zero: {members: [zero]}
+      below: {members: [below]}
+      equal: {members: [equal]}
+    tax_units: *boundary_units
+    spm_units: *boundary_units
+    households:
+      zero: {members: [zero], state_code: {2022: NE}}
+      below: {members: [below], state_code: {2022: NE}}
+      equal: {members: [equal], state_code: {2022: NE}}
+  output:
+    # ($1,767 - $85) / 2 = $841. Two cents less leaves SSI payable.
+    ne_aabd:
+      2022-06: [1236, 0, 0]
+      2022-07: [0, 0, 395]
+
+- name: An explicit SSI decision controls even in a reported zero wage month
+  period: 2026-07
+  input:
+    state_code: {2026: NE}
+    age: {2026: 75}
+    employment_income: {2026: 30000}
+    takes_up_ssi_if_eligible: {2026: false}
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    ne_aabd_monthly_earnings: 0
+    ssi_if_takes_up: 0
+  output:
+    ne_aabd: 1447
+
+- name: Unused retirement below the 2020 federal spouse allocation
+  period: 2020
+  input:
+    people:
+      client: {age: 75, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY}
+      spouse: {age: 60, social_security_retirement: 4680}
+    marital_units: &retired
+      couple: {members: [client, spouse]}
+    tax_units: *retired
+    spm_units: *retired
+    households:
+      home: {members: [client, spouse], state_code: NE}
+  output:
+    ne_aabd: {2020: [48, 0], 2020-01: [4, 0]}
+
+- name: Only a spouse included in the separate grant keeps the retirement income
+  period: 2026
+  input:
+    people:
+      one: &assisted {age: 75, ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY}
+      recipient: &spouse {age: 60, social_security_retirement: 1800, ne_aabd_separate_assistance_budget: RECIPIENT}
+      two: *assisted
+      payee: {<<: *spouse, ne_aabd_separate_assistance_budget: PAYEE_ONLY}
+    marital_units: &couples
+      one: {members: [one, recipient]}
+      two: {members: [two, payee]}
+    tax_units: *couples
+    spm_units: *couples
+    households:
+      one: {members: [one, recipient], state_code: NE}
+      two: {members: [two, payee], state_code: NE}
+  output:
+    ne_aabd: {2026: [5436, 0, 3636, 0], 2026-01: [453, 0, 303, 0]}
+
+- name: Annual and monthly helper approvals preserve the client ID
+  period: 2021
+  input:
+    people:
+      one: &independent {age: 75, person_id: 7, rent: 3600}
+      helper: {age: 40, ne_aabd_essential_person_client_id: 7, ne_aabd_essential_person_income: 4104}
+      two: *independent
+      unpaid: {age: 40, ne_aabd_essential_person_client_id: 7, ne_aabd_essential_person_income: 0}
+      three: *independent
+      monthly: {age: 40, ne_aabd_essential_person_client_id: {2021-01: 7}, ne_aabd_essential_person_income: {2021-01: 342}}
+      four: *independent
+      other: {age: 40}
+    marital_units:
+      one: {members: [one]}
+      helper: {members: [helper]}
+      two: {members: [two]}
+      unpaid: {members: [unpaid]}
+      three: {members: [three]}
+      monthly: {members: [monthly]}
+      four: {members: [four]}
+      other: {members: [other]}
+    tax_units: &helper_units
+      one: {members: [one, helper]}
+      two: {members: [two, unpaid]}
+      three: {members: [three, monthly]}
+      four: {members: [four, other]}
+    spm_units: *helper_units
+    households:
+      one: {members: [one, helper], state_code: NE}
+      two: {members: [two, unpaid], state_code: NE}
+      three: {members: [three, monthly], state_code: NE}
+      four: {members: [four, other], state_code: NE}
+  output:
+    ne_aabd_essential_person_client_id:
+      2021-01: [0, 7, 0, 7, 0, 7, 0, 0]
+    ne_aabd:
+      2021-01: [51, 0, 393, 0, 51, 0, 51, 0]
+      2021: [612, 0, 4716, 0, 612, 0, 612, 0]
+
+- name: Verified shelter precedes proration only for the reporting recipient
+  period: 2022
+  input:
+    people:
+      verified: &sharing {age: 75, person_id: 1, rent: 1200, ne_aabd_shared_shelter_confirmed: true, ne_aabd_verified_shelter: 1200}
+      child1: &adult {age: 35, person_id: 2, parent_1_id: 1, rent: 6000}
+      capped: {age: 75, person_id: 1, rent: 1200, ne_aabd_shared_shelter_confirmed: true}
+      child2: *adult
+      prorated: {age: 75, person_id: 1, rent: 1200, ne_aabd_shared_shelter_confirmed: true}
+      child3: &lower {<<: *adult, rent: 3600}
+      unknown: {age: 75, person_id: 1, rent: 1200}
+      child4: *lower
+    marital_units: &individuals
+      verified: {members: [verified]}
+      child1: {members: [child1]}
+      capped: {members: [capped]}
+      child2: {members: [child2]}
+      prorated: {members: [prorated]}
+      child3: {members: [child3]}
+      unknown: {members: [unknown]}
+      child4: {members: [child4]}
+    tax_units: *individuals
+    spm_units:
+      a: {members: [verified, child1]}
+      b: {members: [capped, child2]}
+      c: {members: [prorated, child3]}
+      d: {members: [unknown, child4]}
+    households:
+      a: {members: [verified, child1], state_code: NE}
+      b: {members: [capped, child2], state_code: NE}
+      c: {members: [prorated, child3], state_code: NE}
+      d: {members: [unknown, child4], state_code: NE}
+  output:
+    ne_aabd:
+      2022: [0, 0, 48, 0, 0, 0, 48, 0]
+      2022-01: [0, 0, 4, 0, 0, 0, 4, 0]
+      2022-07: [0, 0, 4, 0, 0, 0, 4, 0]

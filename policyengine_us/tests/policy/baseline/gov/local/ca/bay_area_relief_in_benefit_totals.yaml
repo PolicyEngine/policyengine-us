@@ -1,0 +1,364 @@
+# Annual GA for one adult is 12 times $578, $732 or $343, respectively.
+- name: No income in San Francisco, San Mateo and Santa Clara.
+  period: 2025
+  input: &singles
+    people: {a: &adult {age: 40, immigration_status: CITIZEN}, b: *adult, c: *adult}
+    tax_units: &units {x: {members: [a]}, y: {members: [b]}, z: {members: [c]}}
+    families: *units
+    marital_units: *units
+    spm_units: *units
+    households:
+      x: &sf {members: [a], county_str: SAN_FRANCISCO_COUNTY_CA}
+      y: &sm {members: [b], county_str: SAN_MATEO_COUNTY_CA}
+      z: &sc {members: [c], county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    # Baseline net income plus the county grant, with SNAP already reduced.
+    household_net_income: [10148, 11201, 7430]
+    <<: &full
+      ca_sf_caap: [6936, 0, 0]
+      ca_smc_general_assistance: [0, 8784, 0]
+      ca_scc_general_assistance: [0, 0, 4116]
+      household_local_benefits: [6936, 8784, 4116]
+
+- name: IRA distributions of $2500 monthly exceed all three grants.
+  period: 2025
+  input: &iras
+    <<: *singles
+    people: {a: &ira {<<: *adult, age: 62, taxable_ira_distributions: 30000}, b: *ira, c: *ira}
+  output: &zero
+    ca_sf_caap: [0, 0, 0]
+    ca_smc_general_assistance: [0, 0, 0]
+    ca_scc_general_assistance: [0, 0, 0]
+    household_local_benefits: [0, 0, 0]
+
+- name: San Francisco IRA leaves $478, $1 or zero monthly before the minimum starts.
+  period: 2025
+  input:
+    <<: *singles
+    people:
+      a: {<<: *ira, taxable_ira_distributions: 1200}
+      b: {<<: *ira, taxable_ira_distributions: 6924}
+      c: {<<: *ira, taxable_ira_distributions: 6936}
+    households: {x: *sf, y: {<<: *sf, members: [b]}, z: {<<: *sf, members: [c]}}
+  output:
+    ca_sf_caap: [5736, 12, 0]
+    household_local_benefits: [5736, 12, 0]
+
+- name: Santa Clara IRA leaves $243, $1 or zero monthly.
+  period: 2025
+  input:
+    <<: *singles
+    people:
+      a: {<<: *ira, taxable_ira_distributions: 1200}
+      b: {<<: *ira, taxable_ira_distributions: 4104}
+      c: {<<: *ira, taxable_ira_distributions: 4116}
+    households: {x: {<<: *sc, members: [a]}, y: {<<: *sc, members: [b]}, z: *sc}
+  output:
+    ca_scc_general_assistance: [2916, 12, 0]
+    household_local_benefits: [2916, 12, 0]
+
+- name: October 2026 San Francisco increase and minimum.
+  period: 2026
+  input:
+    people: {a: *adult, b: {<<: *ira, taxable_ira_distributions: 7008}}
+    tax_units: &two {x: {members: [a]}, y: {members: [b]}}
+    families: *two
+    marital_units: *two
+    spm_units: *two
+    households: {x: *sf, y: {<<: *sf, members: [b]}}
+  output:
+    # 9 * 578 + 3 * 588. At $584 monthly even October leaves only $4 < $5.
+    ca_sf_caap: [6966, 0]
+    household_local_benefits: [6966, 0]
+
+- name: Capital gains of $2500 monthly exceed each grant.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &gain {<<: *adult, long_term_capital_gains: 30000}, b: *gain, c: *gain}
+  output: *zero
+
+- name: Financial assistance reduces all three grants by $100 monthly.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &gift {<<: *adult, financial_assistance: 1200}, b: *gift, c: *gift}
+  output:
+    ca_sf_caap: [5736, 0, 0]
+    ca_smc_general_assistance: [0, 7584, 0]
+    ca_scc_general_assistance: [0, 0, 2916]
+    household_local_benefits: [5736, 7584, 2916]
+
+- name: Rental loss cannot offset $1000 monthly unemployment.
+  period: 2025
+  input:
+    <<: *singles
+    people:
+      a: &rent {<<: *adult, unemployment_compensation: 12000, rental_income: -12000}
+      b: *rent
+      c: *rent
+  output: *zero
+
+- name: Business loss cannot offset $2500 monthly wages.
+  period: 2025
+  input:
+    <<: *singles
+    people:
+      a: &loss {<<: *adult, employment_income: 30000, self_employment_income: -40000}
+      b: *loss
+      c: *loss
+  output: *zero
+
+- name: San Francisco spouse earnings above half of the two-person grant.
+  period: 2025
+  input:
+    people:
+      a: *adult
+      aa: &spouse {age: 42, immigration_status: UNDOCUMENTED, employment_income: 6000}
+      b: *adult
+      bb: {<<: *spouse, employment_income: 9600}
+      c: *adult
+      cc: {<<: *spouse, employment_income: 13140}
+      d: *adult
+      dd: {<<: *spouse, employment_income: 13152}
+      e: *adult
+      ee: {<<: *spouse, employment_income: 48000}
+      f:
+        <<: *adult
+        is_in_work_program: &work
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+      ff: {<<: *spouse, employment_income: 7200}
+    tax_units: &pairs
+      x: {members: [a, aa]}
+      y: {members: [b, bb]}
+      z: {members: [c, cc]}
+      u: {members: [d, dd]}
+      v: {members: [e, ee]}
+      w: {members: [f, ff]}
+    families: *pairs
+    marital_units: *pairs
+    spm_units: *pairs
+    households:
+      x: &sf_pair {<<: *sf, members: [a, aa]}
+      y: {<<: *sf, members: [b, bb]}
+      z: {<<: *sf, members: [c, cc]}
+      u: {<<: *sf, members: [d, dd]}
+      v: {<<: *sf, members: [e, ee]}
+      w: {<<: *sf, members: [f, ff]}
+  output:
+    # Subtract excess over $518 from $578, or $600 - $586 from $714 for PAES.
+    ca_sf_caap: [6936, 3552, 12, 0, 0, 8400]
+    household_local_benefits: [6936, 3552, 12, 0, 0, 8400]
+
+- name: Employable college students unavailable for work get zero.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &student {<<: *adult, age: 20, is_full_time_college_student: true}, b: *student, c: *student}
+  output: *zero
+
+- name: One student spouse leaves one San Francisco grant of $578 monthly.
+  period: 2025
+  input:
+    people: {a: {<<: *student, age: 30}, aa: {<<: *adult, age: 32}}
+    tax_units: &pair {x: {members: [a, aa]}}
+    families: *pair
+    marital_units: *pair
+    spm_units: *pair
+    households: {x: *sf_pair}
+  output:
+    ca_sf_caap: 6936
+    household_local_benefits: 6936
+
+- name: Only the grown child receives the single grant when a parent draws an IRA.
+  period: 2025
+  input:
+    people: {a: *ira, aa: &child {<<: *adult, age: 30}, b: *ira, bb: *child}
+    tax_units: &separate
+      p: {members: [a]}
+      q: {members: [aa]}
+      r: {members: [b]}
+      s: {members: [bb]}
+    families: *separate
+    marital_units: *separate
+    spm_units: {x: {members: [a, aa]}, y: {members: [b, bb]}}
+    households: {x: *sf_pair, y: {<<: *sc, members: [b, bb]}}
+  output:
+    ca_sf_caap: [6936, 0]
+    ca_scc_general_assistance: [0, 4116]
+    household_local_benefits: [6936, 4116]
+
+- name: Spouses receive 12 times $1036, $1464 or $460.
+  period: 2025
+  input:
+    people: {a: *adult, aa: &partner {<<: *adult, age: 42}, b: *adult, bb: *partner, c: *adult, cc: *partner}
+    tax_units: &couples
+      x: {members: [a, aa]}
+      y: {members: [b, bb]}
+      z: {members: [c, cc]}
+    families: *couples
+    marital_units: *couples
+    spm_units: *couples
+    households: {x: *sf_pair, y: {<<: *sm, members: [b, bb]}, z: {<<: *sc, members: [c, cc]}}
+  output:
+    ca_sf_caap: [12432, 0, 0]
+    ca_smc_general_assistance: [0, 17568, 0]
+    ca_scc_general_assistance: [0, 0, 5520]
+    household_local_benefits: [12432, 17568, 5520]
+
+- name: Capital loss leaves $500 monthly unemployment fully countable.
+  period: 2025
+  input:
+    <<: *singles
+    people:
+      a: &unemployed {<<: *adult, unemployment_compensation: 6000, long_term_capital_gains: -3000}
+      b: *unemployed
+      c: *unemployed
+  output:
+    ca_sf_caap: [936, 0, 0]
+    ca_smc_general_assistance: [0, 2784, 0]
+    ca_scc_general_assistance: [0, 0, 0]
+    household_local_benefits: [936, 2784, 0]
+
+- name: Guaranteed income leaves full grants.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &pilot {<<: *adult, gi_cash_assistance: 12000}, b: *pilot, c: *pilot}
+  output: *full
+
+- name: Educational assistance leaves full grants.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &education {<<: *adult, educational_assistance: 12000}, b: *education, c: *education}
+  output: *full
+
+- name: Age 18 alone leaves full grants.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &young {<<: *adult, age: 18}, b: *young, c: *young}
+  output: *full
+
+- name: Approved training keeps full grants with San Francisco PAES at 12 times $714.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &training {<<: *student, is_in_work_program: *work}, b: *training, c: *training}
+  output:
+    ca_sf_caap: [8568, 0, 0]
+    ca_smc_general_assistance: [0, 8784, 0]
+    ca_scc_general_assistance: [0, 0, 4116]
+    household_local_benefits: [8568, 8784, 4116]
+
+- name: Disabled college students without SSI keep full grants.
+  period: 2025
+  input:
+    <<: *singles
+    people: {a: &disabled {<<: *student, age: 30, is_disabled: true, ssi: 0}, b: *disabled, c: *disabled}
+  output: *full
+
+- name: San Francisco recipient retains $375 of $500 monthly earnings.
+  period: 2025
+  input:
+    people: {a: {<<: *adult, employment_income: 6000}}
+    tax_units: &one {x: {members: [a]}}
+    families: *one
+    marital_units: *one
+    spm_units: {x: {members: [a], ca_sf_caap_is_recipient: true}}
+    households: {x: *sf}
+  output:
+    # 12 * (578 - 125)
+    ca_sf_caap: 5436
+    household_local_benefits: 5436
+
+- name: Fresno is outside all three counties.
+  period: 2025
+  input:
+    people: {a: *adult}
+    tax_units: *one
+    families: *one
+    marital_units: *one
+    spm_units: *one
+    households: {x: {members: [a], county_str: FRESNO_COUNTY_CA}}
+  output:
+    ca_sf_caap: 0
+    ca_smc_general_assistance: 0
+    ca_scc_general_assistance: 0
+    household_local_benefits: 0
+
+- name: Before 2025 neither full single grants nor totals change.
+  period: 2024
+  input: *singles
+  output:
+    <<: *full
+    household_local_benefits: [0, 0, 0]
+
+- name: Before 2025 only San Mateo counts the IRA.
+  period: 2024
+  input: *iras
+  output:
+    <<: *full
+    ca_smc_general_assistance: [0, 0, 0]
+    household_local_benefits: [0, 0, 0]
+
+- name: Single, IRA and couple grants in the same calculation.
+  period: 2025
+  input:
+    people: {a: *adult, b: *adult, c: *adult, d: *ira, e: *ira, f: *ira, g: *adult, h: *partner}
+    tax_units: &mixed
+      <<: *units
+      u: {members: [d]}
+      v: {members: [e]}
+      w: {members: [f]}
+      t: {members: [g, h]}
+    families: *mixed
+    marital_units: *mixed
+    spm_units: *mixed
+    households:
+      x: *sf
+      y: *sm
+      z: *sc
+      u: &sf_ira {<<: *sf, members: [d]}
+      v: &sm_ira {<<: *sm, members: [e]}
+      w: &sc_ira {<<: *sc, members: [f]}
+      t: &last {<<: *sf, members: [g, h]}
+  output:
+    ca_sf_caap: [6936, 0, 0, 0, 0, 0, 12432]
+    ca_smc_general_assistance: [0, 8784, 0, 0, 0, 0, 0]
+    ca_scc_general_assistance: [0, 0, 4116, 0, 0, 0, 0]
+    household_local_benefits: [6936, 8784, 4116, 0, 0, 0, 12432]
+
+- name: Couple, IRA and single grants in reverse order.
+  period: 2025
+  input:
+    people: {g: *adult, h: *partner, f: *ira, e: *ira, d: *ira, c: *adult, b: *adult, a: *adult}
+    tax_units: &reverse
+      t: {members: [g, h]}
+      w: {members: [f]}
+      v: {members: [e]}
+      u: {members: [d]}
+      z: {members: [c]}
+      y: {members: [b]}
+      x: {members: [a]}
+    families: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+    households: {t: *last, w: *sc_ira, v: *sm_ira, u: *sf_ira, z: *sc, y: *sm, x: *sf}
+  output:
+    ca_sf_caap: [12432, 0, 0, 0, 0, 0, 6936]
+    ca_smc_general_assistance: [0, 0, 0, 0, 0, 8784, 0]
+    ca_scc_general_assistance: [0, 0, 0, 0, 4116, 0, 0]
+    household_local_benefits: [12432, 0, 0, 0, 4116, 8784, 6936]

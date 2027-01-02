@@ -86,3 +86,125 @@
     # UPM 5030.15 C.1, dated October 1, 2000, counts a long-term care resident's
     # "total gross monthly unearned income" in full.
     ct_ssp_unearned_income_disregard: 0
+
+- name: 2014 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2014
+  absolute_error_margin: 0.01
+  input: &four_arrangements
+    people:
+      alone: {ct_ssp_living_arrangement: COMMUNITY_ALONE}
+      shared: {ct_ssp_living_arrangement: COMMUNITY_SHARED}
+      boarding: {ct_ssp_living_arrangement: BOARDING_HOME}
+      facility: {ct_ssp_living_arrangement: MEDICAID_FACILITY}
+    households:
+      home: {members: [alone, shared, boarding, facility], state_code: CT}
+  output:
+    ct_ssp_unearned_income_disregard:
+      2014-12: [278, 345.90, 185.70, 0]
+
+- name: 2015 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2015
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2015-01: [337, 404.90, 244.70, 0]
+      2015-12: [337, 404.90, 244.70, 0]
+
+- name: 2016 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2016-01: [337, 404.90, 244.70, 0]
+      2016-12: [337, 404.90, 244.70, 0]
+
+- name: 2017 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2017-01: [339, 406.90, 246.70, 0]
+      2017-12: [339, 406.90, 246.70, 0]
+
+- name: 2018 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2018
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2018-01: [339, 406.90, 246.70, 0]
+      2018-12: [339, 406.90, 246.70, 0]
+
+- name: 2019 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2019-01: [339, 406.90, 246.70, 0]
+      2019-12: [339, 406.90, 246.70, 0]
+
+- name: 2020 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2020-01: [351, 418.90, 258.70, 0]
+      2020-12: [351, 418.90, 258.70, 0]
+
+- name: 2021 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2021-01: [362, 429.90, 269.70, 0]
+      2021-12: [362, 429.90, 269.70, 0]
+
+- name: 2022 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2022-01: [409, 476.90, 316.70, 0]
+      2022-12: [409, 476.90, 316.70, 0]
+
+- name: 2023 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2023-01: [482, 549.90, 389.70, 0]
+      2023-12: [482, 549.90, 389.70, 0]
+
+- name: 2024 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2024-01: [511, 578.90, 418.70, 0]
+      2024-12: [511, 578.90, 418.70, 0]
+
+- name: 2025 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2025-01: [535, 602.90, 442.70, 0]
+      2025-12: [535, 602.90, 442.70, 0]
+
+- name: 2026 SSP disregards for alone, shared, boarding and Medicaid facility residents
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *four_arrangements
+  output:
+    ct_ssp_unearned_income_disregard:
+      2026-01: [562, 629.90, 469.70, 0]

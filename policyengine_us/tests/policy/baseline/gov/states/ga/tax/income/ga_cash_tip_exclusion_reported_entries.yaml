@@ -1,0 +1,163 @@
+# O.C.G.A. § 48-7-27(a)(17) excludes up to $1,750 of an individual's cash tips.
+# reported_qualified_business_tips leaves out tips from a specified service
+# business, so these tips come from the person's other businesses.
+- name: A driver's own consulting doesn't take away the reported driving tips
+  period: 2026
+  input: &driver
+    age: 38
+    state_code: GA
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 802
+    self_employment_income: 30_000
+    sstb_self_employment_income: 900
+    tip_income: 2_000
+    self_employment_tip_income: 2_000
+    reported_qualified_business_tips: 2_000
+  output:
+    # min($2,000, $1,750) = $1,750.
+    ga_cash_tip_exclusion: 1_750
+
+- name: The driver also enters that the occupation requirement is met
+  period: 2026
+  input:
+    <<: *driver
+    tip_income_deduction_occupation_requirement_met: true
+  output:
+    # min($2,000, $1,750) = $1,750.
+    ga_cash_tip_exclusion: 1_750
+
+- name: Driving paid one cent less than the cap and consulting the rest
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *driver
+    reported_qualified_business_tips: 1_749.99
+  output:
+    # $2,000 - $250.01 from consulting = $1,749.99.
+    ga_cash_tip_exclusion: 1_749.99
+
+- name: Consulting paid all of the driver's tips
+  period: 2026
+  input:
+    <<: *driver
+    reported_qualified_business_tips: 0
+  output:
+    # $2,000 - $2,000 from consulting = $0.
+    ga_cash_tip_exclusion: 0
+
+- name: The reported driving tips count without the split
+  period: 2026
+  input:
+    <<: *driver
+    self_employment_tip_income: -1
+  output:
+    # min($2,000, $1,750) = $1,750.
+    ga_cash_tip_exclusion: 1_750
+
+- name: A service employer and an own service business leave only the driving tips
+  period: 2026
+  input:
+    <<: *driver
+    employment_income: 20_000
+    tipped_employer_is_sstb: true
+    tip_income: 3_000
+    reported_qualified_business_tips: 500
+  output:
+    # $3,000 - $1,000 from the employer - $1,500 from consulting = $500.
+    ga_cash_tip_exclusion: 500
+
+# The waiter's employer is unknown until the worker says that the occupation
+# requirement isn't met. Consulting paid none of the tips.
+- name: A waiter whose employer is unknown keeps the exclusion
+  period: 2026
+  input: &waiter
+    age: 39
+    state_code: GA
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 68_000
+    sstb_self_employment_income: 1_100
+    tip_income: 2_100
+    self_employment_tip_income: 0
+  output:
+    # min($2,100, $1,750) = $1,750.
+    ga_cash_tip_exclusion: 1_750
+
+- name: Entries that only repeat the defaults change nothing for the waiter
+  period: 2026
+  input:
+    <<: *waiter
+    tipped_employer_is_sstb: false
+    sstb_employer_tip_income: -1
+    reported_qualified_business_tips: -1
+  output:
+    # min($2,100, $1,750) = $1,750.
+    ga_cash_tip_exclusion: 1_750
+
+- name: The waiter enters that the occupation requirement isn't met
+  period: 2026
+  input:
+    <<: *waiter
+    tip_income_deduction_occupation_requirement_met: false
+  output:
+    # The service employer paid all $2,100, so $0 is left.
+    ga_cash_tip_exclusion: 0
+
+- name: The waiter enters that the occupation requirement is met
+  period: 2026
+  input:
+    <<: *waiter
+    tip_income_deduction_occupation_requirement_met: true
+  output:
+    # min($2,100, $1,750) = $1,750.
+    ga_cash_tip_exclusion: 1_750
+
+- name: A waiter without a business enters that the occupation requirement isn't met
+  period: 2026
+  input:
+    <<: *waiter
+    sstb_self_employment_income: 0
+    tip_income_deduction_occupation_requirement_met: false
+  output:
+    # The entered answer leaves out all $2,100.
+    ga_cash_tip_exclusion: 0
+
+- name: One waiter's entered answer doesn't reach another family
+  period: 2026
+  input:
+    people:
+      clinic: &clinic
+        age: 39
+        treasury_tipped_occupation_code: 102
+        employment_income: 68_000
+        tip_income: 2_100
+        tip_income_deduction_occupation_requirement_met: false
+      restaurant: &restaurant
+        age: 28
+        treasury_tipped_occupation_code: 102
+        employment_income: 30_000
+        tip_income: 2_100
+    tax_units:
+      first: {members: [clinic], filing_status: SINGLE}
+      second: {members: [restaurant], filing_status: SINGLE}
+    households:
+      home_a: {members: [clinic], state_code: GA}
+      home_b: {members: [restaurant], state_code: GA}
+  output:
+    # $0 for the entered false. min($2,100, $1,750) = $1,750 for the blank.
+    ga_cash_tip_exclusion: [0, 1_750]
+
+- name: The same two waiters in the other order
+  period: 2026
+  input:
+    people:
+      restaurant: *restaurant
+      clinic: *clinic
+    tax_units:
+      first: {members: [restaurant], filing_status: SINGLE}
+      second: {members: [clinic], filing_status: SINGLE}
+    households:
+      home_a: {members: [restaurant], state_code: GA}
+      home_b: {members: [clinic], state_code: GA}
+  output:
+    ga_cash_tip_exclusion: [1_750, 0]

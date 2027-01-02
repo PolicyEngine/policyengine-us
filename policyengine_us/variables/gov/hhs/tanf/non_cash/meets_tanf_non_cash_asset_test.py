@@ -41,7 +41,8 @@ class meets_tanf_non_cash_asset_test(Variable):
             0,
         )
         tx_vehicle_value = max_(vehicle_value - vehicle_exemption, 0)
-        assets = assets + where(state == "TX", tx_vehicle_value, 0)
+        # Totals are stored as float32, so compare whole cents with the limit.
+        assets = round_to_cents(assets + where(state == "TX", tx_vehicle_value, 0))
         # Nebraska's limit covers cash and deposit accounts only. Adding those up
         # keeps the cents that subtracting stocks from the total would lose.
         person = spm_unit.members

@@ -6,6 +6,7 @@ from policyengine_us.variables.household.demographic.geographic.county.county_en
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
+    readable_text,
 )
 
 
@@ -57,7 +58,7 @@ class county(Variable):
         # First look if county FIPS is provided; if so, map to county name
         county_fips: "pd.Series[str]" | None = household("county_fips", period)
 
-        county_fips = np.asarray(county_fips).astype(str)
+        county_fips = readable_text(county_fips)
         known_fips = county_fips != ""
         if not known_fips.any():
             return household("first_county_in_state", period)
