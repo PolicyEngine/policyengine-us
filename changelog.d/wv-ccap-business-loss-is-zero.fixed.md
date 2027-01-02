@@ -1,1 +1,0 @@
-Starting in December 2026, West Virginia child care assistance counts each person's net loss from self-employment and net loss from farming separately as zero for eligibility and family fees. The family fee can no longer fall below zero in any year.
