@@ -1,0 +1,117 @@
+# DELC 7492i (February 27, 2026), pp. 1 and 3. At 180 hours in an
+# Area A certified center, a school-age child through 12 gets coverage.
+- name: A child still 12 in June turns 13 later in the year
+  period: 2026-06
+  input:
+    people:
+      parent: &working_parent
+        age: {2026: 32}
+        monthly_age: 32
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: &turning_thirteen
+        age: {2026: 13}
+        monthly_age: 12
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_billed_hours: 180
+        or_erdc_monthly_billed_charge: 1_800
+    tax_units: {family: {members: [parent, child]}}
+    spm_units: {family: &family {members: [parent, child], or_erdc_copay: 5}}
+    households: {home: &home {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    # $24,000 / 12 = $2,000 < $3,607. min($1,800, $1,585) - $5 = $1,580.
+    or_erdc_eligible_child: [false, true]
+    or_erdc: 1_580.0000
+
+- name: A new applicant with a 13-year-old reports only yearly ages
+  period: 2026-06
+  input:
+    people:
+      adult: &other_parent
+        age: {2026: 32}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      teen: &teen
+        age: {2026: 13}
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_billed_hours: 180
+        or_erdc_monthly_billed_charge: 1_800
+    tax_units: {other: {members: [adult, teen]}}
+    spm_units: {other: &other {members: [adult, teen], or_erdc_copay: 5}}
+    households: {neighbor: &neighbor {members: [adult, teen], state_code: {2026: OR}}}
+  output:
+    # No existing certification or special circumstances. 13 >= 13, so $0.
+    or_erdc_eligible_child: [false, false]
+    or_erdc: 0.0000
+
+- name: A 12-year-old in June beside a new applicant with a 13-year-old
+  period: 2026-06
+  input:
+    people:
+      parent: *working_parent
+      child: *turning_thirteen
+      adult: *other_parent
+      teen: *teen
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult, teen]}
+    spm_units: {family: *family, other: *other}
+    households: {home: *home, neighbor: *neighbor}
+  output:
+    # $1,585 - $5 at 12. The other child's yearly age of 13 gives $0.
+    or_erdc_eligible_child: [false, true, false, false]
+    or_erdc: [1_580.0000, 0.0000]
+
+- name: A new applicant with a 13-year-old beside a 12-year-old in June
+  period: 2026-06
+  input:
+    people:
+      adult: *other_parent
+      teen: *teen
+      parent: *working_parent
+      child: *turning_thirteen
+    tax_units:
+      other: {members: [adult, teen]}
+      family: {members: [parent, child]}
+    spm_units: {other: *other, family: *family}
+    households: {neighbor: *neighbor, home: *home}
+  output:
+    # $0 at 13, then $1,585 - $5 at 12.
+    or_erdc_eligible_child: [false, false, false, true]
+    or_erdc: [0.0000, 1_580.0000]
+
+- name: A five-year-old in June turns six later in the year
+  period: 2026-06
+  input:
+    people:
+      parent: *working_parent
+      child:
+        <<: *turning_thirteen
+        age: {2026: 6}
+        monthly_age: 5
+    spm_units: {family: *family}
+    households: {home: *home}
+  output:
+    # Preschool until six. min($1,800, $1,563) - $5 = $1,558.
+    or_erdc_age_group: [SCHOOL, PRESCHOOL]
+    or_erdc: 1_558.0000
+
+- name: A court-supervised 17-year-old turns 18 later in the year
+  period: 2026-06
+  input:
+    people:
+      parent: *working_parent
+      child:
+        <<: *turning_thirteen
+        age: {2026: 18}
+        monthly_age: 17
+        is_under_court_supervision: {2026: true}
+    spm_units: {family: *family}
+    households: {home: *home}
+  output:
+    # OAR 414-175-0022(2)(b) covers this child under 18. $1,585 - $5.
+    or_erdc_under_child_age_limit: [false, true]
+    or_erdc_eligible_child: [false, true]
+    or_erdc: 1_580.0000

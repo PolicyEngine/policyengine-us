@@ -16,7 +16,8 @@ class la_fitap_outside_filing_unit(Variable):
     documentation = (
         "True for a person of 19 or more whom the entries rule out as the parent "
         "of every child in the family, unless that person is married to somebody "
-        "who may be the parent. Parent ids settle it. Without them the model takes "
+        "who may be the parent. Two distinct parent IDs override an unmatched "
+        "own-child count. Without complete links the model takes "
         "nobody less than 12 years older than a child for its parent, unless that "
         "person is marked as a parent or counts own children whom no id names. "
         "Otherwise the person counts in the filing unit. SSI recipients are left "

@@ -68,7 +68,10 @@ def other_adults(person, year, group):
         other = (member >= 0) & (member != own)
         spouse = couple & (marital_id == marital_id[member])
         spouse |= filing_apart & reports_spouse[member] & (tax_id != tax_id[member])
-        spouse |= (possible_head & partner[member]) | (partner & possible_head[member])
+        # A household role cannot give a youth in a known couple another spouse.
+        spouse |= ~couple & (
+            (possible_head & partner[member]) | (partner & possible_head[member])
+        )
         yield member, other & adult[member], spouse
 
 

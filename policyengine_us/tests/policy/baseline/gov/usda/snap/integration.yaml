@@ -511,3 +511,60 @@
   output:
     meets_snap_categorical_eligibility: false
     snap: 0
+
+# Louisiana SNAP Policy Manual E-280 (effective November 15, 2026) compares the resources
+# of a broad-based categorically eligible household with the limits in B-1030: $3,000
+# without an elderly or disabled member. December 2026 is the first full month.
+# https://public.powerdms.com/LADCFS/documents/398402
+- name: Louisiana parent with $3,500 in assets, last month without an asset test
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input: &la_family
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 31_200}
+        employment_income_before_lsr: {2026: 31_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        pre_subsidy_rent: {2026: 18_000}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit: &la_unit
+        members: [parent, child]
+        snap_utility_allowance_type: NONE
+        snap_assets: {2026: 3_500}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: LA}
+  output:
+    meets_snap_categorical_eligibility: true
+    # $2,600 - $520 (20%) - $217 = $1,863. Rent of $1,500 is $568.50 over half of that,
+    # under the $769 cap. That leaves $1,294.50, rounded to $1,295. 30% is $388.50, up to
+    # $389, and $562 - $389 = $173.
+    snap: 173
+
+- name: Louisiana parent with $3,500 in assets, first month of the asset test
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: *la_family
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+- name: Louisiana parent with $3,000 in assets, first month of the asset test
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    <<: *la_family
+    spm_units:
+      spm_unit:
+        <<: *la_unit
+        snap_assets: {2026: 3_000}
+  output:
+    meets_snap_categorical_eligibility: true
+    snap: 173

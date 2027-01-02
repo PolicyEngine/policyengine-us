@@ -455,6 +455,7 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "hi_oss": f"{OFFSET} and {RECEIPT}",
+    "ia_fip": f"{INCOME_TEST} and {OFFSET}",
     "ia_ssa_federal": f"{INCOME_TEST} and {RECEIPT}",
     "id_tafi": (
         "checks only whether the household entered id_tafi_grant_standard "
@@ -516,12 +517,16 @@ FORMULA_READS = {
     "ut_fep": f"{INCOME_TEST} and {RECEIPT}",
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": f"{SPLITS} and {RECEIPT}",
+    "vt_aabd_state_administered": f"{SPLITS} and {RECEIPT}",
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
     "wa_sfa": f"{INCOME_TEST} and {RECEIPT}",
     "wa_tanf": f"{INCOME_TEST} and {RECEIPT}",
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,
+    "wi_works": f"{INCOME_TEST} and {RECEIPT}",
+    # The supplement goes to couples on SSI, so it asks whether the spouse gets it.
+    "wy_ssp": RECEIPT,
 }
 # For each formula with a ruling above or in FORMULA_SUMS or FORMULA_PARTS,
 # the variables it reads by name, in its own text or a helper's, that another
@@ -529,6 +534,19 @@ FORMULA_READS = {
 # part of the formula's variable nor a variable it is part of): what someone
 # read it with. Formulas not named here read none.
 RULED_READS = {
+    # The names are in the table that the helper for a person's own entries uses
+    # to find wages and gains. The formula asks it only who entered an answer on
+    # full-time study, to count the members of the unit.
+    "ak_atap": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     # The first three reads identify self-employment alone. The last two
     # detect entered SSI. None of these reads adds income to the payment.
     "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
@@ -605,6 +623,13 @@ RULED_READS = {
     # pension is taken out of unearned income and counted in full, without the
     # general exclusion. All of it reduces the payment, so no source counts twice.
     "hi_oss": {"social_security", "ssi", "veterans_benefits"},
+    # Each family's budget puts a child's support with the child and adds back a
+    # business loss. The grant is the standard less that income.
+    "ia_fip": {
+        "child_support_received",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+    },
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     # Idaho restores a farm loss that SSI takes off other income and counts the
@@ -639,6 +664,9 @@ RULED_READS = {
         "tanf",
     },
     "la_oss": {"ssi"},
+    # The shared SSI spouse helper reads VA benefits only to decide whether
+    # to exclude the spouse's income for need-based aid.
+    "ma_state_supplement": {"veterans_benefits"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
@@ -667,6 +695,7 @@ RULED_READS = {
     # The income test reads the support that came in to give each child the share
     # that is for it. The payment never returns that support.
     "nd_tanf": {"child_support_received"},
+    "vt_aabd_state_administered": {"ssi"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -736,6 +765,8 @@ RULED_READS = {
     "wa_sfa": {"child_support_received", "ssi"},
     "wa_tanf": {"child_support_received", "ssi"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wi_works": {"ssi", "wi_ssi_e", "wi_ssp", "wi_ssp_regular"},
+    "wy_ssp": {"ssi"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response
@@ -792,6 +823,8 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "hi_oss",
+    # The names are the two kinds of business income and the support entry.
+    "ia_fip",
     "ia_ssa",
     "id_aabd",
     "in_ssp_sapn",
@@ -823,6 +856,8 @@ READS_BY_COMPUTED_NAME = {
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
+    # qualified_applicants checks receipt of wi_ssi_e, wi_ssp and wi_ssp_regular.
+    "wi_works",
     # They look up entered SSI through monthly_input and payment_allocation, to
     # tell an older claim from one based on age (_ssi_age_attainment.py).
     "ca_state_supplement_person",
@@ -840,6 +875,7 @@ READS_BY_COMPUTED_NAME = {
     "ssi_if_takes_up",
     "vt_aabd_ep",
     "vt_aabd_federal",
+    "vt_aabd_state_administered",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a

@@ -69,7 +69,11 @@ class sd_cca_copay(Variable):
                 | (person("childcare_hours_per_day", year) > 0)
                 | (person("childcare_attending_days_per_month", year) > 0)
                 | (person("after_school_expenses", year) > 0)
-                | spm_unit.project(active_certification & (certified_copay > 0))
+                # At renewal an assigned fee still shows care, but no
+                # longer caps the newly calculated fee.
+                | spm_unit.project(
+                    (enrolled | at_redetermination) & (certified_copay > 0)
+                )
             )
             # Without an entered bill the model splits the family's bill among
             # all its children, so a calculated share doesn't show care.

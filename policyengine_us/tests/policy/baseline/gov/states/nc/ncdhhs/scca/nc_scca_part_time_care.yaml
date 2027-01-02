@@ -528,3 +528,49 @@
     # min(1,500, 942 + 455) - 250 = 1,147 as alone. 1,884 - 200 = 1,684.
     nc_scca: {2027-01: [1_147, 1_684]}
     nc_child_care_subsidies: [13_764, 20_208]
+
+- name: Dated repair, Wake families with free care for 90 or 25 hours beside a sole bill recipient
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &wake_pools
+    people:
+      p1: *low_wage
+      c1: &pool_child {age: 3, childcare_hours_per_week: 25}
+      s1: &free_long {age: 4, childcare_hours_per_week: 90, pre_subsidy_childcare_expenses: 0}
+      p2: *low_wage
+      c2: *pool_child
+      s2: &free_short {<<: *free_long, childcare_hours_per_week: 25}
+      o2: {age: 8, shares_childcare_bill: false}
+      p3: *low_wage
+      c3: {<<: *pool_child, shares_childcare_bill: false}
+      s3: *free_short
+    families: &pool_groups
+      one: &pool_one {members: [p1, c1, s1]}
+      two: &pool_two {members: [p2, c2, s2, o2]}
+      three: &pool_three {members: [p3, c3, s3]}
+    tax_units: *pool_groups
+    households:
+      one: {<<: [*pool_one, *home]}
+      two: {<<: [*pool_two, *home]}
+      three: {<<: [*pool_three, *home]}
+    spm_units:
+      one: &large_pool {<<: *pool_one, spm_unit_pre_subsidy_childcare_expenses: 39_600}
+      two: &small_pool {<<: *pool_two, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      three: &sole_pool {<<: *pool_three, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  # Chapter 8: only paid care sets the fee. In the third family nobody
+  # else can take the bill, so the zero cannot establish free care.
+  # min(3,300 or 1,000, 1,256 x .75) - floor(24,000 / 12 x .10 x .75)
+  # = 942 - 150 = 792 per month, or 9,504 a year.
+  output:
+    nc_scca_parent_fee: {2027-01: [150, 150, 150]}
+    nc_child_care_subsidies: [9504.0000, 9504.0000, 9504.0000]
+
+- name: Dated repair, sole Wake recipient first beside two families with free siblings
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *wake_pools
+    spm_units: {three: *sole_pool, two: *small_pool, one: *large_pool}
+  output:
+    nc_scca_parent_fee: {2027-01: [150, 150, 150]}
+    nc_child_care_subsidies: [9504.0000, 9504.0000, 9504.0000]

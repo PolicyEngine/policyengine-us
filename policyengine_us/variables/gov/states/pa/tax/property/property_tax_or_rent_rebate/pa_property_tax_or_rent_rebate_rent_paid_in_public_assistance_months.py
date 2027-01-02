@@ -10,11 +10,20 @@ class pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months(Varia
     default_value = -1
     defined_for = StateCode.PA
     documentation = (
+        "For one shared home, enter each spouse's annual rent share once, "
+        "including on separate returns. List spouses together in a marital unit "
+        "and unrelated roommates in separate marital units. The couple gets one "
+        "claim, normally on the sole qualifying payer's return or the first "
+        "listed eligible spouse's return for a tie. If both qualify at different "
+        "incomes, select one pa_property_tax_or_rent_rebate_designated_claimant. "
         "PA-1000 Schedule D, line 3: Enter the total rent you and your spouse "
         "paid after housing subsidies during the months you personally received "
-        "cash public assistance. Each eligible spouse uses their own assistance "
+        "cash public assistance. Include the rent that children under 18, and "
+        "adult dependents who could claim themselves, paid in those months if "
+        "they live with you. "
+        "Each eligible spouse uses their own assistance "
         "months. If those months match, both spouses enter the same total. "
-        "Enter 0 if neither of you paid rent in those months. Leave -1 if "
+        "Enter 0 if none of these people paid rent in those months. Leave -1 if "
         "the amount is unknown. If you enter pre_subsidy_rent and receive no "
         "housing subsidy, set takes_up_housing_assistance_if_eligible to false "
         "for your SPM unit. The default of true can subtract estimated housing "

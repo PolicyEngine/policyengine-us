@@ -1,1 +1,0 @@
-Maryland TCA now uses `md_tca_monthly_business_receipts` to distinguish wages from business receipts when they vary by month. Enter zero for months without receipts. Blank months share what the reported months leave of the annual receipts. Without annual receipts, they keep the net profit estimate.

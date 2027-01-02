@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.tax.income.deductions.retirement.mi_pension_benefit import (
+    pension_benefit_by_return,
+)
 
 
 class mi_interest_dividends_capital_gains_deduction(Variable):
@@ -8,11 +11,13 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Michigan interest, dividends, and capital gains deduction of qualifying age."
+        "For eligible Michigan seniors, enter Form 1099-DIV box 2a distributions "
+        "in non_sch_d_capital_gains when filing without Schedule D."
     )
     reference = (
         "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",  # (1)(p)
         "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/BOOK_MI-1040.pdf#page=16",
+        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf#page=17",
     )
     defined_for = "mi_interest_dividends_capital_gains_deduction_eligible"
 
@@ -28,7 +33,13 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         # Senior citizens may subtract interest, dividends, and capital gains included in AGI.
         # A tax unit dependent's are on the dependent's own return, not in the
         # filer's AGI, so only the head's and spouse's count.
-        income = tax_unit_non_dep_add(tax_unit, period, p.income_types)
+        # Form 1099-DIV box 2a distributions are never negative, and a loss on
+        # the return nets against them below as on Schedule D line 13.
+        on_return = on_federal_return(person, period)
+        distributions = tax_unit.sum(
+            on_return * max_(0, person("non_sch_d_capital_gains", period))
+        )
+        income = tax_unit_non_dep_add(tax_unit, period, p.income_types) + distributions
         if not above_the_line(parameters, period, ["loss_ald"]):
             # A reform repealed the loss deduction, so federal AGI includes
             # each filer's gains with no loss taken off (irs_gross_income).
@@ -36,22 +47,13 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
             income = income + tax_unit.sum(
                 filer * max_(0, -person("capital_gains", period))
             )
-        # The maximum amount of the deduction must be reduced by any deduction for
-        # Military (including Michigan National Guard) retirement benefits
-        # Public and private retirement and pension benefits
-        # Amount used for the federal credit for the elderly and totally and permanently disabled
+        # Schedule 1 line 28 worksheet, line 3, subtracts the full line 27
+        # retirement deduction. Military retirement is deducted separately.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         military = tax_unit.sum(
             person("mi_military_retirement_subtraction", period) * is_head_or_spouse
         )
-        # The deduction claimed under (1)(f) also holds IRA and other plan
-        # withdrawals. It leaves out a pension that is entered only as a total.
-        pensions = tax_unit.sum(
-            person("taxable_pension_income", period) * is_head_or_spouse
-        )
-        retirement = max_(
-            pensions, tax_unit("mi_retirement_benefits_deduction_tier_one", period)
-        )
+        retirement = pension_benefit_by_return(tax_unit, period)
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
         reductions = military + retirement + elderly_disabled_credit
@@ -66,10 +68,12 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
                 person("capital_losses", period),
                 max_(0, -person("capital_gains", period)),
             )
-            losses = tax_unit.sum(on_federal_return(person, period) * held)
+            losses = tax_unit.sum(on_return * held)
             allowed = tax_unit("capital_losses_allowed_against_gains", period)
             limited = tax_unit("limited_capital_loss", period)
             income = income + max_(0, losses - allowed - limited)
+            # The rest of the deducted loss still nets against the distributions.
+            income = income - min_(distributions, max_(0, allowed + limited - losses))
 
         # Only a positive worksheet amount carries to Schedule 1.
         return max_(0, min_(reduced_amount, income))

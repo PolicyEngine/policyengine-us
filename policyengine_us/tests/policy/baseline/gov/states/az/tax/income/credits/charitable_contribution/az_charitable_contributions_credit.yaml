@@ -149,3 +149,106 @@
     # 800 + 1,000
     az_charitable_contributions_credit: 1_800
     az_non_refundable_credits: 1_800
+
+- name: Arizona boundary - joint couple giving to both kinds of charity before a single donor
+  period: 2015
+  input: &gift_pair
+    people:
+      head: {age: 40, employment_income: 130_000}
+      spouse: {age: 40}
+      donor: {age: 50, employment_income: 70_000}
+    tax_units:
+      couple: &couple
+        members: [head, spouse]
+        filing_status: JOINT
+        az_charitable_contributions_to_qualifying_charitable_organizations: 2_000
+        az_charitable_contributions_to_qualifying_foster_care_organizations: 2_000
+      single: &individual
+        members: [donor]
+        filing_status: SINGLE
+        az_charitable_contributions_to_qualifying_charitable_organizations: 200
+    households:
+      first: {members: [head, spouse], state_code: AZ}
+      second: {members: [donor], state_code: AZ}
+  # 2015 Form 321 lines 2-8. $400 ordinary + ($800 - $400) foster.
+  # The single donor's $200 is exactly the ordinary ceiling.
+  output:
+    az_charitable_contributions_credit: [800.0000, 200.0000]
+
+- name: Arizona boundary - single donor before joint couple giving to both kinds of charity
+  period: 2015
+  input:
+    <<: *gift_pair
+    tax_units:
+      single: *individual
+      couple: *couple
+  # $200 ordinary, then $400 ordinary + $400 foster.
+  output:
+    az_charitable_contributions_credit: [200.0000, 800.0000]
+
+- name: Arizona boundary - joint couple and single donor after the gift limits split
+  period: 2016
+  input: *gift_pair
+  # Independent joint limits give $800 + $1,000. $200 stays below $400.
+  output:
+    az_charitable_contributions_credit: [1_800.0000, 200.0000]
+
+- name: Arizona boundary - single foster donor and head of household with mixed gifts
+  period: 2015
+  input:
+    state_code: [AZ, AZ]
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
+    az_charitable_contributions_to_qualifying_charitable_organizations: [0, 201]
+    az_charitable_contributions_to_qualifying_foster_care_organizations: [501, 201]
+  # Form 321 allows $400 foster alone or $200 ordinary + $200 foster.
+  output:
+    az_charitable_contributions_credit_potential: [400.0000, 400.0000]
+
+- name: Arizona own status - 2015 joint ordinary gift beside an Arizona single return
+  period: 2015
+  input: &mixed_status
+    <<: *gift_pair
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        az_charitable_contributions_to_qualifying_charitable_organizations: 400
+      single: &az_single
+        <<: *individual
+        az_filing_status: SINGLE
+        az_charitable_contributions_to_qualifying_charitable_organizations: 2_000
+        az_charitable_contributions_to_qualifying_foster_care_organizations: 2_000
+  # Form 321 lines 2-8. Joint min(400, 400), single 200 + (400 - 200).
+  output:
+    az_charitable_contributions_credit_potential: [400.0000, 400.0000]
+
+- name: Arizona own status - joint gifts beside an Arizona single return at both maxima
+  period: 2026
+  input:
+    <<: *mixed_status
+    tax_units:
+      couple: *couple
+      single: *az_single
+  # A.R.S. 43-1088. Both gifts exceed the caps, 1,009 + 1,262 and 506 + 632.
+  output:
+    az_charitable_contributions_credit_potential: [2_271.0000, 1_138.0000]
+
+- name: Arizona own status - joint cash gifts beside an Arizona single return
+  period: 2026
+  input:
+    <<: *mixed_status
+    people:
+      head: {age: 43, employment_income: 89_000, charitable_cash_donations: 1_700}
+      spouse: {age: 33, employment_income: 22_000}
+      donor: {age: 35, employment_income: 89_000, charitable_cash_donations: 4_000}
+    tax_units:
+      couple:
+        <<: *couple
+        az_charitable_contributions_to_qualifying_charitable_organizations: 800
+        az_charitable_contributions_to_qualifying_foster_care_organizations: 900
+      single: *az_single
+  output:
+    # Joint min(800, 1,009) + min(900, 1,262). Single 506 + 632.
+    az_charitable_contributions_credit_potential: [1_700.0000, 1_138.0000]
+    # A.R.S. 43-1041(I). 1,700 - 1,700 and min(4,000 - 1,138, 1,000).
+    az_increased_standard_deduction_for_charitable_contributions: [0.0000, 1_000.0000]

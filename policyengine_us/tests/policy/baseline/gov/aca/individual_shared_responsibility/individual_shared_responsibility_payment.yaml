@@ -1946,3 +1946,32 @@
   output:
     individual_shared_responsibility_household_income: [30000, 30000, 33200.01]
     individual_shared_responsibility_payment: [169.50, 169.50, 201.50]
+
+- name: Dated repair - uninsured 2014 parents with offsetting gains above and below the filing threshold
+  period: 2014
+  input:
+    people:
+      parent: &gain_parent
+        age: 40
+        employment_income_before_lsr: 9000
+        short_term_capital_gains: 5000
+        long_term_capital_gains: -5000
+        lacks_required_health_coverage: true
+      child: &gain_child
+        age: 10
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 8000
+        lacks_required_health_coverage: true
+      below: {<<: *gain_parent, short_term_capital_gains: 4049.99, long_term_capital_gains: -4049.99}
+      other: *gain_child
+    tax_units:
+      first: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [below, other], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      first: {members: [parent, child]}
+      second: {members: [below, other]}
+  output:
+    # Form 8965 instructions (2014), p. 6. Gross is 14,000 or 13,049.99
+    # before losses. Only the first reaches 13,050. Household income nets
+    # the gains, so max(1% x (17,000 - 13,050), 95 x 1.5) = 142.50.
+    individual_shared_responsibility_payment: [142.5000, 0.0000]

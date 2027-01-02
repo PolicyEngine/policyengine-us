@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
@@ -34,16 +35,30 @@ class ok_tanf_gross_earned_income_person(Variable):
             return earnings
 
         year = period.this_year
-        full_time = person("is_full_time_student", year)
-        full_time_secondary = full_time & person("is_in_secondary_school", year)
+        secondary = person("is_in_secondary_school", year)
+        full_time = person("is_full_time_student", year) | (
+            (secondary | person("is_in_k12_school", year))
+            & ~reported(person, "is_full_time_student", year)
+        )
+        full_time_secondary = full_time & secondary
         age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        child = person("age", year) < where(
+        age = person("age", year)
+        child = age < where(
             full_time_secondary, age_limit.student, age_limit.non_student
         )
-        # A tax dependent can still be the adult in a separate TANF case.
+        # The birthday month is the last month of the student exclusion.
+        child = child | (
+            (age == age_limit.student) & person("ok_tanf_is_dependent_child", period)
+        )
+        # OAC 340:10-3-40(17) covers a child filing separately too. Keep
+        # the tax role proxy when the filer hasn't answered about parenthood.
         dependent = person("is_tax_unit_dependent", year)
-        student = child & full_time & dependent
         parent = is_parent_of_child_in_spm_unit(person, year, child)
+        answered = reported(person, "own_children_in_household", year) | reported(
+            person, "is_parent", year
+        )
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        student = child & full_time & (dependent | (member & answered & ~parent))
 
         # Only two IDs on the same child establish that the other adult
         # is a co-parent rather than a possible caretaker of the student.
@@ -64,7 +79,7 @@ class ok_tanf_gross_earned_income_person(Variable):
         no_caretaker = (other_adults == 0) | ((other_adults == 1) & has_adult_coparent)
 
         # An excluded adult in another unit could be the student's parent.
-        excluded = adult & ~person("ok_tanf_is_assistance_unit_member", period)
+        excluded = adult & ~member
         excluded_elsewhere = person.household.sum(excluded) > person.spm_unit.sum(
             excluded
         )

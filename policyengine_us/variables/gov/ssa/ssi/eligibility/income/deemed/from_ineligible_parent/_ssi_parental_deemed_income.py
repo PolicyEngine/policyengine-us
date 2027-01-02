@@ -18,6 +18,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     _deeming_parents,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
+    _deeming_ended,
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -34,6 +35,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
+    monthly_child_status,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
@@ -43,10 +45,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_
 )
 
 
-def ssi_parental_deeming_recipients(person, period):
+def ssi_parental_deeming_recipients(person, period, *, child=None):
     """Children among whom SSI divides a parent's deemed income."""
     # The means tests depend on deeming. Use SSI status before those tests.
-    return _ssi_eligible_apart_from_means(person, period) & person("is_child", period)
+    if child is None:
+        child = monthly_child_status(person, period, include_birthday=True)
+    return _ssi_eligible_apart_from_means(person, period) & child
 
 
 def _child_deeming_limit(person, period, parameters, child_support_excluded=True):
@@ -109,13 +113,14 @@ def ssi_parental_deemed_income(
     per person taken once from the deeming parents' combined earnings.
     """
     federal_recipients = recipients is None and deeming_children is None
-    if recipients is None:
-        recipients = ssi_parental_deeming_recipients(person, period)
     tax_unit = person.tax_unit
     year = period.this_year
     ineligible_parent = person("is_ssi_ineligible_parent", year)
     federal_children = deeming_children is None
+    child = person("is_child", year)
+    use_annual_parents = False
     if federal_children:
+        child = monthly_child_status(person, period, include_birthday=True)
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
         # 20 CFR 416.1165(g)(6): "we do not deem your ineligible parent's
         # income to you" once the $30 facility rate applies. 416.1160(d),
@@ -127,10 +132,18 @@ def ssi_parental_deemed_income(
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         ) & _ssi_eligible_apart_from_means(person, period)
         deeming_children = (
-            _ssi_parental_deeming_child(person, year)
+            _ssi_parental_deeming_child(person, year, child=child)
             & ~person("ssi_resource_deeming_waiver", period)
             & ~on_facility_rate
         )
+        # The facility rate alone does not change which parents we read.
+        use_annual_parents = np.array_equal(
+            deeming_children,
+            _ssi_parental_deeming_child(person, year) & ~on_facility_rate,
+        )
+    if recipients is None:
+        recipients = ssi_parental_deeming_recipients(person, period, child=child)
+    if use_annual_parents:
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
         if federal_recipients:
             # A barred parent contributes neither income nor a second
@@ -155,10 +168,22 @@ def ssi_parental_deemed_income(
             ineligible_parent = _ssi_ineligible_parent(
                 person, year, parameters, deeming_children
             )
+        if federal_recipients:
+            barred = person("ssi_public_institution_exclusion_applies", period)
+            ineligible_parent = ineligible_parent & ~barred
         if annual_input(person, period, "ssi_ineligible_parent_allocation") is None:
             allowance = _ssi_ineligible_parent_allocation(
                 person, year, parameters, ineligible_parent
             )
+            if federal_recipients and np.any(barred):
+                # Only the monthly spouse link drops a barred spouse's allowance.
+                allowance = where(
+                    person.household.any(barred),
+                    _ssi_ineligible_parent_allocation(
+                        person, period, parameters, ineligible_parent
+                    ),
+                    allowance,
+                )
             parental_allowance = tax_unit.sum(allowance) / MONTHS_IN_YEAR
         else:
             parental_allowance = add(
@@ -177,6 +202,9 @@ def ssi_parental_deemed_income(
             eligible_child,
             parental_allowance,
         )
+    )
+    eligible_child = eligible_child & ~_deeming_ended(
+        person, period, spouse_files_elsewhere
     )
 
     def _earned_for(month):
@@ -209,7 +237,12 @@ def ssi_parental_deemed_income(
     if pooled_support is None:
         # 416.1161(a)(10): leave out the support each parent pays.
         support_from_unearned, support_from_earned = support_paid_from_income(
-            person, period, unearned * support_off_unearned, earned, support_deducted
+            person,
+            period,
+            unearned * support_off_unearned,
+            earned,
+            support_deducted,
+            include_verified_alimony=federal_children,
         )
         unearned = unearned - support_from_unearned
         earned = earned - support_from_earned
