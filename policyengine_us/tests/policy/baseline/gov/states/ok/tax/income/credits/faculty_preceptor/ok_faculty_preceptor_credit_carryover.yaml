@@ -46,7 +46,7 @@
 - name: Oklahoma preceptor with an unused first-year award through the fifth subsequent year
   period: 2032
   input:
-    state_code: OK
+    state_code: {2026: OK, 2027: OK, 2028: OK, 2029: OK, 2030: OK, 2031: OK, 2032: OK}
     ok_faculty_preceptor_credit_awarded: {2026: 835}
     ok_income_tax_before_credits: {2026: 0, 2027: 0, 2028: 0, 2029: 0, 2030: 0, 2031: 0}
     ok_child_care_child_tax_credit: {2026: 0, 2027: 0, 2028: 0, 2029: 0, 2030: 0, 2031: 0}
