@@ -58,3 +58,55 @@
     snap_countable_resources: {2026-01: [10_000.0000, 0.0000]}
     snap_income_counted_share: {2026-01: [1.0000, 1.0000, 1.0000, 0.0000]}
     snap: {2026-01: [0, 298]}
+
+- name: Texas renter turns 60 in July and receives energy assistance through September
+  period: 2026
+  input:
+    people:
+      renter: &birthday
+        age: 60
+        monthly_age: {2026-01: 59, 2026-02: 59, 2026-03: 59, 2026-04: 59, 2026-05: 59, 2026-06: 59, 2026-07: 60, 2026-08: 60, 2026-09: 60, 2026-10: 60, 2026-11: 60, 2026-12: 60}
+        employment_income: 18_000
+        rent: 7_200
+        snap_allowable_medical_expenses: 2_400
+    spm_units:
+      tx: &texas
+        members: [renter]
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      tx: &tx {members: [renter], state_code: TX}
+  output:
+    # 7 CFR 273.9(d)(3). From July, 2,400 / 12 - 35 = 165.
+    snap_excess_medical_expense_deduction: {2026-06: 0.0000, 2026-07: 165.0000}
+    # 1,500 x .8 less 209 (217 from October), medical and excess shelter.
+    # Net 991 - 104 = 887, 826 - 632 = 194, 818 - 191 = 627.
+    # 6 x (298 - 267) + 3 x (298 - 59) + 3 x (306 - 189).
+    snap: 1_254
+
+- name: July birthday beside a Texas renter already 60 in January
+  period: 2026
+  input:
+    people:
+      renter: *birthday
+      older: &older {age: 60, employment_income: 18_000, rent: 7_200, snap_allowable_medical_expenses: 2_400}
+    spm_units:
+      tx: *texas
+      other: &other {<<: *texas, members: [older]}
+    households:
+      tx: *tx
+      other: &tx2 {members: [older], state_code: TX}
+  output:
+    # The older renter deducts 165 and gets the heating allowance all nine months.
+    # 9 x 239 + 3 x 117 = 2,502.
+    snap: [1_254, 2_502]
+
+- name: Texas renter already 60 first and July birthday second
+  period: 2026
+  input:
+    people: {older: *older, renter: *birthday}
+    spm_units: {other: *other, tx: *texas}
+    households: {other: *tx2, tx: *tx}
+  output:
+    # Six months at 31 instead of 239 reduces 2,502 by 1,248.
+    snap: [2_502, 1_254]
