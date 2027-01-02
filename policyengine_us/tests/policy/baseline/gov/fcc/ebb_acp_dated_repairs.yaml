@@ -168,3 +168,131 @@
     spm_units: *lines
   # November SNAP gives 2 x $30, independent meal approval gives 12 x $30.
   output: {acp: [60.0000, 360.0000]}
+
+- name: Separate households with December SNAP and explicit meal approval
+  period: 2023
+  input:
+    people: &pupils
+      a: &earner {age: 39, employment_income: 96000}
+      c: &pupil {age: 9, is_migratory_child: false}
+      b: *earner
+      d: &attending {<<: *pupil, is_in_k12_school: true}
+    tax_units: *families
+    households: &tribal_fl
+      a: {members: [a, c], state_code: FL, is_on_tribal_land: true}
+      b: {members: [b, d], state_code: FL, is_on_tribal_land: true}
+    spm_units:
+      a: &dec_snap {members: [a, c], broadband_cost: 1560, receives_snap: {2023-12: true}}
+      b: &approved {<<: *dec_snap, members: [b, d], is_approved_for_free_or_reduced_price_school_meals: true}
+  # 47 USC 1752. $1,560 / 12 less $34.25 exceeds $75.
+  # December SNAP gives 1 x $75, independent approval gives 12 x $75.
+  output: {acp: [75.0000, 900.0000]}
+
+- name: Separate households with explicit meal approval and December SNAP
+  period: 2023
+  input:
+    people: &pupils_reversed {a: *earner, c: *attending, b: *earner, d: *pupil}
+    tax_units: *families
+    households: *tribal_fl
+    spm_units:
+      a: {<<: *approved, members: [a, c]}
+      b: {<<: *dec_snap, members: [b, d]}
+  # Tribal ACP pays 12 x $75 for approval and 1 x $75 for December SNAP.
+  output: {acp: [900.0000, 75.0000]}
+
+- name: Separate households with December SNAP and meal approval during EBB
+  period: 2021
+  input:
+    people: *pupils
+    tax_units: *families
+    households: *tribal_fl
+    spm_units:
+      a: &ebb_snap {<<: *dec_snap, receives_snap: {2021-12: true}}
+      b: &ebb_approved {<<: *approved, receives_snap: {2021-12: true}}
+  # Tribal EBB pays 1 x $75 for December SNAP and 8 x $75 for May–December approval.
+  output: {ebb: [75.0000, 600.0000]}
+
+- name: Separate households with meal approval and December SNAP during EBB
+  period: 2021
+  input:
+    people: *pupils_reversed
+    tax_units: *families
+    households: *tribal_fl
+    spm_units:
+      a: {<<: *ebb_approved, members: [a, c]}
+      b: {<<: *ebb_snap, members: [b, d]}
+  # May–December EBB gives 8 x $75 versus December alone at 1 x $75.
+  output: {ebb: [600.0000, 75.0000]}
+
+- name: Separate households declining meals beside negative attendance and approval
+  period: 2023
+  input:
+    people:
+      a: &other_parent {age: 40, employment_income: 94000}
+      c: &ten {age: 10}
+      b: *other_parent
+      d: &out {age: 10, is_in_k12_school: false}
+    tax_units: *families
+    households: *tribal_fl
+    spm_units:
+      a: &declined {<<: *dec_snap, takes_up_school_meals_if_eligible: false}
+      b: &negative {<<: *declined, members: [b, d], is_approved_for_free_or_reduced_price_school_meals: false}
+  # Neither has approval. December SNAP gives each 1 x $75 Tribal ACP.
+  output: {acp: [75.0000, 75.0000]}
+
+- name: Separate households with negative attendance and approval beside declined meals
+  period: 2023
+  input:
+    people: {a: *other_parent, c: *out, b: *other_parent, d: *ten}
+    tax_units: *families
+    households: *tribal_fl
+    spm_units:
+      a: {<<: *negative, members: [a, c]}
+      b: {<<: *declined, members: [b, d]}
+  # Both first qualify in December through SNAP, 1 x $75 each.
+  output: {acp: [75.0000, 75.0000]}
+
+- name: Separate households with blank and reported May discounts
+  period: 2024
+  input:
+    people: &subscribers
+      a: &subscriber {age: 35, employment_income: 12000}
+      b: *subscriber
+    tax_units: *returns
+    households: &fl_subscribers
+      a: {members: [a], state_code: FL, is_on_tribal_land: false}
+      b: {members: [b], state_code: FL, is_on_tribal_land: false}
+    spm_units:
+      a: &level
+        members: [a]
+        phone_cost: 480
+        broadband_cost_after_lifeline: 144
+        fcc_monthly_broadband_cost: {2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+      b: &full_may {<<: *level, members: [b], acp_may_2024_discount: 14}
+  # FCC DA 24-195 and DA 24-342. $144 / 6 = $24 per month.
+  # Both get 4 x $24 + $14 in May + $0 in June = $110.
+  output: {acp: [110.0000, 110.0000]}
+
+- name: Separate households with reported and blank May discounts
+  period: 2024
+  input:
+    people: *subscribers
+    tax_units: *returns
+    households: *fl_subscribers
+    spm_units:
+      a: {<<: *full_may, members: [a]}
+      b: {<<: *level, members: [b]}
+  # Each gets 4 x ($144 / 6) + the $14 May ceiling = $110.
+  output: {acp: [110.0000, 110.0000]}
+
+- name: Separate households one cent below and above the May ceiling
+  period: 2024
+  input:
+    people: *subscribers
+    tax_units: *returns
+    households: *fl_subscribers
+    spm_units:
+      a: {<<: *level, acp_may_2024_discount: 13.99}
+      b: {<<: *full_may, acp_may_2024_discount: 14.01}
+  # DA 24-342 limits May to $14. Add min(discount, $14) to 4 x $24.
+  output: {acp: [109.9900, 110.0000]}
