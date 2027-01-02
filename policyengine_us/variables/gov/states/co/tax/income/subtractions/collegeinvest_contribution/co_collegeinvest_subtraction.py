@@ -7,12 +7,13 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def _cannot_claim_earner(person, period, earner, candidate):
     # IRC 152(c)(2): disability does not waive the relationship test.
-    # The only other person at home must be the earner's child.
+    # The count identifies the payer only if every other member is a child.
     household = person.household
-    parent = earner & (person("own_children_in_household", period) == 1)
+    nb_persons = household.nb_persons()
+    parent = earner & (person("own_children_in_household", period) >= nb_persons - 1)
     home_id = household.members_entity_id
     same_home = person.tax_unit.max(where(earner, home_id, -1)) == home_id
-    excluded = (household.nb_persons() == 2) & person.tax_unit.any(parent)
+    excluded = (nb_persons >= 2) & person.tax_unit.any(parent)
     head = person("is_household_head", period)
     partner = person("is_unmarried_partner_of_household_head", period)
     excluded |= (partner & person.tax_unit.any(head & earner)) | (

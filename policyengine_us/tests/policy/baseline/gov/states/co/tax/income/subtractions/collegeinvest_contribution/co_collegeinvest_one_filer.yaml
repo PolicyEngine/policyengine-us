@@ -823,3 +823,44 @@
     # C.R.S. 39-22-104(4)(i)(II): the unmatched totals retain the sole
     # earner's min(40,000, 20,000). The match gives min(40,000, 2 × 20,000).
     co_collegeinvest_subtraction: [20_000.0000, 40_000.0000, 20_000.0000]
+
+- name: Disabled Colorado parent with two children before parent with one unidentified child
+  keywords: [dated_repairs]
+  # IRC 152(c)(2): neither child can claim the parent. C.R.S. 39-22-104
+  # (4)(i)(II) caps the reported $40,000 at 1 × $26,200. With only one
+  # known child, retain the matching payer's min($40,000, 2 × $26,200).
+  period: 2026
+  input:
+    people:
+      a: &co_parent {age: 56, taxable_private_pension_income: 95_000, is_permanently_and_totally_disabled: true, own_children_in_household: 2, investment_in_529_plan_indv: 1_200, count_529_contribution_beneficiaries: 1}
+      b: &co_payer {age: 31, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+      c: &minor {age: 15}
+      d: &one_child {<<: *co_parent, own_children_in_household: 1}
+      e: *co_payer
+      f: *minor
+    marital_units: &six_adults_and_children
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      both: &both_children {members: [a, b, c], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 40_000}
+      one: &one_known {<<: *both_children, members: [d, e, f]}
+    households:
+      both: &both_home {members: [a, b, c], state_code: CO}
+      one: &one_home {members: [d, e, f], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: [26_200.0000, 40_000.0000]
+
+- name: Colorado parent with one unidentified child before parent with two children
+  keywords: [dated_repairs]
+  period: 2026
+  input:
+    people: {d: *one_child, e: *co_payer, f: *minor, a: *co_parent, b: *co_payer, c: *minor}
+    marital_units: *six_adults_and_children
+    tax_units: {one: *one_known, both: *both_children}
+    households: {one: *one_home, both: *both_home}
+  output:
+    co_collegeinvest_subtraction: [40_000.0000, 26_200.0000]
