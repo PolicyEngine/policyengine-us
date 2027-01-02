@@ -17,16 +17,20 @@ metadata:
       href: https://secure.ssa.gov/POMS.NSF/lnx/0501415055#k2a
     - title: POMS SI 01415.058 K.2.a, Recipient payment levels for Pennsylvania (January 2026)
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2a
-    - title: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A, SSI Payment Levels (January 1, 2026)
+    - title: Pennsylvania DHS Operations Memorandum 24-10-02, SSP for Institutionalized SSI Recipients
+      href: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/assets/docs/Personal%20Needs%20Allowance%20(PNA)%20Deduction%20Increase%20Affecting%20Long-Term%20Care%20(LTC)%20Budgets%20Effective%20January%201,%202025.docx
+    - title: Pennsylvania Medicaid state plan amendment 24-0023, personal needs allowance from January 2025, superseding 07-011
+      href: https://www.medicaid.gov/medicaid/spa/downloads/PA-24-0023.pdf#page=4
+    - title: Pennsylvania Medical Assistance Eligibility Handbook 387 Appendix A, SSI Payment Levels (2020–2026)
       href: http://services.dpw.state.pa.us/oimpolicymanuals/ma/387_SSI/387_Appendix_A.htm
     - title: Pennsylvania Long-Term Care Handbook 450.243, SSI Benefits
       href: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/450_Income/450_2_Countable_Income.htm#450.243_SSI_Benefits
 
 INDEPENDENT:
-  2026-01-01: 22.1
+  2011-07-01: 22.1
 
 HOUSEHOLD_OF_ANOTHER:
-  2026-01-01: 25.53
+  2011-07-01: 25.53
 
 DOMICILIARY_CARE:
   2015-01-01: 434.3
@@ -36,11 +40,15 @@ PERSONAL_CARE:
   2015-01-01: 439.3
   2023-01-01: 639.3
 
-# LTC Handbook 450.243 sets the $22.10 Supplement for Personal Needs; Handbook 387
-# Appendix A's 2026 note still prints $15.00, but its $52.10 total is
-# $30 + $22.10.
+# Operations Memorandum 24-10-02 raises the payment to $22.10 in January 2025.
+# It also pays $22.10 for earlier months authorized after December 23, 2024.
+# The model pays $15 for those months because it has no authorization date.
+# Appendix A gives $15 for 2020 to 2024. State plan amendment 24-0023 replaced
+# a 2007 page, so $15 is inferred before 2020. Appendix A's 2026 note still
+# prints $15, but its $52.10 total includes $22.10.
 MEDICAID_INSTITUTION:
-  2026-01-01: 22.1
+  2017-01-01: 15
+  2025-01-01: 22.1
 
 NONE:
-  2026-01-01: 0
+  2011-07-01: 0
