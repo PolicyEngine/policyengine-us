@@ -17,14 +17,43 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_uni
 )
 
 
-def support_paid(person, period, parameters):
-    """Rule 120A IV B(4)(b). Only a counted adult's payments qualify."""
+def support_paid(person, period, parameters, *, withheld=False):
+    """Separate Rule 126A garnishment from the Rule 120A IV B(4)(b) balance."""
+    if period.start.date < date(2025, 11, 30):
+        return np.zeros(person.count)
     paid = person("child_support_expense", period.this_year).astype(float)
     if not np.any(paid > 0):
         return np.zeros(person.count)
     limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
     adult = person("age_in_month", period) >= limit.non_student
-    return where(adult & counts_income(person, period), max_(paid, 0) / 12, 0)
+    wages = person("employment_income_before_lsr", period.this_year).astype(float)
+    paid_cents = np.rint(max_(paid, 0) * 100)
+    withheld_cents = min_(paid_cents, np.rint(max_(wages, 0) * 100))
+    amount = withheld_cents if withheld else paid_cents - withheld_cents
+    return where(adult & counts_income(person, period), amount / 1_200, 0)
+
+
+def ordinary_earnings(person, period, parameters):
+    earned = person("me_tanf_earned_income_after_disregard_person", period)
+    withheld = support_paid(person, period, parameters, withheld=True)
+    if not np.any(withheld):
+        return earned
+    # Keep the existing student exclusion. For wages alone, start with the
+    # stored annual cents rather than a rounded monthly earnings amount.
+    p = parameters(period).gov.states.me.dhhs.tanf.earned_income
+    wages = person("employment_income_before_lsr", period.this_year).astype(float)
+    net_wages = (np.rint(wages * 100) - np.rint(withheld * 1_200)) / 1_200
+    wages_only = person("me_tanf_gross_earned_income", period) == person(
+        "employment_income_before_lsr", period
+    )
+    rate = 1 - p.percentage_disregard
+    # With mixed earnings the same deduction reduces the counted amount
+    # by the counted share of the garnishment.
+    return where(
+        wages_only & (withheld > 0) & (earned > 0),
+        max_(net_wages - p.flat_deduction, 0) * rate,
+        max_(earned.astype(float) - withheld * rate, 0),
+    )
 
 
 class me_tanf_dependent_allocation(Variable):
@@ -45,9 +74,7 @@ class me_tanf_dependent_allocation(Variable):
     defined_for = StateCode.ME
 
     def formula_2019_10_01(spm_unit, period, parameters):
-        earned = spm_unit.members(
-            "me_tanf_earned_income_after_disregard_person", period
-        )
+        earned = ordinary_earnings(spm_unit.members, period, parameters)
         return dependent_allocation(spm_unit, period, parameters, earned)
 
 
