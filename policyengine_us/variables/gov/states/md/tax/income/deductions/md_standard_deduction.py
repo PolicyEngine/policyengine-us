@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.tax.income.filing_requirement.md_minimum_filing_level import (
+    filing_status_for_standard_deduction,
+)
 
 
 class md_standard_deduction(Variable):
@@ -14,7 +17,9 @@ class md_standard_deduction(Variable):
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
+        filing_status = filing_status_for_standard_deduction(
+            tax_unit, period, parameters
+        )
         p = parameters(period).gov.states.md.tax.income.deductions.standard
 
         # Use flat amounts when applicable
