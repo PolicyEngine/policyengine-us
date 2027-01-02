@@ -1,2 +1,3 @@
 Use newer vehicle values and loans in Orange County General Relief, including sales and changes to a single vehicle's exemption.
+Use a single car's current positive exempt equity below both its price and the exemption limit when the current loan is missing. For a $6,200 car with $4,100 in exempt equity this restores $4,260 in 2026 aid. Without either entry, an outstanding loan looks like a paid-off car and can still cost the household $4,260 a year. Enter the balance in `household_vehicles_debt` to distinguish them.
 Count minor dependents who file separately when determining homeowner eligibility for Denver Property Tax Relief.

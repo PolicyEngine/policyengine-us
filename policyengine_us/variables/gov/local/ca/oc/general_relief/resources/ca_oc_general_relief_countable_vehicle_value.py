@@ -33,9 +33,8 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
             return round_to_cents(spm_unit.value_from_first_person(amount))
 
         reported_equity = balance("household_vehicles_equity")
-        net_value = balance("household_vehicles_value") - balance(
-            "household_vehicles_debt"
-        )
+        gross_value = balance("household_vehicles_value")
+        net_value = gross_value - balance("household_vehicles_debt")
 
         def home_year(name):
             years = home.project(latest_year(home, name, period))
@@ -57,6 +56,19 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
             spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period
         )
         one_vehicle = spm_unit.household("household_vehicles_owned", period) == 1
+        # For one car, an uncapped current exemption identifies its net
+        # value unless the home supplied equity or a current loan (even zero).
+        current_year = period.start.year
+        infer_equity = (
+            one_vehicle
+            & ~use_equity
+            & (exempt_year == current_year)
+            & (home_year("household_vehicles_debt") != current_year)
+            & (exempt_equity > 0)
+            & (exempt_equity < gross_value)
+            & (exempt_equity < p.vehicle_exclusion)
+        )
+        equity = where(infer_equity, exempt_equity, equity)
         newer = where(use_equity, equity_year, value_year) > exempt_year
         keep_exemption = (exempt_equity >= 0) & ~(one_vehicle & newer)
         exempt_equity = where(keep_exemption, exempt_equity, equity)
