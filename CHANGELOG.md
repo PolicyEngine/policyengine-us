@@ -1,3 +1,21 @@
+## [2.307.0] - 2027-01-02
+
+### Added
+
+- Add `receives_chip`, an input for saying that a person is on CHIP. It bars the premium tax credit, counts as a child's coverage for a parent's Medicaid, and qualifies a household for Texas Lifeline.
+
+### Fixed
+
+- Decide whether Medicaid or CHIP bars a person from the premium tax credit from modeled enrollment and eligibility, not from a survey answer. To tell the model that someone has Medicaid or CHIP, set `receives_medicaid` or `receives_chip`.
+- Apply the $1 monthly minimum increase when recomputing Social Security retirement benefits for earnings from the year of claiming onward.
+  Count earnings through the year before the entered or inferred entitlement year in the initial benefit. At age 62, entered birthdays of December 3–31 wait until January. A December birth month without a day is treated as eligible in December. For January 1 birthdays, use the calendar birthday year at 62 and for later claims unless a later claim explicitly starts in December of the preceding year.
+  When the year is missing and the birth month and day are entered, move an entered month to the next year if it precedes the first eligible month at the claimed age. Preserve the historical fallback for 1950–55.
+  Keep the original average earnings and Windfall Elimination Provision reduction when a recomputation falls short of the minimum increase.
+  Use each worker's reported Social Security covered earnings, including zero, for the years they entered.
+  Changes to the benefit can also change earnings-test withholding when the benefit caps it. Add 17 cases, including unrelated households. Missing dates can still lower the annual PIA by up to $10.80 in 2026. Enter the entitlement year for a late December birthday with no birth date, or the December entitlement month for a January 1 birthday claiming after 62.
+  For a worker first eligible in 1981 with $5,000 of noncovered wages in 1980, leaving those wages out lowers the unsupported 1982 calculation from $3,132.00 to $3,067.20 a year. The historical amount is $3,387.00.
+
+
 ## [2.306.110] - 2027-01-02
 
 ### Fixed

@@ -1,1 +1,0 @@
-Decide whether Medicaid or CHIP bars a person from the premium tax credit from modeled enrollment and eligibility, not from a survey answer. To tell the model that someone has Medicaid or CHIP, set `receives_medicaid` or `receives_chip`.
