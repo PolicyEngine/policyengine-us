@@ -227,3 +227,95 @@
   output:
     # $500 - $90 = $410 exceeds both standards.
     de_tanf: 0.0000
+
+- name: Dated repair, parent pays for one child and reports free care for another
+  period: 2026
+  input: &one_free
+    people: &care_people
+      parent: {age: 40, own_children_in_household: 3, employment_income_before_lsr: 8_160, pre_subsidy_childcare_expenses: 3_600}
+      child: *child
+      sibling: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+      grown: *grown
+    tax_units:
+      family: {members: [parent, child, sibling]}
+      separate: {members: [grown]}
+    spm_units:
+      unit: {members: [parent, child, sibling, grown], childcare_expenses: 3_600}
+    households:
+      home: {members: [parent, child, sibling, grown], state_code: DE}
+  # DSSM 4004.2(4), 680 - 90 - 175 = 415 exceeds both 338 and 405.
+  output: {de_tanf: 0.0000}
+
+- name: Dated repair, charges on parent and child with free care for a teen
+  period: 2026
+  input:
+    <<: *one_free
+    people:
+      parent: {<<: *payer, own_children_in_household: 3, employment_income_before_lsr: 8_400}
+      child: *billed
+      sibling: {age: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+      grown: *grown
+    spm_units:
+      unit: {members: [parent, child, sibling, grown], childcare_expenses: 4_200}
+  # 700 - 90 - 175 = 435 exceeds 405 even after October.
+  output: {de_tanf: 0.0000}
+
+- name: Dated repair, free care for the only child off SSI
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: *payer
+      child: {<<: *child, pre_subsidy_childcare_expenses: 0}
+      sibling: *ssi
+  # 500 - 90 = 410 exceeds 324. The child on SSI adds no cap.
+  output: {de_tanf: 0.0000}
+
+- name: Dated repair, blank care for the child off SSI leaves the family bill
+  period: 2026
+  input: *ssi_home
+  # 500 - 90 - 175 = 235. 9 * 270 + 3 * 324.
+  output: {de_tanf: 3_402.0000}
+
+- name: Dated repair, one free child and all three people in the unit
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 2, employment_income_before_lsr: 8_160, pre_subsidy_childcare_expenses: 3_600}
+      child: *child
+      sibling: {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      unit: {members: [parent, child, sibling], childcare_expenses: 3_600}
+    households:
+      home: {members: [parent, child, sibling], state_code: DE}
+  # Only one cap. 680 - 90 - 175 = 415 > 405.
+  output: {de_tanf: 0.0000}
+
+- name: Closing repair, free childcare and paid care for an incapacitated adult
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 6_000}
+      child: {<<: *child, pre_subsidy_childcare_expenses: 0}
+      adult: {age: 30, is_tax_unit_dependent: true, is_incapable_of_self_care: true, care_expenses: 2_100, pre_subsidy_childcare_expenses: 0}
+    households:
+      home: {members: [parent, child, adult], state_code: DE}
+  # DSSM 4004.2(4). Adult care costs 2,100 / 12 = 175, exactly the cap.
+  # 6,000 / 12 - 90 - 175 = 235. 9 * 338 + 3 * 405 = 4,257.
+  output:
+    de_tanf_dependent_care_deduction: {2026-01: 175.0000}
+    de_tanf: 4_257.0000
+
+- name: Parent pays the only child's bill despite a zero on the child
+  period: 2026
+  input:
+    people:
+      parent: *payer
+      child: {<<: *child, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      unit: {members: [parent, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  # DSSM 4004.2(4) allows 2,100 / 12 = 175. Earnings of 500 - 90 - 175
+  # are below both standards, so 9 * 270 + 3 * 324 = 3,402.
+  output: {de_tanf: 3_402.0000}

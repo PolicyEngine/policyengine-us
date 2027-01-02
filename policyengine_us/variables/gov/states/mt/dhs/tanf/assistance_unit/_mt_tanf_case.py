@@ -25,6 +25,7 @@ from policyengine_us.variables.gov.states.mt.dhs.tanf.income.mt_tanf_countable_i
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     household_member_indices,
     linked_child_count,
 )
@@ -435,7 +436,7 @@ def _case_grant(person, period, parameters, outside, deemed):
     """Grant for the children and all filers who aren't outside, from July 2023."""
     home = person.spm_unit
     child = person("mt_tanf_eligible_child", period)
-    member = child | (is_tanf_parent(person, period) & ~outside)
+    member = (child & ~outside) | (is_tanf_parent(person, period) & ~outside)
     member = member & person("mt_tanf_payment_eligible_requirements", period)
     earned, after_disregards, unearned, support = _amounts(
         person, period, parameters, outside, deemed
@@ -590,9 +591,59 @@ def _outside_the_childrens_case(person, period, parameters):
     return outside & ~keeps_everybody, where(keeps_everybody, 0, deemed)
 
 
+def child_outside_family(person, period, parameters):
+    """A child whom the parent can leave out.
+
+    Manual 201-1 leaves out an unrelated child. It doesn't require a related
+    child other than a sibling, but all children for whom aid is requested
+    share one unit.
+    """
+    if period.start < instant("2023-07-01"):
+        return person.filled_array(False)
+    year = period.this_year
+    child = person("mt_tanf_eligible_child", period)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    complete = (first != 0) & (second != 0) & (first != second)
+    home = person.spm_unit
+    if not (child & complete).any():
+        return person.filled_array(False)
+    a, b = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    resident = ((a >= 0) & (unit[a] == unit)) | ((b >= 0) & (unit[b] == unit))
+    # Leave relative-only cases and incomplete family links unchanged.
+    outside = (
+        child
+        & ~resident
+        & home.any(child & resident)
+        & ~home.any(child & ~complete)
+        & (home.sum(~child) == 1)
+        & ~person("is_parent", year)
+        & (linked_child_count(person, year) == 0)
+        & (person("own_children_in_household", year) == 0)
+    )
+    for other in group_member_indices(home):
+        sibling = (
+            (first == first[other])
+            | (first == second[other])
+            | (second == first[other])
+            | (second == second[other])
+        )
+        outside &= ~((other >= 0) & child[other] & resident[other] & sibling)
+    if not outside.any():
+        return outside
+    nobody = person.filled_array(False)
+    better = _case_grant(person, period, parameters, outside, 0) > _case_grant(
+        person, period, parameters, nobody, 0
+    )
+    related = person("is_related_to_head_or_spouse", year)
+    return outside & (~related | better)
+
+
 def outside_case(person, period, parameters):
     """Adults who aren't in the case, and the income deemed from them."""
     outside, deemed = _outside_the_childrens_case(person, period, parameters)
+    outside = outside | child_outside_family(person, period, parameters)
     beside = _beside_expecting_woman(person, period, parameters)
     if not beside.any():
         return outside, deemed

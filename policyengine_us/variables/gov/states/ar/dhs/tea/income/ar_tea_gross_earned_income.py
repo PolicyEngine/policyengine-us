@@ -28,4 +28,16 @@ class ar_tea_gross_earned_income(Variable):
             & parent_or_stepparent(person, period, p.eligibility)
         )
         disregarded = p.income.disregards_child_earnings & child & ~minor_head
-        return where(disregarded, 0, person("tanf_gross_earned_income", period))
+        # 20 CAR 502-513 counts profit from self-employment, which includes a
+        # partner's work.
+        year = period.this_year
+        share = person("partnership_income", year)
+        passive = max_(person("passive_partnership_s_corp_income", year), 0)
+        # Use Schedule K-1 box 14 only when the share is zero or missing.
+        active = where(
+            share == 0,
+            person("partnership_self_employment_net_earnings", year),
+            share - passive,
+        )
+        earnings = person("tanf_gross_earned_income", period)
+        return where(disregarded, 0, earnings + max_(active, 0) / MONTHS_IN_YEAR)

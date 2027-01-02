@@ -32,3 +32,25 @@
     state_code: TX
   output:
     tx_tanf_age_eligible_child: true
+
+- name: Dated repair, claimed second parent and only child in college at 18
+  period: 2026
+  input: &college_family
+    people: &college_members
+      head: {age: 40, person_id: 1, employment_income_before_lsr: 4_440}
+      other: {age: 38, person_id: 2, is_tax_unit_dependent: true}
+      child: &student18 {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true, is_full_time_college_student: true, is_in_secondary_school: false}
+    households:
+      home: {members: [head, other, child], state_code: TX}
+  # A-220, no qualifying child in any of the twelve months.
+  output: {tx_tanf: 0.0000}
+
+- name: Dated repair, claimed second parent and only child in secondary school at 18
+  period: 2026
+  input:
+    <<: *college_family
+    people:
+      <<: *college_members
+      child: {<<: *student18, is_full_time_college_student: false, is_in_secondary_school: true}
+  # Preserve the current grant pending #12900. With that repair, 4 * (418 - 25) = 1,572.
+  output: {tx_tanf: 3_027.0000}

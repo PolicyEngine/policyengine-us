@@ -17,9 +17,14 @@ class tx_tanf_age_eligible_child(Variable):
         age = person("age_in_month", period)
         is_dependent = person("is_tax_unit_dependent", period)
         is_full_time_student = person("is_full_time_student", period)
+        # A-220 requires secondary school or equivalent training at 18.
+        # Preserve unspecified schooling when only full-time status is known.
+        college_only = person("is_full_time_college_student", period) & ~person(
+            "is_in_secondary_school", period
+        )
 
         age_eligible = where(
-            is_full_time_student,
+            is_full_time_student & ~college_only,
             age < p.student_dependent,
             age < p.minor_child,
         )
