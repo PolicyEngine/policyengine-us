@@ -1,0 +1,58 @@
+- name: A July 1 retiree supplies an exact date and month but no separate day
+  period: 2026
+  input:
+    people:
+      first: &first
+        age: 65
+        social_security_retirement_reported: 11_928
+        social_security_birth_month: 7
+        ss_calculator_birth_date: {ETERNITY: "1961-07-01"}
+    households:
+      first: &first_home {members: [first], state_code: MN}
+  output:
+    # 20 CFR 416.120(c)(4) and 416.501: June 30 attainment, July payment.
+    # $994 - ($11,928 / 12 - $20) = $20 SSI.
+    # MSA = 6 x ($1,055 - ($994 - $20)) = $486.
+    ssi: {2026-06: 0.0000, 2026-07: 20.0000}
+    mn_msa: 486.0000
+
+- name: July 1 and July 2 retirees beside a retiree with only the exact date
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: &second
+        <<: *first
+        ss_calculator_birth_date: {ETERNITY: "1961-07-02"}
+      exact: &exact
+        age: 65
+        social_security_retirement_reported: 11_928
+        ss_calculator_birth_date: {ETERNITY: "1961-07-01"}
+    marital_units: &units
+      first: {members: [first]}
+      second: {members: [second]}
+      exact: {members: [exact]}
+    families: *units
+    tax_units: *units
+    spm_units: *units
+    households:
+      first: *first_home
+      second: &second_home {members: [second], state_code: MN}
+      exact: &exact_home {members: [exact], state_code: MN}
+  output:
+    # July 2 attains in July, leaving August through December, 5 x $81.
+    ssi: {2026-07: [20.0000, 0.0000, 20.0000]}
+    mn_msa: [486.0000, 405.0000, 486.0000]
+
+- name: Exact date only followed by the July 2 and July 1 retirees
+  period: 2026
+  input:
+    people: {exact: *exact, second: *second, first: *first}
+    marital_units: *units
+    families: *units
+    tax_units: *units
+    spm_units: *units
+    households: {exact: *exact_home, second: *second_home, first: *first_home}
+  output:
+    # The same six, five and six monthly payments of $81.
+    mn_msa: [486.0000, 405.0000, 486.0000]
