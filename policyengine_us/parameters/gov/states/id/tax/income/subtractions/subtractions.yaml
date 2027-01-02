@@ -13,6 +13,7 @@ values:
     - id_529_plan_subtraction # Idaho Code 63-3022(n)
     - id_health_insurance_premiums_subtraction # Idaho Code 63-3022P
     - id_other_subtractions
+    - id_net_operating_loss_deduction
 
 
 metadata:
@@ -20,6 +21,8 @@ metadata:
   period: year
   label: Idaho adjusted gross income subtractions
   reference:
+  - title: Idaho Code § 63-3022(c)(3)
+    href: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
   - title: 2022 Idaho CodeSection 63-3022D - deduction of expenses for household and dependent care services
     href: https://law.justia.com/codes/idaho/2022/title-63/chapter-30/section-63-3022d/
   - title: Individual Income Tax Forms and Instructions 2021

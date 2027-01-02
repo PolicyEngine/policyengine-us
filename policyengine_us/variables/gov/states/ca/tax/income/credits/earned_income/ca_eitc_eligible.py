@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.section_911 import elects_section_911_exclusion
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_filing_status_eligible,
     leaves_living_apart_blank,
@@ -20,6 +21,7 @@ class ca_eitc_eligible(Variable):
         "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
         "https://www.ftb.ca.gov/forms/2023/2023-3514-booklet.pdf#page=4",
         "https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html",
+        "https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html",
     )
 
     def formula(tax_unit, period, parameters):
@@ -94,6 +96,8 @@ class ca_eitc_eligible(Variable):
             & meets_agi_requirements
             & meets_dependency_requirements
             & meets_identification_requirements
+            # FTB 3514 Step 1 and IRC 32(c)(1)(C) bar Form 2555 claimants.
+            & ~elects_section_911_exclusion(tax_unit, period)
             & tax_unit("eitc_marital_eligible", period)
             & california_eligible
         )

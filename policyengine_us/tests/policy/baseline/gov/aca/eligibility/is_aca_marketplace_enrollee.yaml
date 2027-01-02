@@ -147,7 +147,7 @@
     chip_enrolled: [false, false, true]
     is_aca_marketplace_enrollee: [false, false, false]
 
-- name: Case 4, the determination leaves other coverage, the work requirement bar and reported Medicaid in place.
+- name: Case 4, the determination leaves other coverage, the work requirement bar and supplied Medicaid receipt in place.
   period: 2026
   input:
     people:
@@ -171,7 +171,7 @@
       person4:
         age: 19
         is_tax_unit_dependent: true
-        has_medicaid_health_coverage_at_interview: true
+        receives_medicaid: true
         aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
@@ -305,7 +305,7 @@
       exact: {<<: *below_limit, ssi_countable_income: 10_500}
       above: &spend_down {<<: *below_limit, ssi_countable_income: 10_500.01}
       medicare: {<<: *spend_down, is_medicare_eligible: true}
-      reported: {<<: *spend_down, has_medicaid_health_coverage_at_interview: true}
+      receives: {<<: *spend_down, receives_medicaid: true}
       adult: {<<: *spend_down, is_adult_for_medicaid: true}
       transitional: {<<: *spend_down, is_transitional_for_medicaid: true}
     tax_units:
@@ -318,7 +318,7 @@
       b: {<<: *fixed_plan, members: [exact]}
       c: {<<: *fixed_plan, members: [above]}
       d: {<<: *fixed_plan, members: [medicare]}
-      e: {<<: *fixed_plan, members: [reported]}
+      e: {<<: *fixed_plan, members: [receives]}
       f: {<<: *fixed_plan, members: [adult]}
       g: {<<: *fixed_plan, members: [transitional]}
     marital_units:
@@ -326,7 +326,7 @@
       b: {members: [exact]}
       c: {members: [above]}
       d: {members: [medicare]}
-      e: {members: [reported]}
+      e: {members: [receives]}
       f: {members: [adult]}
       g: {members: [transitional]}
     households:
@@ -334,7 +334,7 @@
       b: {members: [exact], state_code: CT}
       c: {members: [above], state_code: CT}
       d: {members: [medicare], state_code: CT}
-      e: {members: [reported], state_code: CT}
+      e: {members: [receives], state_code: CT}
       f: {members: [adult], state_code: CT}
       g: {members: [transitional], state_code: CT}
   output:
@@ -535,3 +535,153 @@
   output:
     # 26 USC 36B(b): ($10,906.4453125 - $36,000 x 5.15%) x uncovered months / 12.
     aca_ptc_for_marketplace_months: [9_052.45, 8_298.07, 4_526.22, 3_771.85, 2_263.11, 754.37, 0]
+
+# A survey answer can name the wrong program or describe another month. The
+# model works out who is on Medicaid and CHIP, so the answer alone does not bar
+# the credit. Texas has no Medicaid for these adults at this income.
+- name: A survey answer of Medicaid or CHIP does not bar the credit, and supplied Medicaid receipt does.
+  period: 2026
+  input:
+    people:
+      no_answer: {age: 40, employment_income: 30_000}
+      says_medicaid: {age: 40, employment_income: 30_000, has_medicaid_health_coverage_at_interview: true}
+      says_chip: {age: 40, employment_income: 30_000, has_chip_health_coverage_at_interview: true}
+      receives: {age: 40, employment_income: 30_000, receives_medicaid: true}
+    tax_units:
+      a: {members: [no_answer]}
+      b: {members: [says_medicaid]}
+      c: {members: [says_chip]}
+      d: {members: [receives]}
+    spm_units:
+      a: {members: [no_answer]}
+      b: {members: [says_medicaid]}
+      c: {members: [says_chip]}
+      d: {members: [receives]}
+    families:
+      a: {members: [no_answer]}
+      b: {members: [says_medicaid]}
+      c: {members: [says_chip]}
+      d: {members: [receives]}
+    marital_units:
+      a: {members: [no_answer]}
+      b: {members: [says_medicaid]}
+      c: {members: [says_chip]}
+      d: {members: [receives]}
+    households:
+      a: {members: [no_answer], state_code: TX}
+      b: {members: [says_medicaid], state_code: TX}
+      c: {members: [says_chip], state_code: TX}
+      d: {members: [receives], state_code: TX}
+  output:
+    medicaid_enrolled: [false, false, false, false]
+    is_aca_marketplace_enrollee: [true, true, true, false]
+    is_aca_ptc_eligible: [true, true, true, false]
+
+# Texas ends CHIP at 201% of the poverty guideline plus the 5-point disregard,
+# which this family is over. A child who is still on CHIP gets no credit.
+- name: A child who receives CHIP gets no credit, and a survey answer of CHIP alone changes nothing.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, employment_income: 55_000}
+      child_a: {age: 8, receives_chip: true}
+      parent_b: {age: 40, employment_income: 55_000}
+      child_b: {age: 8, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    marital_units:
+      a: {members: [parent_a]}
+      b: {members: [child_a]}
+      c: {members: [parent_b]}
+      d: {members: [child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: TX}
+      b: {members: [parent_b, child_b], state_code: TX}
+  output:
+    is_chip_eligible: [false, false, false, false]
+    is_aca_ptc_eligible: [true, false, true, true]
+
+- name: Saying that one child receives CHIP leaves a brother or sister on CHIP.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 45_000}
+      first: {age: 13, receives_chip: true}
+      second: {age: 12}
+    tax_units:
+      tax_unit: {members: [parent, first, second]}
+    spm_units:
+      spm_unit: {members: [parent, first, second]}
+    families:
+      family: {members: [parent, first, second]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [first]}
+      c: {members: [second]}
+    households:
+      household: {members: [parent, first, second], state_code: NY}
+  output:
+    chip_enrolled: [false, true, true]
+    is_aca_ptc_eligible: [false, false, false]
+
+# chip_enrolled is normally calculated. Someone who enters it as true says that
+# the child is on CHIP, whatever the survey answer and the model's own test.
+- name: An entered CHIP enrollment bars the credit with or without a survey answer.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, employment_income: 55_000}
+      child_a: {age: 8, chip_enrolled: true}
+      parent_b: {age: 40, employment_income: 55_000}
+      child_b: {age: 8, chip_enrolled: true, has_chip_health_coverage_at_interview: true}
+      parent_c: {age: 40, employment_income: 55_000}
+      child_c: {age: 8, chip_enrolled: false, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    marital_units:
+      a: {members: [parent_a]}
+      b: {members: [child_a]}
+      c: {members: [parent_b]}
+      d: {members: [child_b]}
+      e: {members: [parent_c]}
+      f: {members: [child_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: TX}
+      b: {members: [parent_b, child_b], state_code: TX}
+      c: {members: [parent_c, child_c], state_code: TX}
+  output:
+    is_chip_eligible: [false, false, false, false, false, false]
+    is_aca_ptc_eligible: [true, false, true, false, true, true]
+
+# CMS SHO 14-002, p. 5: CHIP that covers only the unborn child does not keep
+# the pregnant person from the credit.
+- name: An entered CHIP enrollment for an unborn child does not bar the pregnant person.
+  period: 2026
+  input:
+    state_code: TX
+    age: 30
+    employment_income: 45_000
+    is_pregnant: true
+    is_medicaid_eligible: false
+    is_chip_eligible: false
+    chip_category: PREGNANT_FCEP
+    chip_enrolled: true
+  output:
+    is_aca_marketplace_enrollee: true

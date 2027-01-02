@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class DEPOCAgeGroup(Enum):
@@ -24,7 +25,19 @@ class de_poc_age_group(Variable):
         p = parameters(period).gov.states.de.dss.poc
         age = person("age_in_month", period)
         base_group = p.age_group.calc(age)
-        hours_per_day = person("childcare_hours_per_day", period.this_year)
+        year = period.this_year
+        hours_per_day = person("childcare_hours_per_day", year)
+        # Use a five-day week only when the schedule omits days.
+        days = where(
+            reported(person, "childcare_days_per_week", year),
+            person("childcare_days_per_week", year),
+            5,
+        )
+        weekly = person("childcare_hours_per_week", year)
+        use_weekly = ~reported(person, "childcare_hours_per_day", year) & (days > 0)
+        hours_per_day = where(
+            use_weekly, weekly / where(days > 0, days, 1), hours_per_day
+        )
         school_age = DEPOCAgeGroup.SCHOOL_AGE_FULL_TIME.index
         is_school_age_part_time = (base_group == school_age) & (
             hours_per_day < p.full_time_hours_per_day

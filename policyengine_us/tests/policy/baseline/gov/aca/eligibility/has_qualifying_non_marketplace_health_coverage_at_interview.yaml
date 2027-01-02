@@ -67,12 +67,14 @@
   output:
     has_qualifying_non_marketplace_health_coverage_at_interview: true
 
-- name: Case 7, reported CHIP coverage counts as qualifying non-Marketplace coverage.
+# Modeled enrollment decides who is on Medicaid or CHIP.
+- name: Case 7, a survey answer of Medicaid or CHIP alone does not count as qualifying coverage.
   period: 2025
   input:
     medicaid_enrolled: false
     is_chip_eligible: false
     has_chip_health_coverage_at_interview: true
+    has_medicaid_health_coverage_at_interview: true
     has_esi: false
     has_non_marketplace_direct_purchase_health_coverage_at_interview: false
     has_other_means_tested_health_coverage_at_interview: false
@@ -80,5 +82,5 @@
     has_champva_health_coverage_at_interview: false
     has_va_health_coverage_at_interview: false
   output:
-    qualifying_non_marketplace_health_coverage_type_count_at_interview: 1
-    has_qualifying_non_marketplace_health_coverage_at_interview: true
+    qualifying_non_marketplace_health_coverage_type_count_at_interview: 0
+    has_qualifying_non_marketplace_health_coverage_at_interview: false

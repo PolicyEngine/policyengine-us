@@ -729,3 +729,52 @@
     is_medicaid_eligible: false
     is_chip_eligible_child: false
     is_chip_fcep_eligible_person: true
+
+# A noncitizen whose pregnancy is covered through unborn-child CHIP can report
+# that coverage as Medicaid. The first two people differ only in the survey
+# answer. The third receives Medicaid.
+- name: A survey answer of Medicaid does not keep a pregnant person off unborn-child CHIP.
+  period: 2026
+  input:
+    people:
+      reports_medicaid:
+        age: 30
+        employment_income: 30_000
+        immigration_status: UNDOCUMENTED
+        is_pregnant: true
+        has_medicaid_health_coverage_at_interview: true
+      does_not_report:
+        age: 30
+        employment_income: 30_000
+        immigration_status: UNDOCUMENTED
+        is_pregnant: true
+      receives_medicaid:
+        age: 30
+        employment_income: 30_000
+        immigration_status: UNDOCUMENTED
+        is_pregnant: true
+        receives_medicaid: true
+    tax_units:
+      a: {members: [reports_medicaid]}
+      b: {members: [does_not_report]}
+      c: {members: [receives_medicaid]}
+    spm_units:
+      a: {members: [reports_medicaid]}
+      b: {members: [does_not_report]}
+      c: {members: [receives_medicaid]}
+    families:
+      a: {members: [reports_medicaid]}
+      b: {members: [does_not_report]}
+      c: {members: [receives_medicaid]}
+    marital_units:
+      a: {members: [reports_medicaid]}
+      b: {members: [does_not_report]}
+      c: {members: [receives_medicaid]}
+    households:
+      a: {members: [reports_medicaid], state_code: TX}
+      b: {members: [does_not_report], state_code: TX}
+      c: {members: [receives_medicaid], state_code: TX}
+  output:
+    medicaid_enrolled: [false, false, false]
+    is_chip_fcep_eligible_person: [true, true, false]
+    chip_enrolled: [true, true, false]

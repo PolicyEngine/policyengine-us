@@ -1,5 +1,6 @@
 # A-520 limits resources to $10,000 per assistance unit. With no income,
 # C-140 pays $320 for two people or $254 for one each month.
+# One child with a relative outside the case receives $418.
 - name: Outside grandmother owns the bank account
   period: 2026-01
   input: &home
@@ -143,9 +144,11 @@
       unit: {members: [aunt, child]}
     households:
       home: {members: [aunt, child], state_code: NV}
-  # A-332 leaves out a payee's savings. The model keeps the aunt in the size
-  # and pays $320 for two instead of C-140's $418.
-  output: *two
+  # A-332 leaves out a payee's savings. C-140's non-parent column pays $418 for one
+  # child, $418 - $0 = $418.
+  output:
+    nv_tanf_resources_eligible: true
+    nv_tanf: 418.0000
 
 - name: Unit real property still exceeds the limit
   period: 2026-01

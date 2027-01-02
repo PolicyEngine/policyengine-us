@@ -1,0 +1,418 @@
+# 60% of ($8,000 - 3.2% of $30,000) = $4,224, above each year's cap.
+- name: Michigan growth keeps a 2024 taxable value below the 2025 ceiling
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2024': 158_000}
+  output:
+    mi_homestead_taxable_value: 162_898
+    mi_homestead_property_tax_credit: 1_900
+
+- name: The last qualifying whole dollar grows to $165,399.21
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2024': 160_426}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+- name: The next dollar grows to $165,400.24 above the ceiling
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2024': 160_427}
+  output:
+    mi_homestead_property_tax_credit: 0
+
+- name: A lower taxable value stays eligible
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2024': 150_000}
+  output:
+    mi_homestead_taxable_value: 154_650
+    mi_homestead_property_tax_credit: 1_900
+
+- name: The 2026 multiplier keeps the home below $169,800
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2025': 163_000}
+  output:
+    mi_homestead_taxable_value: 167_401
+    mi_homestead_property_tax_credit: 1_900
+
+- name: Two years of growth give $155,000 times 1.031 times 1.027
+  period: 2026
+  absolute_error_margin: 0.005001
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2024': 155_000}
+  output:
+    mi_homestead_taxable_value: 164_119.74
+    mi_homestead_property_tax_credit: 1_900
+
+- name: Growth in 2022 exceeds the $143,000 ceiling and rules out the $1,600 cap
+  period: 2022
+  absolute_error_margin: 0.000001
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2021': 139_000}
+  output:
+    mi_homestead_taxable_value: 143_587
+    mi_homestead_property_tax_credit: 0
+
+- name: A new taxable value overrides growth
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2024': 158_000, '2025': 168_000}
+  output:
+    mi_homestead_property_tax_credit: 0
+
+- name: An earlier blank taxable value leaves the current assessment in force
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    mi_homestead_taxable_value: {'2025': -1}
+    assessed_property_value: 210_000
+  output:
+    mi_homestead_property_tax_credit: 0
+
+# The ceiling applies to taxable value, which an earlier assessment doesn't show.
+# 60% of ($8,000 - 3.2% of $30,000) = $4,224, capped at $1,900.
+- name: An earlier assessment above the ceiling doesn't rule out the credit
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: {'2025': 210_000}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+- name: An earlier assessment below the ceiling stays eligible
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: {'2025': 160_000}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+- name: A reported zero replaces an earlier assessment
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 8_000
+    assessed_property_value: {'2025': 210_000, '2026': 0}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# None reports a current value above the ceiling. Each receives
+# 60% of ($8,000 - 3.2% of $30,000) = $4,224, capped at $1,900.
+- name: An earlier assessment, no entry and a reported zero give the same credit
+  period: 2026
+  input:
+    people:
+      earlier:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+        assessed_property_value: {'2024': 160_000, '2025': 210_000}
+      blank:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+      zero:
+        age: 40
+        employment_income: 30_000
+        real_estate_taxes: 8_000
+        assessed_property_value: {'2025': 210_000, '2026': 0}
+    tax_units:
+      first:
+        members: [earlier]
+      second:
+        members: [blank]
+      third:
+        members: [zero]
+    households:
+      first:
+        members: [earlier]
+        state_code: MI
+      second:
+        members: [blank]
+        state_code: MI
+      third:
+        members: [zero]
+        state_code: MI
+  output:
+    mi_homestead_property_tax_credit: [1_900, 1_900, 1_900]
+
+# 60% of (23% of $21,600 - 3.2% of $28,800) = $2,427.84, capped at $1,900.
+- name: A former owner rents after selling the assessed home
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    rent: 21_600
+    tenure_type: RENTED
+    assessed_property_value: {'2024': 194_000}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# For the owners below, 60% of ($7,200 - 3.2% of $28,800) = $3,767.04.
+# $150,000 < $165,400, so the $1,900 cap applies.
+- name: A lower current taxable value overrides the old assessment
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    assessed_property_value: {'2024': 194_000}
+    mi_homestead_taxable_value: 150_000
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# The old $194,000 assessment cannot establish today's taxable value.
+# With no current value, $3,767.04 is capped at $1,900.
+- name: A longtime owner supplies only an old assessment
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    assessed_property_value: {'2024': 194_000}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# Neither past assessment counts for 2025. min($3,767.04, $1,900) = $1,900.
+- name: A zero last year follows a high assessment
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    assessed_property_value: {'2023': 192_000, '2024': 0}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# $182,000 > $165,400, so the credit is $0.
+- name: A current taxable value exceeds the ceiling
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    assessed_property_value: {'2024': 194_000}
+    mi_homestead_taxable_value: 182_000
+  output:
+    mi_homestead_property_tax_credit: 0
+
+# The unchanged home (E) and the home with unreported construction (F)
+# have identical entries. $159,000 × 1.031 = $163,929 < $165,400, giving
+# both $1,900 even though F's actual $190,000 value would give $0.
+- name: One year of capped growth without a new entry
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    mi_homestead_taxable_value: {'2024': 159_000}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# The reported $190,000 replaces $163,929 and exceeds $165,400, giving $0.
+- name: Reported construction raises taxable value
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    mi_homestead_taxable_value: {'2024': 159_000, '2025': 190_000}
+  output:
+    mi_homestead_property_tax_credit: 0
+
+# $145,000 × 1.05 × 1.05 × 1.031 = $164,818.2375 < $165,400, giving $1,900.
+- name: Three years of capped growth
+  period: 2025
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    mi_homestead_taxable_value: {'2022': 145_000}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# $131,072.01 + $34,327.98 = $165,399.99 < $165,400, giving $1,900.
+- name: Married owners have shares one cent below the ceiling
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        mi_homestead_taxable_value: 131_072.01
+      second:
+        age: 34
+        mi_homestead_taxable_value: 34_327.98
+    tax_units:
+      couple: {members: [first, second]}
+    marital_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: MI}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# $131,072.01 + $34,327.99 = $165,400. Equality qualifies for $1,900.
+- name: Married owners have shares exactly at the ceiling
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        mi_homestead_taxable_value: 131_072.01
+      second:
+        age: 34
+        mi_homestead_taxable_value: 34_327.99
+    tax_units:
+      couple: {members: [first, second]}
+    marital_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: MI}
+  output:
+    mi_homestead_property_tax_credit: 1_900
+
+# $131,072.01 + $34,328.00 = $165,400.01 > $165,400, giving $0.
+- name: Married owners have shares one cent above the ceiling
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        mi_homestead_taxable_value: 131_072.01
+      second:
+        age: 34
+        mi_homestead_taxable_value: 34_328.00
+    tax_units:
+      couple: {members: [first, second]}
+    marital_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: MI}
+  output:
+    mi_homestead_property_tax_credit: 0
+
+# Alone, $159,000 × 1.031 = $163,929 qualifies for $1,900. Beside a
+# current entry the blank still qualifies. $180,000 > $165,400 gives $0.
+- name: The owner with an earlier value comes before the neighbour
+  period: 2025
+  input:
+    people:
+      earlier:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        assessed_property_value: {'2024': 191_000}
+        mi_homestead_taxable_value: {'2024': 159_000}
+      current:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        mi_homestead_taxable_value: 180_000
+    tax_units:
+      first: {members: [earlier]}
+      second: {members: [current]}
+    households:
+      first: {members: [earlier], state_code: MI}
+      second: {members: [current], state_code: MI}
+  output:
+    mi_homestead_property_tax_credit: [1_900, 0]
+
+# $180,000 > $165,400 gives $0. The other owner still gets the $1,900
+# cap because the old $191,000 assessment doesn't fill the blank.
+- name: The owner with an earlier value comes after the neighbour
+  period: 2025
+  input:
+    people:
+      current:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        mi_homestead_taxable_value: 180_000
+      earlier:
+        age: 35
+        employment_income: 28_800
+        real_estate_taxes: 7_200
+        assessed_property_value: {'2024': 191_000}
+        mi_homestead_taxable_value: {'2024': 159_000}
+    tax_units:
+      first: {members: [current]}
+      second: {members: [earlier]}
+    households:
+      first: {members: [current], state_code: MI}
+      second: {members: [earlier], state_code: MI}
+  output:
+    mi_homestead_property_tax_credit: [0, 1_900]
+
+# $148,442 × 1.05 = $155,864.10 > $154,400, ruling out the $1,700 cap.
+- name: Capped growth puts the home above the 2023 ceiling
+  period: 2023
+  input:
+    state_code: MI
+    age: 35
+    employment_income: 28_800
+    real_estate_taxes: 7_200
+    mi_homestead_taxable_value: {'2022': 148_442}
+  output:
+    mi_homestead_property_tax_credit: 0

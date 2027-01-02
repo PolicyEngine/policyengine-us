@@ -23,7 +23,9 @@ class va_tanf_in_second_unit(Variable):
             return linked
 
         months = period.get_subperiods(MONTH)
-        child = person("va_tanf_is_dependent_child", months[0])
+        # Identify the potential units at year end. A younger parent can
+        # still be a minor in earlier months (§ 302.8 A).
+        child = person("va_tanf_is_dependent_child", months[-1])
         adult = ~child
         unit = person.spm_unit
         unit_id = unit.reference_entity.members_entity_id
@@ -48,21 +50,31 @@ class va_tanf_in_second_unit(Variable):
             & unit.any(grandchild)
             & unit.any(child & ~grandchild)
         )
-        # Income allocation and deeming between units are unresolved.
+        # Only child support can be assigned to either unit here.
         # Check sources separately so a loss cannot offset a receipt.
         for month in months:
             if not np.any(eligible):
                 break
             limit = parameters(month).gov.states.va.dss.tanf.eligibility.age_limit
-            valid = person("va_tanf_is_dependent_child", month) == child
+            minor = person("age_in_month", month) < limit.non_student
+            minor_parent = younger & minor
+            valid = person("va_tanf_is_dependent_child", month) == (
+                child | minor_parent
+            )
             valid &= person("va_tanf_unit_member", month)
-            valid &= child | (person("age_in_month", month) >= limit.non_student)
+            valid &= child | younger | ~minor
             sources = parameters(month).gov.hhs.tanf.cash.income.sources
             for source in (*sources.earned, *sources.unearned):
+                if source == "child_support_received":
+                    continue
                 valid &= add(person, month, [source]) == 0
+            support = add(person, month, ["child_support_received"])
+            gross = person("tanf_gross_unearned_income", month)
+            valid &= np.rint(gross.astype(np.float64) * 100) == np.rint(
+                support.astype(np.float64) * 100
+            )
             for name in (
                 "tanf_gross_earned_income",
-                "tanf_gross_unearned_income",
                 "ssi",
             ):
                 valid &= person(name, month) == 0

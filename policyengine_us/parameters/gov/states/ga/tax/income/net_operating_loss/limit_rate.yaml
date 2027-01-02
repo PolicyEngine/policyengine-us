@@ -1,0 +1,13 @@
+description: Georgia limits losses from after 2017 to this share of taxable income remaining after older losses.
+values:
+  2018-01-01: 1
+  2021-01-01: 0.8
+metadata:
+  unit: /1
+  period: year
+  label: Georgia net operating loss limit rate
+  reference:
+    - title: Georgia Rule 560-7-4(3)(b)
+      href: https://rules.sos.ga.gov/gac/560-7-4
+    - title: 26 USC 172(a)
+      href: https://uscode.house.gov/us/usc/t26/s172/

@@ -27,4 +27,5 @@ class mn_ccap_gross_earned_income(Variable):
         self_employment = add(person, period, p.self_employment_sources)
         earned = wages + max_(self_employment, 0)
         is_child = person("is_child", period)
-        return spm_unit.sum(earned) - spm_unit.sum(earned * is_child)
+        member = person("mn_ccap_family_member", period)
+        return spm_unit.sum(earned * (member & ~is_child))

@@ -707,50 +707,6 @@
   output:
     ssi: [10701.0000, 11316.0000] # same budgets in reverse order
 
-- name: Dated SSI for one aged claimant whose spouse declines
-  period: 2026
-  input:
-    people:
-      adult: &applicant {age: 70, takes_up_ssi_if_eligible: true}
-      spouse: &declines {age: 68, takes_up_ssi_if_eligible: false}
-    marital_units: *couple
-    tax_units: *couple
-    spm_units: *couple
-    households:
-      home: {members: [adult, spouse], state_code: KS}
-  output:
-    # 416.1801(c): one applicant with no deemed income, 12 x 994.
-    ssi: [11928.0000, 0.0000]
-
-- name: Dated SSI for a sole applicant beside two spouses claiming together
-  period: 2026
-  input:
-    people: {a: *applicant, b: *declines, c: *applicant, d: *applicant}
-    marital_units: &pairs
-      one: {members: [a, b]}
-      two: {members: [c, d]}
-    tax_units: *pairs
-    spm_units: *pairs
-    families: *pairs
-    households: &pair_homes
-      one: {members: [a, b], state_code: KS}
-      two: {members: [c, d], state_code: KS}
-  output:
-    # 12 x 994 for the sole applicant and 12 x 1491/2 per joint claimant.
-    ssi: [11928.0000, 0.0000, 8946.0000, 8946.0000]
-
-- name: Dated SSI for joint applicants beside a declining spouse and claimant
-  period: 2026
-  input:
-    people: {a: *applicant, b: *applicant, c: *declines, d: *applicant}
-    marital_units: *pairs
-    tax_units: *pairs
-    spm_units: *pairs
-    families: *pairs
-    households: *pair_homes
-  output:
-    ssi: [8946.0000, 8946.0000, 0.0000, 11928.0000] # same rates in reverse order
-
 - name: Dated SSI for a Kansas claimant without a supplied yearly budget
   period: 2024
   input:

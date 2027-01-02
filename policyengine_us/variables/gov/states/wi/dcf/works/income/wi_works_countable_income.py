@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    earnings_and_profit,
+    reported_values,
+    unit_values,
+)
 
 
 class wi_works_countable_income(Variable):
@@ -28,21 +33,20 @@ class wi_works_countable_income(Variable):
         return earned + unearned - support
 
     def formula_2011_01_01(spm_unit, period, parameters):
+        return unit_income(spm_unit, period, parameters, use_input=False)
+
+
+def unit_income(spm_unit, period, parameters, *, use_input=True):
+    if period.start.year < 2011:
+        return spm_unit("wi_works_countable_income", period)
+
+    def calculate():
         person = spm_unit.members
         year = period.this_year
         member = person("wi_works_group_member", year)
         dependent_child = person("wi_works_dependent_child", year)
 
-        earnings = person("tanf_gross_earned_income", period)
-        # A total that differs from the listed sources is already complete.
-        sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-        own_total = np.abs(earnings - add(person, period, sources)) >= 0.01
-        # W-2 Manual 3.2.7.4 counts gross receipts. Only profits are available,
-        # so a loss in either source cannot offset other income.
-        profit = max_(person("farm_operations_income", period), 0) + max_(
-            person("partnership_s_corp_income", period), 0
-        )
-        profit = where(own_total, 0, profit)
+        earnings, profit = earnings_and_profit(person, period, parameters)
         ssi = person("ssi", period)
         adult = person("is_adult", year)
         unearned = person("tanf_gross_unearned_income", period)
@@ -61,9 +65,20 @@ class wi_works_countable_income(Variable):
             - annual_cents(child_support)
         )
         group = spm_unit.sum(where(member, cents, 0)) / (100 * MONTHS_IN_YEAR)
+        # For an unknown group preserve the entered monthly vector only
+        # within the reporting unit. Other units still need restored wages.
+        name = "tanf_gross_earned_income"
+        reported = np.not_equal(reported_values(person, name, period), None)
+        whole_earnings = where(
+            spm_unit.any(reported),
+            spm_unit.sum(person(name, period)),
+            spm_unit.sum(earnings),
+        )
         whole_unit = (
-            spm_unit.sum(earnings)
-            + spm_unit.sum(unearned)
-            - spm_unit.sum(child_support)
+            whole_earnings + spm_unit.sum(unearned) - spm_unit.sum(child_support)
         )
         return where(spm_unit("wi_works_group_is_known", year), group, whole_unit)
+
+    if use_input:
+        return unit_values(spm_unit, "wi_works_countable_income", period, calculate)
+    return calculate()

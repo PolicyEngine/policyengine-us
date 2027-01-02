@@ -80,10 +80,23 @@ class fl_sr_countable_income(Variable):
                 monthly_amount = person(source, period).astype(np.float64)
                 amount = np.round(monthly_amount * MONTHS_IN_YEAR, 2)
             exclude_for_student = qualifying_student & (source in earned_sources)
-            if source == "miscellaneous_income":
+            # Fla. Stat. 1002.81(7) counts gross income, so a farm loss
+            # cannot reduce other income.
+            if source in ("miscellaneous_income", "farm_operations_income"):
                 amount = max_(amount, 0)
             elif source == "employment_income":
                 amount = amount - min_(max_(amount, 0), overtime)
             counted = placed | (family_adult & ~exclude_for_student)
             annual_income += where(counted, amount, 0)
-        return spm_unit.sum(annual_income) / MONTHS_IN_YEAR
+        # An averaging election (26 USC 1301) is part of the family's farm income.
+        # Count the part that exceeds the farm profit entered.
+        year = period.this_year
+        earner = placed | (family_adult & ~qualifying_student)
+        profit = max_(whole_cents(person, "farm_operations_income", year), 0)
+        elected = max_(whole_cents(person, "farm_income", year), 0)
+        unreported = max_(
+            spm_unit.sum(where(earner, elected, 0))
+            - spm_unit.sum(where(earner, profit, 0)),
+            0,
+        )
+        return (spm_unit.sum(annual_income) + unreported) / MONTHS_IN_YEAR

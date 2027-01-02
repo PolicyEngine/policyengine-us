@@ -231,6 +231,18 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             positive_business_income = positive_business_income + max_(0, amount)
         countable_business = max_(0, business_income)
         csrs_pay = _cents(person("csrs_retirement_pay", period))
+        # Gross income restores deductions even when they exhaust the pension.
+        # Check each person's pension total too, since another person's entry
+        # can leave it at zero.
+        taxable_public_pension = tax_unit.project(gross_income > 0) * min_(
+            _cents(person("taxable_public_pension_income", period)),
+            _cents(person("taxable_pension_income", period)),
+        )
+        exempt_public_pension = min_(
+            _cents(person("tax_exempt_public_pension_income", period)),
+            _cents(person("tax_exempt_pension_income", period)),
+        )
+        public_pension = taxable_public_pension + exempt_public_pension
         person_adjustment = (
             p.benefit_income_rate * half_counted_benefits
             + tax_exempt_income
@@ -239,7 +251,7 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             - gambling_loss_offset
             - (positive_business_income - countable_business)
             + non_death_proceeds
-            + csrs_pay
+            + max_(csrs_pay - max_(public_pension, 0), 0)
             - min_(csrs_pay, p.csrs_income_exclusion)
         )
         income_before_death_benefits = gross_income + tax_unit.sum(

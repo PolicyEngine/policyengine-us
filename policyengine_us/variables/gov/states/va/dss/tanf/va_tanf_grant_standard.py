@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -16,12 +17,27 @@ def standard_unit_size(spm_unit, period):
     if period.start < (2018, 10, 1):
         return size
     exclude = spm_unit("va_tanf_has_nonparticipating_relative", period.this_year)
-    # A child left out for SSI or immigration status doesn't take the
-    # relative's place. An adult who is left out does (§302.3, one caretaker).
+    # §§302.7 D.1 and 302.4: an explicit nonparticipant remains outside
+    # even when another adult receives SSI. Without an entry the relative
+    # can be the caretaker in that adult's place.
+    entered = reported(
+        spm_unit, "va_tanf_has_nonparticipating_relative", period.this_year
+    )
     person = spm_unit.members
     left_out = ~person("va_tanf_unit_member", period)
     child = person("va_tanf_is_dependent_child", period)
-    return where(exclude & ~spm_unit.any(left_out & ~child), size - 1, size)
+    # §302.7 E.2 already leaves out a relative on SSI. Without parent
+    # IDs, keep the prior result when an adult is already out.
+    year = period.this_year
+    parents = np.zeros(person.count, dtype=bool)
+    for slot in co_resident_parent_indices(person, year):
+        parents[slot[child & (slot >= 0)]] = True
+    still_counted = (
+        entered & spm_unit.any(parents) & spm_unit.any(~left_out & ~child & ~parents)
+    )
+    return where(
+        exclude & (still_counted | ~spm_unit.any(left_out & ~child)), size - 1, size
+    )
 
 
 class va_tanf_has_nonparticipating_relative(Variable):
@@ -53,11 +69,26 @@ class va_tanf_has_nonparticipating_relative(Variable):
         # each source separately so a loss cannot cancel another receipt.
         for month in months:
             sources = parameters(month).gov.hhs.tanf.cash.income.sources
+            # §305.4 A.37. Match the annual cents in the source and
+            # the monthly gross total before testing for other income.
+            gross = person("tanf_gross_unearned_income", month)
+            if month.start >= (2024, 7, 1):
+                p = parameters(month).gov.states.va.dss.tanf.income
+                interest = person("interest_income", period).astype(np.float64)
+                cents = np.rint(interest * 100)
+                limit = p.small_interest_limit * MONTHS_IN_YEAR * 100
+                exempt = where((cents > 0) & (cents < limit), cents, 0)
+                gross = (
+                    np.rint(gross.astype(np.float64) * MONTHS_IN_YEAR * 100) - exempt
+                )
+            relative &= gross == 0
             for source in (*sources.earned, *sources.unearned):
-                relative &= add(person, month, [source]) == 0
+                if source == "interest_income" and month.start >= (2024, 7, 1):
+                    relative &= cents == exempt
+                else:
+                    relative &= add(person, month, [source]) == 0
             for name in (
                 "tanf_gross_earned_income",
-                "tanf_gross_unearned_income",
                 "ssi",
             ):
                 relative &= person(name, month) == 0

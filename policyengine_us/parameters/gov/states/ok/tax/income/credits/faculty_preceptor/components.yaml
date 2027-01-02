@@ -5,7 +5,7 @@ values:
     - ok_faculty_preceptor_credit_awarded
   2027-01-01:
     - ok_faculty_preceptor_credit_awarded
-    - ok_faculty_preceptor_credit_carryover
+    - ok_faculty_preceptor_credit_available_carryover
 metadata:
   unit: list
   label: Oklahoma faculty preceptor credit components

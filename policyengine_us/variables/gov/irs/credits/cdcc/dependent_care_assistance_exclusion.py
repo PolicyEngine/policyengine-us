@@ -57,8 +57,11 @@ class dependent_care_assistance_exclusion(Variable):
         earned_income_limit = tax_unit("min_head_spouse_earned", period)
         # Form 2441 line 16 is independent of the modeled net childcare bill:
         # state subsidies can depend on AGI, which includes taxable benefits.
+        # Section 129(e)(1) includes care before a qualifying child's
+        # thirteenth birthday even when the annual count is zero.
         qualified_expenses = where(
-            tax_unit("count_cdcc_eligible", period) > 0,
+            (tax_unit("count_cdcc_eligible", period) > 0)
+            | tax_unit.any(tax_unit.members("cdcc_child_turning_13", period)),
             tax_unit("dependent_care_assistance_qualified_expenses", period),
             0,
         )

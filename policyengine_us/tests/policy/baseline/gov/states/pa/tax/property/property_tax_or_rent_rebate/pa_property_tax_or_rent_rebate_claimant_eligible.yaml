@@ -112,7 +112,10 @@
       owners: {members: [owners, owners_spouse], state_code: PA}
       unrelated: {members: [unrelated, unrelated_spouse], state_code: PA}
   output:
-    pa_property_tax_or_rent_rebate: [380, 0, 0, 0, 1000, 0, 1000, 0, 1000, 1000]
+    # Owners (seventh return), section 1304(a)(2)(ii): $8,000 < $33,390
+    # (56 Pa.B. 4456) and $2,000 > 15% × $8,000 = $1,200.
+    # One $1,000 base + 50% × $1,000 = $1,500.
+    pa_property_tax_or_rent_rebate: [380, 0, 0, 0, 1000, 0, 1500, 0, 1000, 1000]
 
 - name: Only spouses combine 8,000 and 46,000 above the limit.
   period: 2026
