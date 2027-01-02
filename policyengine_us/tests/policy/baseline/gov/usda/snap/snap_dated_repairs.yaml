@@ -1,0 +1,60 @@
+# 7 CFR 273.1(b)(7)(vi) and 273.11(d). Two consecutive full months
+# establish residence. No wages or savings of the resident count at home.
+- name: Arkansas worker in jail all year leaves one adult without income
+  period: 2026
+  input:
+    people:
+      a: &adult {age: 35}
+      b: &worker
+        age: 32
+        employment_income: 30_000
+        bank_account_assets: 10_000
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+    spm_units:
+      first: &ab {members: [a, b]}
+    households:
+      first: &ar {members: [a, b], state_code: AR}
+  output:
+    snap_countable_resources: {2026-01: 0.0000}
+    snap_income_counted_share: {2026-01: [1.0000, 0.0000]}
+    # One person at the maximum, 9 x 298 + 3 x 306.
+    snap: 3_600
+
+- name: Worker in jail across New Year beside a worker away for January only
+  period: 2026
+  input:
+    people:
+      a: *adult
+      b: &winter
+        <<: *worker
+        is_incarcerated: &months {2025-12: true, 2026-01: true}
+        ssi_in_public_institution_full_month: *months
+      c: *adult
+      d: &short
+        <<: *worker
+        is_incarcerated: {2026-01: true}
+        ssi_in_public_institution_full_month: {2026-01: true}
+    spm_units:
+      first: *ab
+      second: &cd {members: [c, d]}
+    households:
+      first: *ar
+      second: &ar2 {members: [c, d], state_code: AR}
+  output:
+    # A single month leaves both wages and the $10,000 account in the unit.
+    snap_countable_resources: {2026-01: [0.0000, 10_000.0000]}
+    snap_income_counted_share: {2026-01: [1.0000, 0.0000, 1.0000, 1.0000]}
+    snap: {2026-01: [298, 0]}
+
+- name: January-only absence first and two full months across New Year second
+  period: 2026
+  input:
+    people: {c: *adult, d: *short, a: *adult, b: *winter}
+    spm_units: {second: *cd, first: *ab}
+    households: {second: *ar2, first: *ar}
+  output:
+    # The short stay keeps $10,000, the other adult gets the one-person maximum.
+    snap_countable_resources: {2026-01: [10_000.0000, 0.0000]}
+    snap_income_counted_share: {2026-01: [1.0000, 1.0000, 1.0000, 0.0000]}
+    snap: {2026-01: [0, 298]}
