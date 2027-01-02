@@ -1,0 +1,29 @@
+
+
+# Alternate hours use reported attendance frequency; thresholds remain state-specific.
+- name: Case 1, ten weekly hours over five care days is a short day.
+  period: 2026-01
+  input:
+    state_code: VA
+    age: 3
+    childcare_hours_per_week: 10
+    childcare_days_per_week: 5
+  output:
+    va_ccsp_is_full_day: false
+- name: Case 3, weekly hours at the daily threshold qualify for full days.
+  period: 2026-01
+  input:
+    state_code: VA
+    age: 3
+    childcare_hours_per_week: 25
+    childcare_days_per_week: 5
+  output:
+    va_ccsp_is_full_day: true
+- name: Case 6, weekly hours below the daily threshold without attendance days are a part day.
+  period: 2026-01
+  input:
+    state_code: VA
+    age: 3
+    childcare_hours_per_week: 4
+  output:
+    va_ccsp_is_full_day: false

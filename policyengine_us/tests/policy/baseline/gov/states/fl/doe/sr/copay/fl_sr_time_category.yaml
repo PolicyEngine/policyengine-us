@@ -73,3 +73,34 @@
         state_code: FL
   output:
     fl_sr_time_category: FULL_TIME
+
+# Alternate hours use reported attendance frequency; thresholds remain state-specific.
+- name: Case 6, ten weekly hours over five care days is a short day.
+  period: 2026-01
+  input:
+    state_code: FL
+    age: 3
+    childcare_hours_per_week: 10
+    childcare_days_per_week: 5
+  output:
+    fl_sr_time_category: PART_TIME
+
+- name: Case 14, a weekly total without days does not authorize full-time care for a school-age child.
+  period: 2026-01
+  input:
+    state_code: FL
+    age: 8
+    childcare_hours_per_week: 20
+  output:
+    fl_sr_time_category: PART_TIME
+
+- name: Case 15, thirty weekly hours over five care days is full time for a school-age child.
+  period: 2026-01
+  input:
+    state_code: FL
+    age: 8
+    childcare_hours_per_week: 30
+    childcare_days_per_week: 5
+  output:
+    # 30 / 5 = 6 hours a day, full time under Fla. Stat. 1002.81(9).
+    fl_sr_time_category: FULL_TIME

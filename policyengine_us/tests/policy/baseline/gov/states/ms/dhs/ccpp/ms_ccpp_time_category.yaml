@@ -73,3 +73,14 @@
   output:
     # 5.99 < 6 -> part time (full time begins at exactly 6 hours, see Case 1)
     ms_ccpp_time_category: PART_TIME
+
+# Alternate hours use reported attendance frequency; thresholds remain state-specific.
+- name: Case 6, ten weekly hours over five care days is a short day.
+  period: 2026-01
+  input:
+    state_code: MS
+    age: 3
+    childcare_hours_per_week: 10
+    childcare_days_per_week: 5
+  output:
+    ms_ccpp_time_category: PART_TIME

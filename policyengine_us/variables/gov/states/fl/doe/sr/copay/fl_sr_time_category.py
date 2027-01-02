@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.childcare import childcare_hours_for_daily_schedule
 
 
 class FLSRTimeCategory(Enum):
@@ -35,10 +36,12 @@ class fl_sr_time_category(Variable):
         # full-time pricing. A school-age child's care is part time in the
         # school year, and full time in a break only if authorized (Rules
         # 6M-4.400(2)(b) and 6M-4.500(3)(c)), which needs an entry.
-        hours = person("childcare_hours_per_day", period.this_year)
         care_level = person("fl_sr_care_level", period)
         school_age = (care_level == care_level.possible_values.SCHOOL_AGE) & person(
             "is_fl_sr_age_eligible", period
+        )
+        hours = childcare_hours_for_daily_schedule(
+            person, period, require_days=school_age
         )
         return where(
             ((hours == 0) & ~school_age) | (hours >= p.full_time_hours_threshold),

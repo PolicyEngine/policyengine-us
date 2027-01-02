@@ -78,3 +78,14 @@
         state_code: AR
   output:
     ar_sra_time_category: FULL_TIME
+
+# Alternate hours use reported attendance frequency; thresholds remain state-specific.
+- name: Case 7, ten weekly hours over five care days is a short day.
+  period: 2026-01
+  input:
+    state_code: AR
+    age: 3
+    childcare_hours_per_week: 10
+    childcare_days_per_week: 5
+  output:
+    ar_sra_time_category: PART_TIME
