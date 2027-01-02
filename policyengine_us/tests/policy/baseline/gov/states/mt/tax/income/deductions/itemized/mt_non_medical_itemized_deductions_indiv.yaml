@@ -1,0 +1,28 @@
+# 2017 Worksheet VI-IDL exempts each $5,000 federal tax deduction.
+# Only the higher earner exceeds $156,900. The reduction is the lesser
+# of 3% x $60,500 = $1,815 and 80% of that spouse's gifts ($0 or $1,600).
+- name: Montana lower earner gave all $4,000 beside spouses who gave $2,000 each
+  period: 2017
+  input:
+    people:
+      a: &high {age: 45, employment_income: 217_400}
+      b: &low {age: 42, employment_income: 81_400, charitable_cash_donations: 4_000}
+      c: &half_high {<<: *high, charitable_cash_donations: 2_000}
+      d: &half_low {<<: *low, charitable_cash_donations: 2_000}
+    tax_units:
+      first: &first {members: [a, b]}
+      second: &second {members: [c, d]}
+    households:
+      one: &one {members: [a, b], state_code: MT}
+      two: &two {members: [c, d], state_code: MT}
+  output:
+    mt_non_medical_itemized_deductions_indiv: [5_000.0000, 9_000.0000, 5_400.0000, 7_000.0000]
+
+- name: Montana equal donors before the lower earner who gave all $4,000
+  period: 2017
+  input:
+    people: {c: *half_high, d: *half_low, a: *high, b: *low}
+    tax_units: {second: *second, first: *first}
+    households: {two: *two, one: *one}
+  output:
+    mt_non_medical_itemized_deductions_indiv: [5_400.0000, 7_000.0000, 5_000.0000, 9_000.0000]
