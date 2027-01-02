@@ -38,3 +38,25 @@
   output:
     mo_capital_gains_subtraction: [2_100.0000, 13_000.0000]
     mo_adjusted_gross_income: [0.0000, 18_000.0000]
+
+- name: Own return - Missouri excludes a released child's gain
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child:
+        age: 8
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: true
+        long_term_capital_gains: 13_000
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # RSMo 143.121.3(14)(a): 100% of $0 in federal AGI, so no
+    # allocation. The parent keeps $18,000 wages and the child has no share.
+    mo_capital_gains_subtraction: 0.0000
+    mo_capital_gains_subtraction_person: [0.0000, 0.0000]
+    mo_adjusted_gross_income: [18_000.0000, 0.0000]
