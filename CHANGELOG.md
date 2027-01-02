@@ -1,3 +1,11 @@
+## [2.306.109] - 2027-01-02
+
+### Fixed
+
+- Count gains before losses for the 2014 coverage exemption, recognize young couples in New York and Vermont Marketplace tiers, and apply the head-of-household filing threshold to qualifying separated filers. Limit the Roth IRA contributions that the model works out to the taxable compensation left after excluded Medicaid waiver wages, clarify part-year work-study wage entries, and include employer-paid Colorado FAMLI premiums in federal payroll tax wage responses from 2026.
+- Count farm operating profit or loss in proprietors' income for the national accounts, not the farm income averaging election of Schedule J.
+
+
 ## [2.306.108] - 2027-01-02
 
 ### Fixed
