@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    enrolled_in_chip,
+    switched_child,
+)
 
 
 class in_chip_premium(Variable):
@@ -36,7 +39,10 @@ class in_chip_premium(Variable):
         # children, whatever the family's income.
         # 42 CFR 457.10: premiums fall on enrollees, children who have the coverage.
         charged_child = (
-            person("is_chip_eligible_child", year)
+            (
+                person("is_chip_eligible_child", year)
+                | switched_child(person, year, parameters)
+            )
             & enrolled_in_chip(person, year)
             & ~person("is_american_indian_or_alaska_native_for_chip", year)
         )

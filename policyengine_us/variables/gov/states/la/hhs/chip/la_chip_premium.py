@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
     eligible_for_chip,
     enrolled_in_chip,
+    switched_child,
 )
 
 
@@ -27,11 +28,12 @@ class la_chip_premium(Variable):
         person = tax_unit.members
         # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
         # children. The family still owes its one premium for anyone else covered.
-        exempt_child = person("is_chip_eligible_child", period) & person(
+        switched = switched_child(person, period, parameters)
+        exempt_child = (person("is_chip_eligible_child", period) | switched) & person(
             "is_american_indian_or_alaska_native_for_chip", period
         )
         has_chip_member = tax_unit.any(
-            eligible_for_chip(person, period)
+            (eligible_for_chip(person, period) | switched)
             & enrolled_in_chip(person, period)
             & ~exempt_child
         )

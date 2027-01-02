@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    enrolled_in_chip,
+    switched_child,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -26,9 +29,10 @@ class ia_chip_premium(Variable):
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         # 42 CFR 457.10: premiums fall on enrollees, children who have the coverage.
-        eligible = person("is_chip_eligible_child", period) & enrolled_in_chip(
-            person, period
-        )
+        eligible = (
+            person("is_chip_eligible_child", period)
+            | switched_child(person, period, parameters)
+        ) & enrolled_in_chip(person, period)
         exempt = person("is_american_indian_or_alaska_native_for_chip", period)
         # 441 IAC 86.8(2)"a"(1) exempts each child before the family cap.
         charged_children = tax_unit.sum(eligible & ~exempt)

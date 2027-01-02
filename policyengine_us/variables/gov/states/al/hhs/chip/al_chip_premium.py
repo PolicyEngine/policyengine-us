@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    enrolled_in_chip,
+    switched_child,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -32,7 +35,10 @@ class al_chip_premium(Variable):
         # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
         # children, whatever the family's income.
         charged = (
-            person("is_chip_eligible_child", period)
+            (
+                person("is_chip_eligible_child", period)
+                | switched_child(person, period, parameters)
+            )
             & enrolled_in_chip(person, period)
             & ~person("is_american_indian_or_alaska_native_for_chip", period)
         )

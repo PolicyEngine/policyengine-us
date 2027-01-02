@@ -87,6 +87,20 @@ def enrolled_in_chip(person, year):
     return where(entered, enrolled, modeled)
 
 
+def switched_child(person, year, parameters):
+    """Honor explicit CHIP enrollment after Marketplace coverage at interview."""
+    if not has_input_for_period(person.simulation, "chip_enrolled", year):
+        return person.filled_array(False, dtype=bool)
+    return (
+        _entered(person, "chip_enrolled", year)
+        & person("chip_enrolled", year)
+        & person("has_marketplace_health_coverage_at_interview", year)
+        & (person("age", year) < parameters(year).gov.hhs.chip.child.max_age)
+        & person("is_chip_immigration_status_eligible", year)
+        & ~person("is_medicaid_eligible", year)
+    )
+
+
 class chip_enrolled(Variable):
     value_type = bool
     entity = Person
