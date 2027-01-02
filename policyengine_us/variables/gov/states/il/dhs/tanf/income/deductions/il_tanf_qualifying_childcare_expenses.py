@@ -7,14 +7,27 @@ class il_tanf_qualifying_childcare_expenses(Variable):
     label = "Child care expenses that qualify for the Illinois TANF care disregard"
     unit = USD
     definition_period = MONTH
+    # Keep a monthly entry in its own month even beside a yearly entry.
+    calculate_output = calculate_output_add
     reference = "https://www.dhs.state.il.us/page.aspx?item=15234"
     defined_for = StateCode.IL
     documentation = """
-    Enter all qualifying care by recipient for the grant. Applicants who
-    paid for the month of application in advance enter it for that month.
-    With a child under 13 and an older dependent, a positive entry identifies
-    who received care and replaces the family's childcare_expenses for the
-    grant that month. Zeroes alone leave the family bill unassigned.
+    Enter all qualifying care by recipient for each month or
+    for the year. A month without an entry has none. Applicants who paid for
+    the month of application in advance enter it for that month.
+    A positive entry identifies who received care. Each person's limit
+    applies at intake and for the grant. At application, the rest of the
+    family's bill still counts, up to the other persons' limits.
+    Zeroes alone leave the family bill unassigned.
+    An unassigned bill can use older dependents' remaining allowances.
+    Enter each recipient's charge in pre_subsidy_childcare_expenses to
+    distinguish a younger child's care from an older dependent's care.
+    Mark il_tanf_care_is_paid_directly
+    if the state pays that person's provider directly.
     Qualifying care also includes teens who meet the direct-payment
     exception and the legacy October 1988 exception.
     """
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month input from carrying into later months.
+        return 0

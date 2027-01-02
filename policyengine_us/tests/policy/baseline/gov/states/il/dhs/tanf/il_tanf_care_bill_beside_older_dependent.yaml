@@ -1,0 +1,262 @@
+# WAG 25-03-05 gives $797 for three and $631 for two. Under
+# 112.143(b)(1), ordinary care under 13 is paid to the provider.
+- name: Unassigned bill with a younger child and a teen on aid
+  period: 2026-10
+  input: &home
+    people: &people
+      parent: &parent
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 9600}
+      younger: &young
+        age: {2026: 5}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+      older: &teen
+        <<: *young
+        age: {2026: 14}
+    households:
+      home: &house {members: &three [parent, younger, older], state_code: {2026: IL}}
+    tax_units:
+      return: {members: *three}
+    spm_units:
+      unit: &unit
+        members: *three
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 1920}
+  output:
+    il_tanf: 757 # Unassigned bill: $797 - ($800 / 4 - $160)
+
+- name: Unassigned bill at the teen limit
+  period: 2026-10
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: 772 # $797 - ($800 / 4 - $175)
+
+- name: Unassigned bill above the teen limit
+  period: 2026-10
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2112}}
+  output:
+    il_tanf: 772 # $797 - ($800 / 4 - min($176, $175))
+
+- name: No care bill
+  period: 2026-10
+  input: &no_bill
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 0}}
+  output:
+    il_tanf: 597 # $797 - $800 / 4
+
+- name: The teen has a qualifying entry for the family bill
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: &recipient {<<: *teen, il_tanf_qualifying_childcare_expenses: 160}
+  output:
+    il_tanf: 757 # $797 - ($800 / 4 - $160)
+
+- name: The teen has annual care expenses alone
+  period: 2026-10
+  input:
+    <<: *no_bill
+    people:
+      <<: *people
+      older: {<<: *teen, care_expenses: {2026: 1920}}
+  output:
+    il_tanf: 757 # $797 - ($800 / 4 - $1920 / 12)
+
+- name: Unassigned bill with a dollar of grant before care
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: {2026: 38208}}
+  output:
+    il_tanf: 161 # $797 - ($3184 / 4 - $160)
+
+- name: Unassigned bill with zero grant before care
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: {2026: 38256}}
+  output:
+    il_tanf: 160 # $797 - ($3188 / 4 - $160)
+
+- name: Applicant retains the family budget
+  period: 2026-10
+  input:
+    <<: *home
+    spm_units:
+      unit: &applicant {<<: *unit, is_tanf_enrolled: false}
+  output:
+    il_tanf: 637 # $797 - ($800 - $160) / 4
+
+- name: Both dependents are at least 13
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      younger: &thirteen {<<: *young, age: {2026: 13}}
+  output:
+    il_tanf: 757 # $797 - ($200 - $160)
+
+- name: Only a teen
+  period: 2026-10
+  input: &pair
+    people: {parent: *parent, child: *teen}
+    households:
+      home: {<<: *house, members: &two [parent, child]}
+    tax_units:
+      return: {members: *two}
+    spm_units:
+      unit: {<<: *unit, members: *two}
+  output:
+    il_tanf: 591 # $631 - ($200 - $160)
+
+- name: Disability leaves the teen's care ambiguous
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *teen, is_disabled: {2026: true}}
+  output:
+    il_tanf: 757 # Retain $797 - ($200 - $160)
+
+- name: Inability to care for oneself leaves the teen's care ambiguous
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *teen, is_incapable_of_self_care: {2026: true}}
+  output:
+    il_tanf: 757 # Retain $797 - ($200 - $160)
+
+- name: Only a five-year-old
+  period: 2026-10
+  input:
+    <<: *pair
+    people: {parent: *parent, child: *young}
+  output:
+    il_tanf: 431 # $631 - $800 / 4
+
+- name: Age 12 does not identify who receives care
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      younger: &twelve {<<: *young, age: {2026: 12}}
+  output:
+    il_tanf: 757 # $797 - ($800 / 4 - $160)
+
+- name: Both children under 13
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: *twelve
+  output:
+    il_tanf: 597 # $797 - $800 / 4
+
+- name: Zeroes do not identify the recipient
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, il_tanf_qualifying_childcare_expenses: 0}
+      younger: {<<: *young, il_tanf_qualifying_childcare_expenses: 0}
+      older: {<<: *teen, il_tanf_qualifying_childcare_expenses: 0}
+  output:
+    il_tanf: 757 # Zero qualifying entries leave $797 - ($200 - $160)
+
+- name: June precedes the July 2010 amendment
+  period: 2010-06
+  input: &early
+    people:
+      parent:
+        age: {2010: 30}
+        immigration_status: {2010: CITIZEN}
+        is_tax_unit_head: {2010: true}
+        employment_income: {2010: 9600}
+      younger: &early_child
+        age: {2010: 5}
+        immigration_status: {2010: CITIZEN}
+        is_tax_unit_dependent: {2010: true}
+      older: {<<: *early_child, age: {2010: 14}}
+    households:
+      home: {members: *three, state_code: {2010: IL}}
+    tax_units:
+      return: {members: *three}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2010: 1920}}
+  output:
+    il_tanf_childcare_deduction: 160.0000 # min($1920 / 12, $175)
+
+- name: July 2010 leaves the recipient of an unassigned bill unknown
+  period: 2010-07
+  input: *early
+  output:
+    il_tanf_childcare_deduction: 160.0000 # min($1920 / 12, $175)
+
+- name: A teen entry affects only the second family
+  period: 2026-10
+  input: &group
+    people:
+      <<: *people
+      p2: *parent
+      y2: *young
+      t2: *recipient
+      p3: *parent
+      y3: *young
+      t3: *teen
+      p4: *parent
+      y4: *thirteen
+      t4: *teen
+    households:
+      a: *house
+      b: &b {<<: *house, members: &second [p2, y2, t2]}
+      c: &c {<<: *house, members: &third [p3, y3, t3]}
+      d: &d {<<: *house, members: &fourth [p4, y4, t4]}
+    tax_units:
+      a: {members: *three}
+      b: {members: *second}
+      c: {members: *third}
+      d: {members: *fourth}
+    spm_units:
+      a: *unit
+      b: &identified {<<: *unit, members: *second}
+      c: &intake {<<: *applicant, members: *third}
+      d: &teens {<<: *unit, members: *fourth}
+  output:
+    il_tanf: [757, 757, 637, 757] # $797 less $200 - $160 on aid or ($800 - $160) / 4 at intake
+
+- name: Reversing the families leaves each grant unchanged
+  period: 2026-10
+  input:
+    <<: *group
+    households: {a: *d, b: *c, c: *b, d: *house}
+    tax_units:
+      a: {members: *fourth}
+      b: {members: *third}
+      c: {members: *second}
+      d: {members: *three}
+    spm_units: {a: *teens, b: *intake, c: *identified, d: *unit}
+  output:
+    il_tanf: [757, 637, 757, 757] # $797 less $40, ($800 - $160) / 4, $40, $40

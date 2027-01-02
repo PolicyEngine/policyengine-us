@@ -1,0 +1,1185 @@
+# Family on aid, October 2026: wages of $9,600 / 12 = $800, of which
+# $800 / 4 = $200 counts. WAG 25-03-05 gives $797 for three.
+- name: The teen's own charge says whose care the bill is for
+  period: 2026-10
+  input: &home
+    people: &people
+      parent: &parent
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 9600}
+      younger: &young
+        age: {2026: 5}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+      older: &teen
+        <<: *young
+        age: {2026: 14}
+        pre_subsidy_childcare_expenses: {2026: 2100}
+    households:
+      home: &house {members: &three [parent, younger, older], state_code: {2026: IL}}
+    tax_units:
+      return: {members: *three}
+    spm_units:
+      unit: &unit
+        members: *three
+        is_tanf_enrolled: true
+        child_care_subsidies: {2026: 0}
+  output:
+    il_tanf: 772 # $797 - ($200 - $2100 / 12)
+
+- name: The younger child's own charge is paid directly
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: {<<: *young, pre_subsidy_childcare_expenses: {2026: 2100}}
+      older: &teen_without_charge {<<: *young, age: {2026: 14}}
+  output:
+    il_tanf: 597 # $797 - $200
+
+- name: Charges for both children count for the teen alone
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: {<<: *young, pre_subsidy_childcare_expenses: {2026: 1200}}
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 720}}
+  output:
+    il_tanf: 657 # $797 - ($200 - $720 / 12)
+
+- name: The teen's charge above the limit
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 2112}}
+  output:
+    il_tanf: 772 # $797 - ($200 - $175), one dollar of the $176 charge is over the limit
+
+- name: The parent's own charge names no child
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: {2026: 2100}}
+      younger: *young
+      older: *teen_without_charge
+  output:
+    il_tanf: 772 # No child named: $797 - ($200 - $2100 / 12)
+
+- name: A teen parent's charge can cover either dependent
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, is_parent: {2026: true}}
+      younger: {<<: *young, age: {2026: 1}}
+      older: {<<: *teen, age: {2026: 17}, is_parent: {2026: true}}
+  output:
+    il_tanf: 772 # Keep the unassigned allowance: $797 - ($200 - $175)
+
+- name: One family's charge leaves the other family's bill unassigned
+  period: 2026-10
+  input: &two_families
+    people:
+      <<: *people
+      other_parent: *parent
+      other_younger: *young
+      other_older: *teen_without_charge
+    households:
+      first: *house
+      second: &second_house {<<: *house, members: &others [other_parent, other_younger, other_older]}
+    tax_units:
+      first: {members: *three}
+      second: {members: *others}
+    spm_units:
+      first: &named {<<: *unit, childcare_expenses: {2026: 2100}}
+      second: &unnamed {<<: *unit, members: *others, childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: [772, 772] # Both get $797 - ($200 - $175)
+
+- name: The two families in the other order
+  period: 2026-10
+  input:
+    <<: *two_families
+    households: {first: *second_house, second: *house}
+    tax_units:
+      first: {members: *others}
+      second: {members: *three}
+    spm_units: {first: *unnamed, second: *named}
+  output:
+    il_tanf: [772, 772] # Both get $797 - ($200 - $175)
+
+# Applicants in March and April 2026. The payment level for two is 35% of
+# $21,150 / 12, $616.88, and MR 25.39 pays $617. The initial deduction is half
+# of $21,640 / 12 less $616.88, $284.79. A quarter of $908 is $227.
+- name: Prepaid care counts in the month of the entry
+  period: 2026-03
+  input: &applicant
+    people: &pair
+      parent: &worker {<<: *parent, employment_income: {2026: 10896}}
+      child: &child
+        <<: *young
+        age: {2026: 2}
+        il_tanf_qualifying_childcare_expenses: {2026-03: 175}
+    households:
+      home: &home_of_two {members: &two [parent, child], state_code: {2026: IL}}
+    tax_units:
+      return: {members: *two}
+    spm_units:
+      unit: &intake {members: *two, is_tanf_enrolled: false}
+  output:
+    il_tanf: 565 # $908 - $175 - $284.79 = $448.21. $617 - ($227 - $175)
+
+- name: The next month without an entry has no prepaid care
+  period: 2026-04
+  input: *applicant
+  output:
+    il_tanf_qualifying_childcare_expenses: [0, 0]
+    il_tanf: 0 # $908 - $284.79 = $623.21 > $616.88
+
+- name: An amount for the year covers every month
+  period: 2026-10
+  input:
+    <<: *applicant
+    people:
+      parent: *worker
+      child: {<<: *child, il_tanf_qualifying_childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: 579 # $2100 / 12 = $175. $631 - ($227 - $175)
+
+- name: Another family's entries for April don't reach the March applicant
+  period: 2026-04
+  input: &two_applicants
+    people:
+      <<: *pair
+      other_parent: *worker
+      other_child: {<<: *child, il_tanf_qualifying_childcare_expenses: {2026-01: 0, 2026-04: 175}}
+    households:
+      first: *home_of_two
+      second: &other_home {<<: *home_of_two, members: &other_two [other_parent, other_child]}
+    tax_units:
+      first: {members: *two}
+      second: {members: *other_two}
+    spm_units:
+      first: *intake
+      second: &other_intake {<<: *intake, members: *other_two}
+  output:
+    il_tanf: [0, 565] # $623.21 > $616.88. $617 - ($227 - $175)
+
+- name: The two applicants in the other order
+  period: 2026-04
+  input:
+    <<: *two_applicants
+    households: {first: *other_home, second: *home_of_two}
+    tax_units:
+      first: {members: *other_two}
+      second: {members: *two}
+    spm_units: {first: *other_intake, second: *intake}
+  output:
+    il_tanf: [565, 0] # $617 - ($227 - $175). $623.21 > $616.88
+
+# PM 08-01-02-d: direct payment covers the child under 13 first.
+- name: Direct payment covers all of the younger child's charge
+  period: 2026-10
+  input: &subsidized
+    <<: *home
+    people: &charged
+      parent: *parent
+      younger: {<<: *young, pre_subsidy_childcare_expenses: {2026: 3600}}
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 1200}}
+    spm_units:
+      unit: &paid {<<: *unit, child_care_subsidies: {2026: 3600}}
+  output:
+    il_tanf: 697 # $797 - ($200 - $1200 / 12)
+
+- name: Direct payment leaves $50 of the younger child's charge
+  period: 2026-10
+  input:
+    <<: *subsidized
+    spm_units:
+      unit: {<<: *unit, child_care_subsidies: {2026: 3000}}
+  output:
+    il_tanf: 697 # $150 remains, but only the teen's $100 reduces the $200.
+
+# 89 Ill. Adm. Code 112.143(b): cap each teen's monthly care at $175.
+- name: Direct payment leaves a teen charge one cent below the limit
+  period: 2026-10
+  input:
+    <<: *subsidized
+    people:
+      <<: *charged
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 2099.88}}
+  output:
+    il_tanf_childcare_deduction: 174.9900 # $2099.88 / 12
+
+- name: Direct payment leaves a teen charge at the limit
+  period: 2026-10
+  input:
+    <<: *subsidized
+    people: {<<: *charged, older: *teen}
+  output:
+    il_tanf_childcare_deduction: 175.0000 # $2100 / 12
+
+- name: Direct payment leaves a teen charge one cent above the limit
+  period: 2026-10
+  input:
+    <<: *subsidized
+    people:
+      <<: *charged
+      older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 2100.12}}
+  output:
+    il_tanf_childcare_deduction: 175.0000 # min($2100.12 / 12, $175)
+
+- name: Direct payment for one family leaves the other family's charges alone
+  period: 2026-10
+  input: &separate_bills
+    <<: *two_families
+    people:
+      <<: *charged
+      other_parent: *parent
+      other_younger: {<<: *young, pre_subsidy_childcare_expenses: {2026: 1200}}
+      other_older: {<<: *teen, pre_subsidy_childcare_expenses: {2026: 720}}
+    spm_units:
+      first: *paid
+      second: &unpaid {<<: *unit, members: *others}
+  output:
+    il_tanf: [697, 657] # $797 - $200 plus $1200 / 12 or $720 / 12
+
+- name: Direct payment for the second family leaves the first family's charges alone
+  period: 2026-10
+  input:
+    <<: *separate_bills
+    households: {first: *second_house, second: *house}
+    tax_units:
+      first: {members: *others}
+      second: {members: *three}
+    spm_units: {first: *unpaid, second: *paid}
+  output:
+    il_tanf: [657, 697] # $797 - $200 plus $720 / 12 or $1200 / 12
+
+# 112.143(b): one $350 charge uses one $175 allowance. WAG 25-03-02
+# and 25-03-05 give wage ceilings before care of $777 + $334 in
+# January, $777 + $362 in March and $797 + $342 in October 2026.
+- name: Recipient limit excludes the applicant earning $1400
+  period: 2026
+  input: &high
+    <<: *home
+    people: &high_people
+      parent: {<<: *parent, employment_income: 16800}
+      younger: &thirteen {<<: *young, age: 13, pre_subsidy_childcare_expenses: 4200}
+      older: &fifteen {<<: *young, age: 15}
+    spm_units:
+      unit: &applying {<<: *unit, is_tanf_enrolled: false}
+  output:
+    il_tanf: 0 # $1400 - $175 exceeds $1139
+    il_tanf_childcare_deduction: 2100.0000 # 12 x $175
+
+- name: Recipient limit applies to the grant at $1200
+  period: 2026
+  input: &low
+    <<: *high
+    people:
+      <<: *high_people
+      parent: &low_parent {<<: *parent, employment_income: 14400}
+  output:
+    il_tanf: 7884 # 9 x $777 + 3 x $797 - 12 x ($300 - $175)
+
+- name: Recipient limit with the higher earner first
+  period: 2026
+  input: &both_incomes
+    people:
+      <<: *high_people
+      other_parent: *low_parent
+      other_younger: *thirteen
+      other_older: *fifteen
+    households: &houses {first: *house, second: *second_house}
+    tax_units: &returns {first: {members: *three}, second: {members: *others}}
+    spm_units: &applications
+      first: *applying
+      second: &other_application {<<: *applying, members: *others}
+  output:
+    il_tanf: [0, 7884]
+
+- name: Recipient limit with the lower earner first
+  period: 2026
+  input:
+    <<: *both_incomes
+    households: &reverse_houses {first: *second_house, second: *house}
+    tax_units: &reverse_returns {first: {members: *others}, second: {members: *three}}
+    spm_units: &reverse_applications {first: *other_application, second: *applying}
+  output:
+    il_tanf: [7884, 0]
+
+- name: Recipient limit allows aid from March at $1300
+  period: 2026
+  input: &middle
+    <<: *high
+    people: &middle_people
+      <<: *high_people
+      parent: {<<: *parent, employment_income: 15600}
+  output:
+    il_tanf: 6330 # $1125 exceeds $1111 only. 7 x ($777 - $150) + 3 x ($797 - $150)
+
+- name: Recipient limit beside a second applicant at $1300
+  period: 2026
+  input: &middle_pair
+    <<: *both_incomes
+    people:
+      <<: *middle_people
+      other_parent: *low_parent
+      other_younger: *thirteen
+      other_older: *fifteen
+  output:
+    il_tanf: [6330, 7884]
+
+- name: Recipient limit with the $1300 applicant second
+  period: 2026
+  input:
+    <<: *middle_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: *reverse_applications
+  output:
+    il_tanf: [7884, 6330]
+
+- name: Recipient limit excludes the $1300 applicant in 2024
+  period: 2024
+  input: &earlier
+    people: &earlier_people
+      parent: &earlier_parent {age: 30, immigration_status: CITIZEN, is_tax_unit_head: true, employment_income: 15600}
+      younger: &earlier_child {age: 13, immigration_status: CITIZEN, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 4200}
+      older: &earlier_sibling {age: 15, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households: {home: &earlier_house {members: *three, state_code: IL}}
+    tax_units: {return: {members: *three}}
+    spm_units: {unit: &earlier_unit {members: *three, is_tanf_enrolled: false, child_care_subsidies: 0}}
+  output:
+    il_tanf: 0 # $1125 exceeds half the monthly poverty guideline ($25820 / 24)
+
+- name: Recipient limit beside a smaller charge in 2024
+  period: 2024
+  input: &earlier_pair
+    people:
+      <<: *earlier_people
+      other_parent: *earlier_parent
+      other_younger: {<<: *earlier_child, pre_subsidy_childcare_expenses: 1200}
+      other_older: *earlier_sibling
+    households: {first: *earlier_house, second: &earlier_other {<<: *earlier_house, members: *others}}
+    tax_units: *returns
+    spm_units: {first: *earlier_unit, second: &earlier_second {<<: *earlier_unit, members: *others}}
+  output:
+    il_tanf: [0, 0]
+    il_tanf_childcare_deduction: [2100.0000, 1200.0000]
+
+- name: Recipient limit after a smaller charge in 2024
+  period: 2024
+  input:
+    <<: *earlier_pair
+    households: {first: *earlier_other, second: *earlier_house}
+    tax_units: *reverse_returns
+    spm_units: {first: *earlier_second, second: *earlier_unit}
+  output:
+    il_tanf: [0, 0]
+    il_tanf_childcare_deduction: [1200.0000, 2100.0000]
+
+- name: Recipient limit with qualifying care and the same family bill
+  period: 2026
+  input:
+    <<: *middle
+    people:
+      <<: *middle_people
+      younger: {<<: *young, age: 13, il_tanf_qualifying_childcare_expenses: 4200}
+    spm_units:
+      unit: {<<: *applying, childcare_expenses: 4200}
+  output:
+    il_tanf: 6330 # Same ten eligible months as the individual charge
+
+# A family on aid has $200 countable pay before care.
+- name: Recipient limit for the only child sharing the bill
+  period: 2026
+  input: &sharing
+    <<: *home
+    people: &sharing_people
+      parent: *parent
+      younger: *young
+      older: {<<: *teen_without_charge, shares_childcare_bill: true}
+    spm_units:
+      unit: &shared {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2100}
+  output:
+    il_tanf: 9084 # $9384 - 12 x ($200 - $175)
+
+- name: Recipient limit leaves an unassigned bill alone
+  period: 2026
+  input: &no_share
+    <<: *sharing
+    people: {parent: *parent, younger: *young, older: *teen_without_charge}
+    spm_units:
+      unit: &unassigned {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 1920}
+  output:
+    il_tanf: 8904 # $9384 - 12 x ($200 - $1920 / 12)
+
+- name: Recipient limit leaves a younger child sharing the bill on direct payment
+  period: 2026
+  input:
+    <<: *sharing
+    people:
+      <<: *sharing_people
+      younger: {<<: *young, shares_childcare_bill: true}
+  output:
+    # PM 08-01-02-d: $2,100 / 24 = $87.50 for the teen. PM 10-01-02
+    # rounds the grant down each month: 9 x $664 + 3 x $684.
+    il_tanf: 8028
+
+- name: Recipient limit with a sharing entry only in the first family
+  period: 2026
+  input: &share_pair
+    people:
+      <<: *sharing_people
+      other_parent: *parent
+      other_younger: *young
+      other_older: *teen_without_charge
+    households: *houses
+    tax_units: *returns
+    spm_units:
+      first: *shared
+      second: &no_share_unit {<<: *unassigned, members: *others}
+  output:
+    il_tanf: [9084, 8904] # $9384 - 12 x ($200 less $175 or $160)
+
+- name: Recipient limit with a sharing entry only in the second family
+  period: 2026
+  input:
+    <<: *share_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *no_share_unit, second: *shared}
+  output:
+    il_tanf: [8904, 9084] # $9384 - 12 x ($200 less $160 or $175)
+
+- name: Recipient limit excludes direct payment from the grant
+  period: 2026
+  input: &direct
+    <<: *applicant
+    people: &direct_people
+      parent: *parent
+      child: &direct_child
+        <<: *teen_without_charge
+        pre_subsidy_childcare_expenses: 1200
+        il_tanf_care_is_paid_directly: true
+    spm_units:
+      unit: &one_child {<<: *intake, child_care_subsidies: 0}
+  output:
+    il_tanf: 5046 # 9 x $617 + 3 x $631 - 12 x $200
+    il_tanf_countable_earned_income_for_initial_eligibility: 5062.0000 # 12 x $700 - 2 x $265 - 7 x $285 - 3 x $271
+
+- name: Recipient limit one cent below $175
+  period: 2026-10
+  input: &below
+    <<: *home
+    people: &boundary
+      parent: *parent
+      younger: &billed {<<: *young, age: {2026: 13}, pre_subsidy_childcare_expenses: {2026: 2099.88}}
+      older: *teen_without_charge
+    spm_units: {unit: *applying}
+  output:
+    il_tanf_childcare_deduction: 174.9900 # $2099.88 / 12
+    il_tanf_countable_earned_income_for_initial_eligibility: 283.0100 # $800 - $174.99 - $342
+
+- name: Recipient limit exactly $175
+  period: 2026-10
+  input:
+    <<: *below
+    people:
+      <<: *boundary
+      younger: {<<: *billed, pre_subsidy_childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf_childcare_deduction: 175.0000
+    il_tanf_countable_earned_income_for_initial_eligibility: 283.0000
+
+- name: Recipient limit one cent above $175
+  period: 2026-10
+  input:
+    <<: *below
+    people:
+      <<: *boundary
+      younger: {<<: *billed, pre_subsidy_childcare_expenses: {2026: 2100.12}}
+  output:
+    il_tanf_childcare_deduction: 175.0000 # $2100.12 / 12 capped at $175
+    il_tanf_countable_earned_income_for_initial_eligibility: 283.0000
+
+- name: Recipient limit with no direct payment entry
+  period: 2026
+  input:
+    <<: *direct
+    people:
+      parent: *parent
+      child: &self_paid {<<: *teen_without_charge, pre_subsidy_childcare_expenses: 1200}
+  output:
+    il_tanf: 6246 # $5046 + 12 x $100
+
+- name: Recipient limit with direct payment in the first family
+  period: 2026
+  input: &direct_pair
+    people:
+      <<: *direct_people
+      other_parent: *parent
+      other_child: {<<: *self_paid, il_tanf_care_is_paid_directly: false}
+    households: {first: *home_of_two, second: *other_home}
+    tax_units: {first: {members: *two}, second: {members: *other_two}}
+    spm_units: {first: *one_child, second: &other_one {<<: *one_child, members: *other_two}}
+  output:
+    il_tanf: [5046, 6246]
+
+- name: Recipient limit with direct payment in the second family
+  period: 2026
+  input:
+    <<: *direct_pair
+    households: {first: *other_home, second: *home_of_two}
+    tax_units: {first: {members: *other_two}, second: {members: *two}}
+    spm_units: {first: *other_one, second: *one_child}
+  output:
+    il_tanf: [6246, 5046]
+
+- name: Recipient limit with shares beside an individual charge
+  period: 2026
+  input: &different_entries
+    <<: *share_pair
+    people:
+      <<: *sharing_people
+      other_parent: *parent
+      other_younger: *young
+      other_older: {<<: *teen_without_charge, pre_subsidy_childcare_expenses: 1200}
+    spm_units: {first: *shared, second: &individual {<<: *unit, members: *others}}
+  output:
+    il_tanf: [9084, 8184] # $6984 + 12 times $175 or $100
+
+- name: Recipient limit with shares after an individual charge
+  period: 2026
+  input:
+    <<: *different_entries
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *individual, second: *shared}
+  output:
+    il_tanf: [8184, 9084]
+
+- name: Recipient limit with qualifying care for one teen in 2024
+  period: 2024
+  input:
+    <<: *earlier
+    people:
+      <<: *earlier_people
+      younger: &qualifies {<<: *earlier_sibling, age: 13, il_tanf_qualifying_childcare_expenses: 4200}
+    spm_units: {unit: &total {<<: *earlier_unit, childcare_expenses: 4200}}
+  output:
+    il_tanf: 0 # $1300 - $175 exceeds $25820 / 24
+
+- name: Recipient limit beside two qualifying teens in 2024
+  period: 2024
+  input: &qualifying_pair
+    people:
+      parent: *earlier_parent
+      younger: *qualifies
+      older: *earlier_sibling
+      other_parent: *earlier_parent
+      other_younger: {<<: *qualifies, il_tanf_qualifying_childcare_expenses: 2100}
+      other_older: {<<: *earlier_sibling, il_tanf_qualifying_childcare_expenses: 2100}
+    households: {first: *earlier_house, second: *earlier_other}
+    tax_units: *returns
+    spm_units: {first: *total, second: &other_total {<<: *total, members: *others}}
+  output:
+    il_tanf: [0, 8784] # Both limits cover $325 of countable pay. 9 x $725 + 3 x $753
+
+- name: Recipient limit after two qualifying teens in 2024
+  period: 2024
+  input:
+    <<: *qualifying_pair
+    households: {first: *earlier_other, second: *earlier_house}
+    tax_units: *reverse_returns
+    spm_units: {first: *other_total, second: *total}
+  output:
+    il_tanf: [8784, 0]
+
+- name: Recipient limit beside two qualifying teens in 2026
+  period: 2026
+  input: *qualifying_pair
+  output:
+    il_tanf: [6330, 9384] # Ten months for one allowance, the full grant for two
+
+- name: Recipient limit after two qualifying teens in 2026
+  period: 2026
+  input:
+    <<: *qualifying_pair
+    households: {first: *earlier_other, second: *earlier_house}
+    tax_units: *reverse_returns
+    spm_units: {first: *other_total, second: *total}
+  output:
+    il_tanf: [9384, 6330]
+
+# 112.143(b). At intake the named care and the rest of the bill each
+# use the recipient's remaining limit. For three, the annual maximum
+# is 9 x $777 + 3 x $797 = $9,384. PM 10-01-02 rounds each grant down.
+- name: Remaining care after a teen's qualifying expense
+  period: 2026
+  input: &partial
+    <<: *home
+    people: &partial_people
+      parent: &partial_worker {<<: *parent, employment_income: {2026: 15600}}
+      younger: *young
+      older: &named_teen {<<: *teen_without_charge, il_tanf_qualifying_childcare_expenses: {2026: 1200}}
+    spm_units: {unit: &partial_unit {<<: *applying, childcare_expenses: {2026: 3120}}}
+  output:
+    il_tanf: 6684 # $1300 - $260 passes. $9384 - 12 x ($325 - $100)
+
+- name: Remaining care with prepaid care only in October
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *partial_worker
+      younger: &prepaid_two {<<: *young, age: 2, il_tanf_qualifying_childcare_expenses: {2026-10: 160}}
+      older: *young
+    spm_units: {unit: &prepaid_unit {<<: *applying, childcare_expenses: 3840}}
+  output:
+    il_tanf: 5644 # $9384 - 12 x $325 + $160 in October
+
+- name: Remaining care with annual and October entries in separate families
+  period: 2026
+  input: &partial_pair
+    people:
+      <<: *partial_people
+      other_parent: *partial_worker
+      other_younger: *prepaid_two
+      other_older: *young
+    households: *houses
+    tax_units: *returns
+    spm_units: {first: *partial_unit, second: &other_prepaid {<<: *prepaid_unit, members: *others}}
+  output:
+    il_tanf: [6684, 5644]
+
+- name: Remaining care with the October entry first
+  period: 2026
+  input:
+    <<: *partial_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_prepaid, second: *partial_unit}
+  output:
+    il_tanf: [5644, 6684]
+
+- name: Remaining care when the younger child has a separate charge
+  period: 2026
+  input: &separate_charge
+    <<: *home
+    people: &separate_people
+      parent: &earner {<<: *parent, employment_income: 15000}
+      younger: &young_charge {<<: *young, pre_subsidy_childcare_expenses: 1920}
+      older: *named_teen
+    spm_units: {unit: *applying}
+  output:
+    il_tanf: 6828 # $1250 - $160 - $100 passes. $9384 - 12 x ceil($312.50 - $100)
+
+- name: Remaining care beside a family reporting the same teen expense twice
+  period: 2026
+  input: &overlap_pair
+    <<: *partial_pair
+    people:
+      <<: *separate_people
+      other_parent: *earner
+      other_younger: *young
+      other_older: {<<: *named_teen, pre_subsidy_childcare_expenses: 1200}
+    spm_units: {first: *applying, second: *other_application}
+  output:
+    il_tanf: [6828, 0] # $1250 - $100 exceeds $1139 when both entries cover one bill
+
+- name: Remaining care with the overlapping entries first
+  period: 2026
+  input:
+    <<: *overlap_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: *reverse_applications
+  output:
+    il_tanf: [0, 6828]
+
+- name: Remaining care above the teen's charge at intake
+  period: 2026
+  input:
+    <<: *partial
+    people: &charged_teen_people
+      parent: *partial_worker
+      younger: *young
+      older: &hundred {<<: *teen, pre_subsidy_childcare_expenses: {2026: 1200}}
+  output:
+    il_tanf: 6684 # $260 at intake, only $100 for the grant
+
+- name: Remaining care for a second teen on aid
+  period: 2026
+  input: &two_teens
+    <<: *home
+    people:
+      parent: &enrolled_worker {<<: *parent, employment_income: {2026: 19200}}
+      younger: &uncharged {<<: *young, age: {2026: 13}}
+      older: &charged_fifteen {<<: *hundred, age: {2026: 15}}
+    spm_units: {unit: &both_teens {<<: *unit, childcare_expenses: {2026: 3600}}}
+  output:
+    il_tanf: 7884 # $9384 - 12 x ($400 - $100 - min($200, $175))
+
+- name: Remaining care beside a family with two teens
+  period: 2026
+  input: &charge_remainders
+    <<: *partial_pair
+    people:
+      <<: *charged_teen_people
+      other_parent: *enrolled_worker
+      other_younger: *uncharged
+      other_older: *charged_fifteen
+    spm_units: {first: *partial_unit, second: &other_teens {<<: *both_teens, members: *others}}
+  output:
+    il_tanf: [6684, 7884]
+
+- name: Remaining care with two teens first
+  period: 2026
+  input:
+    <<: *charge_remainders
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_teens, second: *partial_unit}
+  output:
+    il_tanf: [7884, 6684]
+
+- name: Remaining care with direct payment for the younger child
+  period: 2026
+  input: &young_direct
+    <<: *home
+    people: &marked_people
+      parent: *parent
+      younger: {<<: *young, il_tanf_care_is_paid_directly: true}
+      older: *teen_without_charge
+    spm_units: {unit: &marked_unit {<<: *applying, childcare_expenses: 1920}}
+  output:
+    il_tanf: 6984 # $9384 - 12 x $200. Only intake counts the $160.
+    il_tanf_countable_earned_income_for_initial_eligibility: 3452.0000 # 12 x $640 - 2 x $334 - 7 x $362 - 3 x $342
+
+- name: Remaining care beside an applicant without direct payment
+  period: 2026
+  input: &marked_pair
+    <<: *partial_pair
+    people:
+      <<: *marked_people
+      other_parent: *parent
+      other_younger: {<<: *young, il_tanf_care_is_paid_directly: false}
+      other_older: *teen_without_charge
+    spm_units: {first: *marked_unit, second: &other_marked {<<: *marked_unit, members: *others}}
+  output:
+    il_tanf: [6984, 7464] # Unassigned care leaves ($800 - $160) / 4
+
+- name: Remaining care with the unmarked applicant first
+  period: 2026
+  input:
+    <<: *marked_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_marked, second: *marked_unit}
+  output:
+    il_tanf: [7464, 6984]
+
+- name: Remaining care with a net bill shared by the teen alone
+  period: 2026
+  input:
+    <<: *sharing
+    spm_units: {unit: &net_unit {<<: *unit, childcare_expenses: 2100}}
+  output:
+    il_tanf: 9084 # $9384 - 12 x ($200 - $175)
+
+- name: Remaining care beside a net bill for the younger child
+  period: 2026
+  input: &net_pair
+    <<: *partial_pair
+    people:
+      <<: *sharing_people
+      other_parent: *parent
+      other_younger: {<<: *young, shares_childcare_bill: true}
+      other_older: *teen_without_charge
+    spm_units: {first: *net_unit, second: &other_net {<<: *net_unit, members: *others}}
+  output:
+    il_tanf: [9084, 6984]
+
+- name: Remaining care with the younger child's net bill first
+  period: 2026
+  input:
+    <<: *net_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_net, second: *net_unit}
+  output:
+    il_tanf: [6984, 9084]
+
+- name: Remaining care at the October intake limit
+  period: 2026-10
+  input: &at_ceiling
+    <<: *partial
+    people: &ceiling_people
+      <<: *partial_people
+      parent: &at_parent {<<: *parent, employment_income: {2026: 16776}}
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: 796.0000 # $1398 - $260 - $342
+    il_tanf: 547 # floor($797 - $1398 / 4 + $100)
+
+- name: Remaining care one dollar above the October intake limit
+  period: 2026-10
+  input:
+    <<: *partial
+    people:
+      <<: *partial_people
+      parent: &over_parent {<<: *parent, employment_income: {2026: 16788}}
+  output:
+    il_tanf: 0 # $1399 - $260 - $342 = $797
+
+- name: Remaining care at and above the October limit in separate families
+  period: 2026-10
+  input: &ceiling_pair
+    <<: *partial_pair
+    people:
+      <<: *ceiling_people
+      other_parent: *over_parent
+      other_younger: *young
+      other_older: *named_teen
+    spm_units: {first: *partial_unit, second: &other_limit {<<: *partial_unit, members: *others}}
+  output:
+    il_tanf: [547, 0]
+
+- name: Remaining care with the applicant over the October limit first
+  period: 2026-10
+  input:
+    <<: *ceiling_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_limit, second: *partial_unit}
+  output:
+    il_tanf: [0, 547]
+
+- name: Remaining care one cent either side of the October intake limit
+  period: 2026-10
+  input:
+    <<: *ceiling_pair
+    people:
+      <<: *ceiling_people
+      other_parent: *at_parent
+      other_younger: *young
+      other_older: *named_teen
+    # WAG 10-02-04 drops paycheck cents in October. Vary care by a cent.
+    spm_units:
+      first: {<<: *partial_unit, childcare_expenses: {2026: 3120.12}}
+      second: {<<: *other_limit, childcare_expenses: {2026: 3119.88}}
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: [795.9900, 796.0100]
+    il_tanf: [547, 0] # $795.99 and $796.01 after deductions
+
+- name: Remaining care one cent below the second teen's limit
+  period: 2026-10
+  input:
+    <<: *two_teens
+    spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3299.88}}}
+  output:
+    il_tanf_childcare_deduction: 274.9900 # $100 + $174.99
+
+- name: Remaining care at the second teen's limit
+  period: 2026-10
+  input:
+    <<: *two_teens
+    spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3300}}}
+  output:
+    il_tanf_childcare_deduction: 275.0000
+
+- name: Remaining care one cent above the second teen's limit
+  period: 2026-10
+  input:
+    <<: *two_teens
+    spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3300.12}}}
+  output:
+    il_tanf_childcare_deduction: 275.0000 # $100 + min($175.01, $175)
+
+# WAG 25-03-05 and PM 10-01-02: 9 x $777 + 3 x $797 = $9,384
+# for three. Under PM 08-01-02-d only the teen's share reduces pay.
+- name: Named care for both ages at the teen limit
+  period: 2026
+  input: &mixed_shares
+    <<: *sharing
+    people: &mixed_members
+      <<: *sharing_people
+      younger: &sharing_child {<<: *young, shares_childcare_bill: true}
+    spm_units:
+      unit: &full_bill {<<: *shared, spm_unit_pre_subsidy_childcare_expenses: 4200}
+  output:
+    il_tanf: 9084 # $9,384 - 12 x ($800 / 4 - $350 / 2)
+
+- name: Named care for the five-year-old alone
+  period: 2026
+  input: &young_share
+    <<: *mixed_shares
+    people: {<<: *mixed_members, older: *teen_without_charge}
+  output:
+    il_tanf: 6984 # $9,384 - 12 x $200, all care paid directly
+
+- name: Named care for both ages beside a younger child alone
+  period: 2026
+  input: &mixed_pair
+    people:
+      <<: *mixed_members
+      other_parent: *parent
+      other_younger: *sharing_child
+      other_older: *teen_without_charge
+    households: *houses
+    tax_units: *returns
+    spm_units: {first: *full_bill, second: &second_full {<<: *full_bill, members: *others}}
+  output:
+    il_tanf: [9084, 6984]
+
+- name: Named care for a younger child alone beside both ages
+  period: 2026
+  input:
+    <<: *mixed_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *second_full, second: *full_bill}
+  output:
+    il_tanf: [6984, 9084]
+
+- name: Named care for a one-year-old cannot borrow the teen's intake limit
+  period: 2026
+  input:
+    <<: *young_share
+    people:
+      parent: {<<: *parent, employment_income: 16800}
+      younger: {<<: *sharing_child, age: 1}
+      older: *teen_without_charge
+    spm_units: {unit: {<<: *full_bill, is_tanf_enrolled: false}}
+  output:
+    il_tanf: 0 # $1,400 - $200 - at most $362 exceeds even $797
+
+- name: Named care shares one cent below and above the limit at ages twelve and thirteen
+  period: 2026-10
+  input:
+    <<: *mixed_pair
+    people:
+      parent: *parent
+      younger: {<<: *young, shares_childcare_bill: {2026: true}, age: {2026: 12}}
+      older: {<<: *young, shares_childcare_bill: {2026: true}, age: {2026: 13}}
+      other_parent: *parent
+      other_younger: {<<: *young, shares_childcare_bill: {2026: true}}
+      other_older: {<<: *teen_without_charge, shares_childcare_bill: {2026: true}}
+    spm_units:
+      first: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2026: 4199.76}}
+      second: {<<: *unit, members: *others, spm_unit_pre_subsidy_childcare_expenses: {2026: 4200.24}}
+  output:
+    il_tanf_childcare_deduction: [174.9900, 175.0000] # min($175, annual / 24)
+
+- name: Named care at zero leaves the balance for the second teen
+  period: 2026
+  input: &free_four
+    people: &four_people
+      parent: {<<: *parent, employment_income: 19200}
+      younger: &free_child {<<: *young, age: 4, pre_subsidy_childcare_expenses: 0}
+      older: {<<: *teen, pre_subsidy_childcare_expenses: 1200}
+      oldest: {<<: *young, age: 16}
+    households:
+      home: &four_house {<<: *house, members: &four [parent, younger, older, oldest]}
+    tax_units: {return: {members: *four}}
+    spm_units:
+      unit: &four_unit {<<: *unit, members: *four, childcare_expenses: 3000}
+  output:
+    # WAG 25-03-05: 9 x $938 + 3 x $963 - 12 x ($400 - $100 - $150).
+    il_tanf: 9531
+
+- name: Named care at zero leaves the whole bill for the teen
+  period: 2026
+  input:
+    <<: *no_share
+    people: {parent: *parent, younger: *free_child, older: *teen_without_charge}
+    spm_units: {unit: &free_unit {<<: *unit, childcare_expenses: 1800}}
+  output:
+    il_tanf: 8784 # $9,384 - 12 x ($200 - $150)
+
+- name: Named care at zero with two teens beside one teen
+  period: 2026
+  input: &free_pair
+    people:
+      <<: *four_people
+      other_parent: *parent
+      other_younger: *free_child
+      other_older: *teen_without_charge
+    households: {first: *four_house, second: *second_house}
+    tax_units: {first: {members: *four}, second: {members: *others}}
+    spm_units: {first: *four_unit, second: &other_free {<<: *free_unit, members: *others}}
+  output:
+    il_tanf: [9531, 8784]
+
+- name: Named care at zero with one teen beside two teens
+  period: 2026
+  input:
+    <<: *free_pair
+    households: {first: *second_house, second: *four_house}
+    tax_units: {first: {members: *others}, second: {members: *four}}
+    spm_units: {first: *other_free, second: *four_unit}
+  output:
+    il_tanf: [8784, 9531]
+
+- name: Named care for a dependent parent whose linked baby has free care
+  period: 2026
+  input: &teen_parent_home
+    <<: *home
+    people: &linked_people
+      parent: {<<: *parent, age: 45, person_id: 1, employment_income: 10560}
+      younger: {<<: *free_child, age: 1, person_id: 2, parent_1_id: 3}
+      older: {<<: *teen, age: 17, person_id: 3, parent_1_id: 1, pre_subsidy_childcare_expenses: 2016}
+  output:
+    il_tanf: 8760 # $9,384 - 12 x ($880 / 4 - $168)
+
+- name: Named care for a dependent parent with free care and no links
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 45, employment_income: 10560}
+      younger: {<<: *free_child, age: 1}
+      older: {<<: *teen, age: 17, is_parent: true, pre_subsidy_childcare_expenses: 2016}
+  output:
+    il_tanf: 8760 # Same $168 monthly charge for the parent
+
+- name: Named care beside an applicant spouse without incapacity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &applicant_worker {<<: *parent, employment_income: 16560}
+      younger: &charged_child {<<: *young, pre_subsidy_childcare_expenses: 2100}
+      older: &spouse {age: 35, immigration_status: CITIZEN, is_tax_unit_spouse: true, care_expenses: 1200}
+    spm_units: {unit: *applying}
+  output:
+    # 112.143(b)(1): only the child's $175 counts. $1,380 - $175 - $362 > $797.
+    il_tanf: 0
+
+- name: Named care for a dependent parent beside an applicant spouse
+  period: 2026
+  input: &adult_pair
+    people:
+      <<: *linked_people
+      other_parent: {<<: *applicant_worker, person_id: 4}
+      other_younger: {<<: *charged_child, person_id: 5}
+      other_older: {<<: *spouse, person_id: 6}
+    households: *houses
+    tax_units: *returns
+    spm_units: {first: *unit, second: *other_application}
+  output:
+    il_tanf: [8760, 0]
+
+- name: Named care beside an applicant spouse then a dependent parent
+  period: 2026
+  input:
+    <<: *adult_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_application, second: *unit}
+  output:
+    il_tanf: [0, 8760]
+
+- name: Named care net of an entered subsidy before the program list begins
+  period: 2014
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, is_tax_unit_head: true, employment_income: 10560}
+      child: {age: 14, immigration_status: CITIZEN, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1800}
+    households: {home: {members: *two, state_code: IL}}
+    tax_units: {return: {members: *two}}
+    spm_units: {unit: {members: *two, is_tanf_enrolled: true, child_care_subsidies: 480}}
+  output:
+    # SSA POMS SI CHI00830.403, Group II: 12 x ($307 - ($880 / 4 - ($150 - $40))).
+    il_tanf: 2364
+
+- name: Explicit shares preserve the second teen's matching share
+  period: 2026
+  input: &matched_bill
+    <<: *free_four
+    people: &matched_people
+      parent: {<<: *parent, age: 35, employment_income: 19200}
+      younger: {<<: *young, age: 4, shares_childcare_bill: false}
+      older: &first_sharer {<<: *teen, shares_childcare_bill: true, pre_subsidy_childcare_expenses: 1800}
+      oldest: {<<: *young, age: 16, shares_childcare_bill: true}
+    spm_units:
+      unit: &split_bill {<<: *unit, members: *four, spm_unit_pre_subsidy_childcare_expenses: 3600}
+  output:
+    # WAG 25-03-05 and PM 08-01-02-d. Each $150 share is below $175.
+    il_tanf: 10131 # 9 x $938 + 3 x $963 - 12 x ($400 - $300)
+
+- name: Explicit shares with a charge one annual cent below the split
+  period: 2026
+  input:
+    <<: *matched_bill
+    people:
+      <<: *matched_people
+      older: {<<: *first_sharer, pre_subsidy_childcare_expenses: 1799.99}
+  output:
+    il_tanf_childcare_deduction: 1799.9900 # Only the entered charge is certain.
+
+- name: Explicit shares with a charge one annual cent above the split
+  period: 2026
+  input:
+    <<: *matched_bill
+    people:
+      <<: *matched_people
+      older: {<<: *first_sharer, pre_subsidy_childcare_expenses: 1800.01}
+  output:
+    il_tanf_childcare_deduction: 1800.0100
+
+- name: Explicit shares for a teen parent alone with a net bill
+  period: 2026
+  input: &sole_home
+    <<: *home
+    people: &sole_people
+      parent: &worker45 {<<: *parent, age: 45, person_id: 1, employment_income: 11520}
+      younger: &baby1 {<<: *young, age: 1, person_id: 2, parent_1_id: 3}
+      older: &sole_teen {<<: *young, age: 17, person_id: 3, parent_1_id: 1, shares_childcare_bill: true}
+    spm_units:
+      unit: &sole_bill {members: *three, is_tanf_enrolled: true, childcare_expenses: 1800}
+  output:
+    il_tanf: 8304 # $9,384 - 12 x ($960 / 4 - $150)
+
+- name: Explicit shares for a teen parent with the baby excluded
+  period: 2026
+  input:
+    <<: *sole_home
+    people:
+      <<: *sole_people
+      younger: {<<: *baby1, shares_childcare_bill: false}
+  output:
+    il_tanf: 8304
+
+- name: Explicit shares for a teen parent with equal gross and net bills
+  period: 2026
+  input:
+    <<: *sole_home
+    spm_units:
+      unit: {<<: *sole_bill, spm_unit_pre_subsidy_childcare_expenses: 1800, child_care_subsidies: 0}
+  output:
+    il_tanf: 8304
+
+- name: Explicit shares beside another family with a matching charge
+  period: 2026
+  input:
+    <<: *free_pair
+    people:
+      <<: *matched_people
+      other_parent: *worker45
+      other_younger: *baby1
+      other_older: *sole_teen
+    spm_units:
+      first: {<<: *split_bill, childcare_expenses: 3600}
+      second: {<<: *sole_bill, members: *others}
+  output:
+    il_tanf: [10131, 8304]
