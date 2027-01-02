@@ -1,0 +1,341 @@
+- name: Alameda GA counts spouses living together as one case with or without a residence
+  period: 2026-01
+  input:
+    people:
+      a: {age: 45}
+      b: {age: 44}
+      c: {age: 45}
+      d: {age: 44}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: CA, in_ala: true, is_homeless: true}
+      second: {members: [c, d], state_code: CA, in_ala: true}
+  output:
+    # GA 9-5-0.111 and 9-4-3.1 give one couple grant less zero income.
+    ca_ala_general_assistance: [548.0000, 548.0000]
+
+- name: Oregon takes a spouse's farm loss off the other's wages without a residence
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: 70, employment_income: 6_000, ssi: 0}
+      farmer: {age: 70, farm_operations_income: -2_400, ssi: 0}
+    marital_units:
+      couple: {members: [earner, farmer]}
+    households:
+      home: {members: [earner, farmer], state_code: OR, is_homeless: true}
+  output:
+    # The financial group shares the loss (OAR 461-150-0095(2)): ($6,000 - $2,400) / 12.
+    or_ssp_countable_income: [300, 0]
+
+- name: Wyoming POWER pools both spouses' earnings allowances without a residence
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35, employment_income: 14400}
+      b: {age: 32}
+      child1: {age: 10}
+      child2: {age: 7}
+      c: {age: 35, employment_income: 14400}
+      d: {age: 32}
+      child3: {age: 10}
+      child4: {age: 7}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      one: {members: [child1]}
+      two: {members: [child2]}
+      three: {members: [child3]}
+      four: {members: [child4]}
+    tax_units:
+      first: {members: [a, b, child1, child2]}
+      second: {members: [c, d, child3, child4]}
+    spm_units:
+      first: {members: [a, b, child1, child2]}
+      second: {members: [c, d, child3, child4]}
+    households:
+      first: {members: [a, b, child1, child2], state_code: WY, is_homeless: true}
+      second: {members: [c, d, child3, child4], state_code: WY}
+  output:
+    # W.S. 42-2-103(e)(iv) and POWER 1101 give 902 - (14400/12 - 2 x 600).
+    wy_power: [902.0000, 902.0000]
+
+- name: CalWORKs excludes the named parent's spouse from other adults
+  period: 2026
+  input:
+    people:
+      a: {age: 30, person_id: 11}
+      b: {age: 35, person_id: 12}
+      child1: {age: 6, person_id: 13, parent_1_id: 11}
+      c: {age: 30, person_id: 21}
+      d: {age: 35, person_id: 22}
+      child2: {age: 6, person_id: 23, parent_1_id: 21}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      one: {members: [child1]}
+      two: {members: [child2]}
+    tax_units:
+      first: {members: [a, b, child1]}
+      second: {members: [c, d, child2]}
+    spm_units:
+      first: {members: [a, b, child1]}
+      second: {members: [c, d, child2]}
+    households:
+      first: {members: [a, b, child1], state_code: CA, is_homeless: true}
+      second: {members: [c, d, child2], state_code: CA}
+  output:
+    ca_tanf_has_other_adult: [false, false]
+
+- name: Mississippi TANF counts the stepparent's surplus in both families
+  period: 2026-01
+  input:
+    people:
+      a: {age: 30, person_id: 11}
+      b: {age: 35, person_id: 12, employment_income_before_lsr: 5160}
+      child1: {age: 6, person_id: 13, parent_1_id: 11, parent_2_id: 1010}
+      c: {age: 30, person_id: 21}
+      d: {age: 35, person_id: 22, employment_income_before_lsr: 5160}
+      child2: {age: 6, person_id: 23, parent_1_id: 21, parent_2_id: 1020}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      one: {members: [child1]}
+      two: {members: [child2]}
+    tax_units:
+      first: {members: [a, b, child1]}
+      second: {members: [c, d, child2]}
+    spm_units:
+      first: {members: [a, b, child1]}
+      second: {members: [c, d, child2]}
+    households:
+      first: {members: [a, b, child1], state_code: MS, is_homeless: true}
+      second: {members: [c, d, child2], state_code: MS}
+  output:
+    # Mississippi TANF Manual pp. 474-476. Only the stepparent has 5160/12 - 429.
+    ms_tanf_stepparent_income: [0.0000, 1.0000, 0.0000, 0.0000, 1.0000, 0.0000]
+
+- name: Iowa child care includes a separately filing spouse's wages
+  period: 2025-01
+  input:
+    people:
+      a: {age: 30, person_id: 11, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      b: {age: 35, person_id: 12, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, person_id: 13, parent_1_id: 11, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 12000, ia_cca_provider_type: LICENSED_CENTER}
+      c: {age: 30, person_id: 21, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      d: {age: 35, person_id: 22, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 4, person_id: 23, parent_1_id: 21, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 12000, ia_cca_provider_type: LICENSED_CENTER}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      one: {members: [child1]}
+      two: {members: [child2]}
+    tax_units:
+      parent1: {members: [a, child1]}
+      spouse1: {members: [b]}
+      parent2: {members: [c, child2]}
+      spouse2: {members: [d]}
+    spm_units:
+      first: {members: [a, b, child1]}
+      second: {members: [c, d, child2]}
+    households:
+      first: {members: [a, b, child1], state_code: IA, is_homeless: true}
+      second: {members: [c, d, child2], state_code: IA}
+  output:
+    # IAC 441-170.2(1)e includes both wages. $48,000 exceeds 160% of $26,650.
+    ia_cca: [0.0000, 0.0000]
+
+- name: Alaska child care counts a separately filing spouse in each family
+  period: 2025-01
+  input:
+    people:
+      a: {age: 30, person_id: 11, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      b: {age: 35, person_id: 12, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, person_id: 13, parent_1_id: 11, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 12000}
+      c: {age: 30, person_id: 21, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      d: {age: 35, person_id: 22, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 4, person_id: 23, parent_1_id: 21, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 12000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      one: {members: [child1]}
+      two: {members: [child2]}
+    tax_units:
+      parent1: {members: [a, child1]}
+      spouse1: {members: [b]}
+      parent2: {members: [c, child2]}
+      spouse2: {members: [d]}
+    spm_units:
+      first: {members: [a, b, child1]}
+      second: {members: [c, d, child2]}
+    households:
+      first: {members: [a, b, child1], state_code: AK, is_homeless: true}
+      second: {members: [c, d, child2], state_code: AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true, true, true]
+
+- name: Wisconsin spouses sharing a household live together on all four separate returns
+  period: 2026
+  input:
+    people:
+      a: {age: 45}
+      b: {age: 44}
+      c: {age: 45}
+      d: {age: 44}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      one: {members: [a], filing_status: SEPARATE}
+      two: {members: [b], filing_status: SEPARATE}
+      three: {members: [c], filing_status: SEPARATE}
+      four: {members: [d], filing_status: SEPARATE}
+    households:
+      first: {members: [a, b], state_code: WI, is_homeless: true}
+      second: {members: [c, d], state_code: WI}
+  output:
+    wi_unemployment_lived_with_spouse: [true, true, true, true]
+
+- name: New York homeless spouses on SSI live alone, and with an ineligible spouse they live with others
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70}
+      c: {age: 70}
+      d: {age: 45}
+      e: {age: 70}
+      f: {age: 70}
+      g: {age: 70}
+      h: {age: 45}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: NY, is_homeless: true}
+      second: {members: [c, d], state_code: NY, is_homeless: true}
+      third: {members: [e, f], state_code: NY}
+      fourth: {members: [g, h], state_code: NY}
+  output:
+    # 18 NYCRR 398-4.5(a)(1)(x) and (b)(5). An eligible couple must "live together
+    # in the same residence" (398-2.1(l)), so homeless spouses get the individual
+    # rate of $87 each. A housed couple shares $104.
+    ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
+    ny_ssp: [87, 87, 23, 0, 52, 52, 23, 0]
+
+- name: New Jersey pays the ineligible-spouse rate with or without a residence
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70}
+      c: {age: 70}
+      d: {age: 45}
+      e: {age: 70}
+      f: {age: 70}
+      g: {age: 70}
+      h: {age: 45}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: NJ, is_homeless: true}
+      second: {members: [c, d], state_code: NJ, is_homeless: true}
+      third: {members: [e, f], state_code: NJ}
+      fourth: {members: [g, h], state_code: NJ}
+  output:
+    # POMS SI 01415.058 J.1, code C, for the second and fourth couples. The first
+    # two are individuals in code B, and the third couple shares $25.36.
+    ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
+    nj_ssp: [31.25, 31.25, 152.99, 0, 12.68, 12.68, 152.99, 0]
+
+- name: New Hampshire keeps homeless spouses in one assistance group
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70}
+      c: {age: 70}
+      d: {age: 45}
+      e: {age: 70}
+      f: {age: 70}
+      g: {age: 70}
+      h: {age: 45}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: NH, is_homeless: true}
+      second: {members: [c, d], state_code: NH, is_homeless: true}
+      third: {members: [e, f], state_code: NH}
+      fourth: {members: [g, h], state_code: NH}
+  output:
+    # He-W 601.01(s) and 601.05(t). The group of two needs $1,492. Homeless on SSI:
+    # 2 x $994 - $20 is above it. One on SSI: $1,492 - ($994 - $20) = $518.
+    # Housed on SSI: $1,492 - ($1,491 - $20) = $21.
+    ssi: [994, 994, 994, 0, 745.50, 745.50, 994, 0]
+    nh_ssp: [0, 0, 518, 0, 10.50, 10.50, 518, 0]
+
+- name: Missouri pools the savings of homeless spouses when nobody enters marital units
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 45, is_blind: true, ssi_countable_resources: 9_000.23, mo_ssp_living_arrangement: SAB}
+      spouse: {age: 45, ssi_countable_resources: 3_137.33}
+      relative: {age: 40, ssi_countable_resources: 50_000, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [claimant, spouse, relative]}
+    households:
+      group: {members: [claimant, spouse, relative], state_code: MO, is_homeless: true}
+  output:
+    # RSMo 208.010 counts the spouses' property together. $9,000.23 + $3,137.33
+    # is one cent above the couple limit of $12,137.55. The relative stays out.
+    mo_ssp_resource_eligible: [false, true, true]

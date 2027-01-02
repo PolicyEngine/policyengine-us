@@ -6,6 +6,7 @@ values:
     - receives_snap # Reported SNAP receipt, for households the model gives a $0 allotment.
     - tanf # Temporary Assistance to Needy Families. Currently only available in CA and IL.
     - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
+    - reported_snap_or_tanf_before_december # Reported SNAP or TANF receipt that ended before December, which the yearly read of the two flags misses.
     - ca_calworks_receives_aid_with_take_up # Counts CalWORKs grants withheld under $10.
     - ne_adc_has_unissued_grant # Counts Nebraska ADC grants withheld under $10.
     - az_tanf_withheld_aid # Counts Arizona grants withheld under $10.

@@ -1539,3 +1539,144 @@
       family: {members: [parent, adult], state_code: SC}
   output:
     meets_tanf_non_cash_gross_income_test: [true, false]
+
+# Ohio Adm. Code 5101:4-2-02(B)(1): from October 1, 2024 the gross income limit is 200
+# percent of the poverty guideline with or without an elderly or disabled member.
+# Until then a household without one needed 130 percent, $1,579.50 for one person in
+# September 2024 (2023 guideline, $14,580).
+# Ohio's table for October 2024 gives $2,510 for one person, $3,407 for two, and $8,787
+# for eight plus $897 for each more, so $10,581 for ten. 200 percent is $3,406.67 for
+# two and $10,580 for ten.
+# https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+- name: Ohio, one person without a disability, $2,000 a month, September 2024
+  period: 2024-09
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, one person without a disability, $2,000 a month, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person at the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_510
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person $1 over the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_511
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, two people at the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_407
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, two people $1 over the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_408
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, ten people at the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 10
+    snap_gross_test_income: 10_581
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, ten people $1 over the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 10
+    snap_gross_test_income: 10_582
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, one person with a disability, $2,000 a month, September 2024
+  period: 2024-09
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: 1
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person with a disability, at the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_510
+    has_snap_elderly_disabled_member: 1
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person with a disability, $1 over the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_511
+    has_snap_elderly_disabled_member: 1
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+# Ohio's table for October 2026 gives $3,607 for two people. 200 percent is $3,606.67.
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2026/FACT_112_October_1_2026_Mass_Change.pdf#page=3
+- name: Ohio, two people at the printed limit, October 2026
+  period: 2026-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_607
+    has_snap_elderly_disabled_member: 0
+    state_code: {2026: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, two people $1 over the printed limit, October 2026
+  period: 2026-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_608
+    has_snap_elderly_disabled_member: 0
+    state_code: {2026: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0

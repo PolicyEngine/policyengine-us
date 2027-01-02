@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_benefit_year_start,
+)
 
 
 class ia_ui_dependent_allowance(Variable):
@@ -19,10 +22,14 @@ class ia_ui_dependent_allowance(Variable):
     reference = ("https://www.legis.iowa.gov/docs/code/2026/96.3.pdf",)
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ia.iwd.unemployment_insurance.wba
         high = person("ia_ui_high_quarter_wages", period)
         wba = person("ia_ui_weekly_benefit_amount", period)
-        zero_dependent_wba = clip(
-            np.floor(high / p.divisor.zero), p.minimum.zero, p.maximum.zero
-        )
-        return max_(wba - zero_dependent_wba, 0)
+
+        def allowance(tree):
+            p = tree.gov.states.ia.iwd.unemployment_insurance.wba
+            zero_dependent_wba = clip(
+                np.floor(high / p.divisor.zero), p.minimum.zero, p.maximum.zero
+            )
+            return max_(wba - zero_dependent_wba, 0)
+
+        return read_at_benefit_year_start(person, period, parameters, allowance)

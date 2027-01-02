@@ -24,9 +24,10 @@ class hi_tanf_independent_minor_parent(Variable):
         "default, there must be no other adult relative at home except a spouse. "
         "With no adult, known parent or answer for the oldest minor, that minor stands for "
         "the parent when another child is at least 12 years younger. The 20% cut "
-        "looks at each adult. When somebody in the grant is entered as "
-        "is_household_head, no other minor is an adult. Without that entry each "
-        "minor parent is."
+        "looks at each adult. A minor counts as an adult only as head of "
+        "household. If no head is entered and the grant has only minor "
+        "parents and their children, the cut applies only if a parent must "
+        "work and is out of school."
     )
 
     def formula(person, period, parameters):

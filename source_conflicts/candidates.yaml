@@ -29345,6 +29345,168 @@ candidates:
     entry takes precedence. Without a mark each child's payment offsets only that child's itemized bill, including
     for poverty expenses. On a single unit bill a payment for reported free care stays separate unless the child's
     marked program includes a preschooler and everyone with a positive share of that bill.
+- id: us-vt:ccfap-income-schedule-large-families-and-rounding
+  program: child-care-assistance
+  years:
+    from: 2022
+    type: calendar
+  question: Do the CCFAP income limit and the income level without a co-payment follow the family's own poverty guideline
+    where the department's printed schedule is lower, as for a family of 7 or more?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 575 percent of the current poverty guidelines, adjusted
+      for family size, shall be eligible, and those at or below 175 percent shall not have a co-payment.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels. The schedule stops at a column
+      for 6 or more and prints whole dollars, some of them below the exact percentage.
+  example: In June 2026 a family of eight with $300,000 a year ($25,000 a month) is under 575 percent of its guideline
+    ($320,390) and above the last row for 6 or more ($21,256 a month). It is eligible under the statute and ineligible
+    under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/eligibility/vt_ccfap_income_eligible.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_family_share.py
+    prs: []
+  state: unreviewed
+  note: The model admits income up to the higher of the two levels and charges no share up to the higher of the two at 175
+    percent. The statute leaves the other shares to the Commissioner, so they follow the printed column. No document
+    says how the department treats a family of 7 or more between the two levels. For a family of 5 at 300 percent the
+    printable copy of the March 22, 2026 schedule shows $9,607, and the web page shows $9,670, the exact amount.
+- id: us-vt:ccfap-income-schedule-effective-date
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Do CCFAP's income limit and family share move to a year's poverty guidelines when HHS issues them in January or
+    when the department's schedule for that year takes effect?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  - kind: guidance
+    citation: HHS, Annual Update of the HHS Poverty Guidelines, January 15, 2026
+    url: https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm
+  readings:
+    statute: Eligibility runs up to 575 percent of current federal poverty guidelines, and the 2026 guidelines took effect
+      on January 13, 2026.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels, and the schedule with the 2026
+      guidelines took effect on March 22, 2026. The federal notice gives January 13 "unless an office administering a program
+      using the guidelines specifies a different effective date for that particular program".
+  example: In February 2026 a couple with an infant and $155,000 a year is under 575 percent of the 2026 guideline
+    ($157,090) and above the last row in effect ($12,770 a month, or $153,240 a year). It is eligible under the first reading
+    and ineligible under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: The model moves to a year's guidelines on the day that year's schedule takes effect, and that month counts each schedule
+    by its days.
+- id: us-vt:ccfap-act-76-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+  question: Did families between the old and the new CCFAP income limit qualify from the day Act 76 raised it, April 1 and October
+    1, 2024, or from the first day of the department's schedule, April 7 and October 6, 2024?
+  sources:
+  - kind: statute
+    citation: Act 76 of 2023, sections 5a and 5c, with the effective dates in section 47(b)(3) and (5), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=73
+  - kind: guidance
+    citation: Vermont DCF, Child Care Financial Assistance (archived April 12, 2024)
+    url: https://web.archive.org/web/20240412162340/https://dcf.vermont.gov/benefits/ccfap
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective April 7, 2024
+    url: https://web.archive.org/web/20240326042727/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines-Effective-April-2024.pdf#page=1
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective October 6, 2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 400 percent of the current poverty guidelines are eligible
+      from April 1, 2024, and up to and including 575 percent from October 1, 2024.
+    other: The department's page gives the income guidelines "effective 2/26/2023 through 4/6/2024" and "effective 4/7/2024".
+      The first schedule with rows above 400 percent is effective October 6, 2024.
+  example: A family of three with $98,701 a year is above the last row of the February 26, 2023 schedule ($7,251 a month)
+    and within 400 percent of the 2024 guideline ($103,280). It is eligible on April 1, 2024 under the first reading and on
+    April 7 under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/fpl_limit.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: No document gives these families a share for April 1 to 6 or October 1 to 5, so the model pays them nothing for those
+    days. The end of the co-payment through 175 percent needs no share, and the model applies it from April 1, 2024.
+- id: us-vt:ccfap-act-76-rate-increase-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Did CCFAP's 35 percent higher state rates and the end of its limit at the provider's rate start on December 17,
+    2023 or on January 1, 2024?
+  sources:
+  - kind: guidance
+    citation: Vermont DCF, Act 76 FAQs, revised June 10, 2024, section 2 A, question 1, pages 3 and 4
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/ACT-76-FAQs.pdf#page=3
+  - kind: guidance
+    citation: Vermont DCF, Report on Adjustment of Child Care Financial Assistance Program Rates, January 15, 2024, PDF page
+      6 and table 1
+    url: https://legislature.vermont.gov/assets/Legislative-Reports/Act-76-CCFAP-Rates-Jan-2024.pdf#page=6
+  - kind: guidance
+    citation: Vermont DCF, CCFAP Rates Per Act 76, the rate sheet with columns for July 2, 2023, January 1, 2024 and July 1,
+      2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/CCFAP-Rate-Increase-Per-Act-76.pdf
+  - kind: statute
+    citation: Act 76 of 2023, section 6(b)(1), page 17, with the effective date in section 47(b)(2), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=17
+  readings:
+    statute: The department adjusts the rates on January 1, 2024. The older rate sheet has the 35 percent increase on that
+      date and pays up to the provider's regular rate until December 31, 2023.
+    other: The FAQs have both changes "Effective with the CCFAP service period beginning December 17". The state report has
+      the rates and payment "regardless of the providers' published private pay tuition rate" from December 17, 2023.
+  example: A couple with $50,000 a year has a $75 weekly share and a 4-year-old in full-time center care for $10,000 a year.
+    The state pays $1,025.59 for December 2023 if both changes start on December 17, and $508.33 if they start on January
+    1.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/licensed_center.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/pays_above_provider_charge.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/registered_home.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_rate.py
+    prs: []
+  state: unreviewed
+  note: The model follows the two later documents, which describe the change after it was made. The rate sheet's file dates
+    from July 28, 2023, before it. December 2023 counts 16 days of the older rates and 15 of the new ones.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
@@ -29730,6 +29892,73 @@ candidates:
     no input of its own. Line 13 also adds back a net operating loss deduction (Schedule 1 line 8a), which (18)(A) does
     not list; this model has no federal net operating loss deduction. Cases 6, 7 and 11 to 16 in
     vt_renter_credit_income.yaml pin the statute reading. PolicyEngine has recorded no ruling.'
+- id: us-vt:renter-credit-phase-out-before-maximum
+  program: renter-credit
+  years:
+    from: 2026
+    type: tax
+  question: Does the income phase-out start from the full share of fair market rent, with the maximum applied to the
+    result, or from a base already held to the maximum?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii), as amended by 2026 Act 169, sections 8 and 10
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2026 Renter Credit Website Calculator, Calculator sheet cells G13, G15 and G17, and Base Credit Amounts
+      sheet
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 12.5 percent of fair market rent
+      (10 percent again from 2027). The credit as a whole may not exceed $3,250 ($2,500 again from 2027).
+    other: The calculator's base amounts are already held to $3,250, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2026 income of $60,000: $4,250 x 21,060 / 43,660 gives $2,050 under the statute.
+    The calculator starts from $3,250 and gives $1,568.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: ruled
+  note: 'The statute governs. From 2026 fair_market_rent.yaml holds HUD''s own rents, and vt_renter_credit.py applies the
+    maximum after the phase-out. In 2026 only Chittenden County''s three- and four-bedroom rents exceed the maximum. With
+    the 2027 rents, homes in every county except Essex and Orleans can. The cases "Chittenden uses full HUD rent before
+    phase-out" and "Washington three people use full HUD rent before phase-out in 2027" in
+    vt_renter_credit_2026_and_2027.yaml pin the reading. The years through 2025 are in
+    us-vt:renter-credit-phase-out-before-maximum-through-2025.'
+- id: us-vt:renter-credit-phase-out-before-maximum-through-2025
+  program: renter-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Did the income phase-out start from the full share of fair market rent, with the $2,500 maximum applied to the
+    result, or from a base already held to $2,500?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator sheet and Base Credit Amounts sheet
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 10 percent of fair market rent.
+      The credit as a whole may not exceed $2,500.
+    other: The calculator's base amounts are already held to $2,500, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2025 income of $60,000: $3,080 x 24,370 / 45,420 gives $1,653 under the statute.
+    The calculator starts from $2,500 and gives $1,341.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: open
+  note: 'Through 2025 fair_market_rent.yaml holds Chittenden County''s largest rents at $2,083 a month. Ten percent of a
+    year of it is $2,499.60, which rounds to $2,500, so PE-US reproduces the department''s amounts. That covers four bedrooms in 2021 and 2023 to
+    2025, and three bedrooms in 2024 and 2025. A 2025 claim that enters vt_renter_credit_months_rented starts from HUD''s
+    own rent instead (reported_rental_period/chittenden_fair_market_rent.yaml). Whether the other claims through 2025 move
+    to the statute is open. From 2026 see us-vt:renter-credit-phase-out-before-maximum.'
 - id: us-vt:renter-credit-statewide-average-fmr
   program: renter-credit
   years:
@@ -34179,6 +34408,12 @@ candidates:
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 101, October 1, 2024, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 105, October 1, 2025, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2025/FACT_105_-_October_1_2025_Mass_Change.pdf#page=3
   - kind: manual
     citation: Minnesota DHS Combined Manual 0019.06, Gross Income Limits, issued 10/2025 (archived)
     url: https://web.archive.org/web/20251204200921/https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001906
@@ -34207,13 +34442,18 @@ candidates:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/hi/round_gross_fpg.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_rounded_up_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
     - https://github.com/PolicyEngine/policyengine-us/pull/11245
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: open
   note: For Hawaii from October 2026, PE-US fills the rounding gap using the administering agency's chart for both
     household types. Each row, including the per-person increment above eight, doubles the published 100% standard.
+    For Ohio from October 2024, PE-US follows the state's tables too. Ohio Adm. Code 5101:4-4-11(A) has the state
+    issue its income standards in them, and they round 200% up to the next dollar.
+    The October 2024 table is in source_conflicts/sources/us-oh/fact-101-2024-p3.txt.
     The choice for other state charts remains open. PR 11245 applies the exact 130% to
     Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
     person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
@@ -36181,6 +36421,162 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11003
   state: ruled
   note: The exact percentage is retained under the statute-first rule. Section 71.06(3) authorizes taxable-income tax tables before credits, not school-credit expense tables. Relevant official text and rows are captured in source_conflicts/sources/us-wi/school-property-credit-statute-2025.txt and school-property-credit-instructions-2025.txt. Source-derived cases are in the variable-named school-credit potential YAML file. Registration and markers follow the post-merge process in CONTRIBUTING.md; no unregistered marker is added here.
+- id: us-ia:separate-filer-senior-exemption
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Which low-income exemption limits apply to married separate filers when either spouse is 65?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(13)a(1), b and e, ch. 301 p. 8 (amended effective February 14, 2024)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=8
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 12
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=12
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 10
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=10
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, p. 11 (exemption) and p. 5 (who must file)
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=11
+  readings:
+    statute: If either spouse is 65 by year-end, each separate return has a $24,000 limit and the couple has a $32,000 combined limit. The rule names separate filers and gives them the same amounts. The exemption is unavailable when either spouse elects to carry a net operating loss.
+    other: The separate-filer exemption instructions list individual and combined limits of $9,000 and $13,500 without a senior exception.
+  example: In 2025, separate filers aged 64 and 65 with $24,000 and $8,000 of modified income both qualify under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_is_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: Ruled on December 24, 2026. The 2025 instructions' own filing line on p. 5 uses $24,000, so the instructions disagree with themselves. The 2025 separate-filer instructions excerpt is in source_conflicts/sources/us-ia/ia1040-2025-separate-filer-exemption.txt and the rule's text is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The rule's separate-filer wording took effect on February 14, 2024, so for tax year 2023 the authority is the statute.
+
+- id: us-ia:separate-filer-income-tax-reduction
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Can a married separate filer use the statutory tax reduction when the spouses meet the combined income limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a)-(b) and (3)(a)-(b), pp. 1–2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(11)b and c and (13)b, d and e, ch. 301 pp. 7–8 (amended effective February 14, 2024)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.9 and 701-301.15(2), alternate tax
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 19
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=19
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 18
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=18
+  - kind: form
+    citation: 2025 Iowa Income Tax Reduction Worksheet (41-146), p. 1
+    url: https://revenue.iowa.gov/media/4387/download?inline#page=1
+  - kind: form
+    citation: 2025 Iowa Alternate Tax Worksheet (41-145)
+    url: https://revenue.iowa.gov/media/4386/download?inline
+  readings:
+    statute: The tax cannot reduce a separate filer's modified income below the individual amount when combined modified income meets the couple's limit and neither spouse elects to carry a net operating loss. Rule 701-301.5 names separate filers and gives them the same reduction. The alternate tax is available only when combined income exceeds the limit.
+    other: The department provides the reduction worksheet for filing status 1, Single, which leaves the first filer in the example owing $193.08. Rules 701-301.9 and 701-301.15(2) and the alternate-tax worksheet tax separate filers on combined income in excess of $13,500 or $32,000 without saying that income must exceed it, which taken literally leaves couples at or under the limit owing nothing.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $3,000 of modified income have $27,010 combined. The first filer's tax is capped at $10 and the second owes $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_reduced_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: 'Ruled on December 24, 2026. The alternate-tax worksheet, read literally, multiplies $27,010 - $32,000 by 4.3% and gives a negative amount in the example. The statute offers the alternate tax only above the limit, and the reduction in rule 701-301.5(11)b and (13)d would do nothing for separate filers if every couple at or under the limit already owed $0. The statute has a backwards step: at $24,010 and $7,990 the first filer owes $10, and at $24,010 and $7,991 the alternate tax is $0.04 for the couple and credits cover it. The bar for couples who elect to carry a loss comes from 422.5(2)(a) and (3)(a); rule 701-301.5(11) does not state it. For tax year 2023 the authority is the statute, because the rule''s separate-filer wording took effect on February 14, 2024. The 2025 worksheet excerpt is in source_conflicts/sources/us-ia/ia1040-2025-tax-reduction.txt and the rule''s text is in source_conflicts/sources/us-ia/iac-701-301-5.txt.'
+
+- id: us-ia:separate-filer-senior-combined-limit-boundary
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Do separate filers whose combined modified income is exactly at the limit ($13,500, or $32,000 if either is 65) qualify for the exemption and tax reduction?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a), p. 1, and (3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(11)c and (13)e, ch. 301 pp. 7–8
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+  readings:
+    statute: Neither spouse gets the benefit if combined net income "exceeds thirty-two thousand dollars", so exactly $32,000 qualifies. The $13,500 limit of 422.5(2)(a) works the same way.
+    other: The rule says combined net income "must be less than $32,000 for either of them to qualify", so exactly $32,000 does not. Rule 301.5(11)c has the same words at $13,500.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $7,990 of modified income have exactly $32,000. The statute caps the first filer's tax at $10. Without the reduction the filer owes $193.08.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/_separate_filers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+  note: The text of rule 301.5(13)e is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The words of (11)c are the same at $13,500.
+
+- id: us-ia:low-income-claimant-senior-limit
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Which income limit bars a claimed dependent from the senior relief, the $24,000 or $32,000 of the senior subsection or a limit set by the claimant's own age?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(13), ch. 301 p. 8
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=8
+  readings:
+    statute: The senior subsection sets the claimant's limit at $24,000 or $32,000 whenever it covers the filer, because either spouse is 65.
+    other: The rule is narrower and looks at the claimant's age.
+  example: In 2025, a 23-year-old separate filer with $24,010 of wages is claimed by a single parent with $15,000 of net income and has a 65-year-old spouse with $3,000. Under the statute the parent is within the $24,000 limit and the filer owes $10. With a $9,000 limit for a parent under 65 the filer owes $273.88.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_claimed_filer_income_disqualified.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+  note: Rule 701-301.5(13)c(1) exempts the claimed person if the claimant 'has a net income of $9,000 or less ($24,000 or less if the person is 65 years of age or older)'.
+
+- id: us-ia:lump-sum-relief-exclusion
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Form 4972 distribution that is exempt from Iowa's lump-sum tax count toward low-income relief?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(7)(a) and (b) (2026), pp. 3–4
+    url: https://www.legis.iowa.gov/docs/code/2026/422.5.pdf#page=3
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, pp. 10 and 13
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=10
+  readings:
+    statute: Separately taxed Form 4972 distributions count in modified income only to the extent Iowa taxes them, for tax years beginning in 2025 or later.
+    other: The line 4 add-backs list any lump-sum distribution separately taxed on Form 4972. The line 6 instructions describe the Iowa exemption.
+  example: In 2025, an 89-year-old single filer with $23,900 of wages and a $500 Iowa-exempt distribution has $23,900 of modified income and is exempt. Counting the $500 gives $24,400, over the $24,000 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_modified_income.py
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_exempt_lump_sum_distributions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+
 - id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:
@@ -45579,9 +45975,8 @@ candidates:
   program: renter-credit
   years:
     from: 2025
-    to: 2025
     type: tax
-  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  question: Does the maximum ($2,500, and $3,250 in 2026) limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
   sources:
   - kind: statute
     citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
@@ -45589,10 +45984,13 @@ candidates:
   - kind: calculator
     citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
     url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  - kind: calculator
+    citation: 2026 Vermont Renter Credit Website Calculator, Calculator sheet G7, G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
   readings:
     statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
-    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
-  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+    other: The Department's workbook starts from its table of annual amounts, already capped at the maximum, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250. In 2026 the first household gets $4,250 x 6/12 = $2,125 instead of $3,250 x 6/12 = $1,625.
   pe_us:
     follows: statute
     code:
@@ -45601,7 +45999,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
-  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+  note: Applies to unsubsidized claims from 2025 on that report the rental months. Through 2026, only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims through 2025 that don't report the months still follow the Department's capped table. From 2026 they follow the statute as well (us-vt:renter-credit-phase-out-before-maximum). For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
 - id: us-wa:wccc-ffn-hourly-rate
   program: wccc
   years:
@@ -46130,6 +46528,38 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
   state: unreviewed
+- id: us-ca:calworks-unborn-childs-father-needs
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Do the needs of an undocumented father of an unborn child count in the CalWORKs family maximum if he has no income and the pregnant person has no child at home?
+  sources:
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 82-832.1(c)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 44-133.51, .514 and .521 (PDF pages 52-53)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=52
+  - kind: agency-practice
+    citation: Los Angeles County DPSS CalWORKs ePolicy 44-205.6, Father of Unborn, released September 8, 2020, on my.dpss.lacounty.gov under CalWORKs, composition
+    url: null
+  - kind: guidance
+    citation: CDSS All-County Letter 97-57, October 6, 1997
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl97/97-57.PDF
+  readings:
+    statute: No. An excluded parent's needs count only if he has income, and 44-133.514 names fathers of unborn children among these parents. The exception in 44-133.521 is for people who would be eligible but for their alien status. Section 82-832.1(c) excludes an unborn child's father whatever his status.
+    other: Yes. The county counts the needs of a parent of the unborn without income if that parent is undocumented. The state letter says that the needs of an undocumented live-in spouse must be considered.
+  example: In Los Angeles in 2025 a pregnant citizen earns $18,000 and lives with her undocumented husband, who has no income. The yearly grant is $4,608 if his needs don't count and $6,960 if they do. Without any income it is $10,008 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/eligibility/ca_tanf_pregnant_person_only.py
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/ca_tanf_grant_before_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15125
+  state: unreviewed
+  note: Pull request 15125 counted his needs. The code now follows the manual. The sources still need capturing.
 - id: us-me:tanf-secondary-student-age-limit
   program: tanf
   years:
@@ -46218,6 +46648,235 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-wv:heptc-separate-return-income
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    type: tax
+  question: Does gross household income include the income of a relative living in the home who files separately?
+  sources:
+  - kind: statute
+    citation: West Virginia Code 11-21-23(d)(1)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 IT-140, Schedule HEPTC-1, line 4e, PDF page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: Start with federal adjusted gross income on the owner's return and make the four listed additions.
+    form: Add the income of household members who file separately.
+  example: In 2026 a single owner earns $60,000, pays $3,000 in property tax and lives with a brother earning $20,000
+    on another return. At 4% of $60,000 the credit is $600 and state income tax is $1,266.10. At 4% of $80,000
+    the credit is zero and tax is $1,866.10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_gross_household_income.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/gross_household_income/sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: unreviewed
+  note: The model sums income within the tax unit. The separate question of family size concerns the income limit.
+- id: us-mn:msa-facility-income-exclusions-without-ssi
+  program: msa
+  years:
+    from: 2026
+    type: calendar
+  question: Which SSI income exclusions apply to a Medicaid facility resident who receives no SSI?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.435 subd. 4a
+    url: https://www.revisor.mn.gov/statutes/cite/256D.435
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid, page 5
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=5
+  - kind: manual
+    citation: Minnesota DHS Health Care Programs Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance
+    url: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+  readings:
+    statute: Apply SSI's $20 general exclusion and exclude the first $65 of remaining wages and half the balance.
+    other: The House summary omits these exclusions for facility residents. Reading its list as complete counts all income.
+  example: With $120 monthly Social Security in 2026, the $132 allowance leaves $32 a month after the $20 exclusion,
+    or $384 a year. Counting all $120 leaves $12 a month, or $144 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13696
+  state: unreviewed
+  note: The model removes the general exclusion for residents on the SSI payment track only.
+- id: us-mn:msa-excess-resources-without-excess-income
+  program: msa
+  years:
+    from: 2023
+    type: calendar
+  question: Can a couple receive Minnesota Supplemental Aid when savings alone put them over SSI's resource limit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 2(b)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256P.02 subd. 2
+    url: https://www.revisor.mn.gov/statutes/cite/256P.02
+  readings:
+    statute: Subdivision 2(b) includes excess resources and allows the state resource test when SSI is unavailable.
+    other: Reading subdivision 1 as exhaustive limits the exception to excess income.
+  example: In 2023 a couple receiving aid since before 1994 has no income and $5,000 in savings. They exceed SSI's
+    $3,000 limit but pass the $10,000 state test under subdivision 2(b). Subdivision 1 alone would exclude them.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_eligible_person.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: The model applies subdivision 2(b) to the spouses' combined resources even without excess income.
+- id: us-mn:msa-pre-1994-couple-waiver-standard
+  program: msa
+  years:
+    from: 2019
+    type: calendar
+  question: Does a couple receiving aid since before 1994 keep the higher living-alone standard when a spouse qualifies for a home and community-based services waiver?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subds. 2 and 3(b), (e)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0020.21, March 2019, pages 14–15
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+  readings:
+    statute: Subdivision 2 directs waiver cases to the ordinary living-alone standard.
+    other: Page 15 lists "$1,263 PRE-1994" for waiver couples in 2019, preserving the $15 monthly premium.
+  example: In 2023 a couple living alone with a waiver has $1,351 countable income after the $20 exclusion from
+    the $1,371 SSI rate. The ordinary $1,462 standard gives $1,332 a year and the protected $1,477 gives $1,512.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/payment/mn_msa_payment_category.py
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: Either spouse's waiver selects the ordinary couple rate even when both spouses report continuous receipt since before 1994.
+- id: us-az:tanf-no-shelter-payment-rate
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: What percentage of the 1992 poverty level sets the cash assistance standard for a parent and child without shelter costs?
+  sources:
+  - kind: statute
+    citation: A.R.S. 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: statute
+    citation: A.R.S. 46-207.01
+    url: https://www.azleg.gov/ars/46/00207-01.htm
+  - kind: regulation
+    citation: Arizona Administrative Code R6-12-705(B) and (C)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705
+  readings:
+    statute: Reduce the full 36% standard by 37%, leaving 36% × 0.63 = 22.68%.
+    other: Paragraph (B) sets the reduced standard at 23%.
+  example: In 2026 a parent and child with a $163.70 monthly pension and no shelter costs fall below the $10 monthly
+    payment minimum at 22.68% and receive $0. At 23%, ($9,190 × 0.23 ÷ 12 − $163.70) × 12 gives $149.30 a year
+    before monthly rounding, or $149.28 if each monthly payment is rounded to $12.44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/reduction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13586
+  state: unreviewed
+  note: The model keeps the fractional standard until the final grant calculation. Child-only cases have a separate rule.
+- id: us-ok:tanf-work-expense-child-outside-case
+  program: tanf
+  years:
+    from: 2020
+    type: calendar
+  question: Must the child under six be in the TANF case for a recipient working 20 to 29 hours a week to deduct $240 a month?
+  sources:
+  - kind: plan
+    citation: Oklahoma TANF State Plan, work expense deduction
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=15
+  - kind: instructions
+    citation: Oklahoma DHS, OAC 340:10-3-33, Instructions to Staff 3
+    url: https://web.archive.org/web/20250804032420/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/individual-earned-income-exemptions.html
+  readings:
+    plan: Only children in the case count toward the lower hours threshold.
+    instructions: A caretaker of any child under six can use the lower threshold.
+  example: A recipient works 20 hours a week and cares for an eight-year-old in the case and a three-year-old on SSI
+    outside it. The plan allows $120 a month and the instruction $240, increasing aid by up to $720 a year.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/income/ok_tanf_work_expense_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11650
+  state: unreviewed
+  note: From July 2020 the model follows the staff instruction for recipients by checking all children in the family.
+- id: us-sc:ccap-minor-parent-earnings
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: Does South Carolina count the wages of a minor who is also a parent in the child care assistance family?
+  sources:
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, family table, pages 40–42
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=40
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, income exclusions, page 43
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=43
+  readings:
+    table: Count all income of a "teen adult parent".
+    other: Exclude the earnings of "any minor", including a parent.
+  example: In 2026 a 16-year-old mother earns $6,000 on her mother's return. Her mother earns $72,000. Counting both
+    incomes gives $0 in aid. Excluding the young mother's wages gives $4,960.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sc/dss/ccap/sc_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13450
+  state: unreviewed
+  note: The model follows the table when it identifies the teen as a parent. Without that information it excludes
+    her wages as a minor's earnings. Setting own_children_in_household to 1 identifies her as a parent.
+- id: us-in:tanf-permanent-residents-after-five-years
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does a permanent resident who entered after August 22, 1996 still need a military or veteran connection for Indiana TANF after five years?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. 1613
+    url: https://www.law.cornell.edu/uscode/text/8/1613
+  - kind: manual
+    citation: Indiana FSSA SNAP/TANF Program Policy Manual, chapter 2400, page 12
+    url: https://www.in.gov/fssa/dfr/files/2400.pdf#page=12
+  readings:
+    statute: The federal bar expires after five years. Applying that time limit alone permits otherwise eligible permanent residents to participate.
+    other: The manual's military service or veteran requirement still restricts participation after five years.
+  example: In 2026 a mother and two children with no income are all permanent residents who entered after the cutoff,
+    have completed five years and have no military connection. The federal time limit alone gives $513 a month,
+    or $6,156 a year. The manual excludes all three and gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_is_participating_member.py
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    - policyengine_us/parameters/gov/states/in/fssa/tanf/amount_of_assistance/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13726
+  state: unreviewed
+  note: Regular participation checks qualified status and SSI receipt. The minimum grant checks the federal waiting period.
+    Neither imposes the manual's additional restriction after five years.
 - id: us-pr:eitc-phase-out-income
   program: income-tax
   years:
@@ -46250,3 +46909,152 @@ candidates:
     prs: []
   state: unreviewed
   note: In 2025 a single 45-year-old with no children, $18,000 of wages and $3,000 of interest gets $1,794 under Schedule CT or $1,513.50 using adjusted gross income.
+- id: us-ca:child-care-full-time-weekly-hours
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective no later than March 1, 2024. An agency could adopt the definition earlier, and the model starts it on that date.
+  question: How many certified hours a week make subsidized child care full-time, 25 or 30?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 10213.5(al)(1)-(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=10213.5.&lawCode=WIC
+  - kind: regulation
+    citation: 5 CCR section 18075(c)-(f)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, pages 1 and 2 (PDF pages 2 and 3)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3
+  readings:
+    statute: Care certified for 25 or more hours a week is full-time no later than March 1, 2024.
+    regulation: Care certified for 30 hours or more a week is full-time.
+  example: A two-year-old in a Los Angeles County center for 25 hours a week in 2026 has a weekly ceiling of $309.93 as full-time care and $227.58 as part-time care.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ca/cdss/tanf/child_care/child_care_time/weekly_care/weekly_child_care_hours_threshold.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin says the regulation conflicts with the statute and applies the statute's definitions to every listed program, CalWORKs Stages One, Two and Three and the Alternative Payment Program among them. The statute lets the department implement the definitions by bulletin until it adopts regulations.
+- id: us-ca:child-care-hours-beyond-52-5
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Care from March 1, 2024, when the bulletin's definitions apply.
+  question: Can an hourly provider still be paid by the hour for care beyond 52.5 hours a week?
+  sources:
+  - kind: regulation
+    citation: 5 CCR section 18075(a)(3)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, page 3 (PDF page 4)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=4
+  readings:
+    regulation: The hourly rate covers the certified need beyond 52.5 hours a week that the provider's full-time rate leaves out.
+    bulletin: Hourly care may only be used for fewer than 25 hours a week or an unplanned need. The list leaves out care beyond 52.5 hours.
+  example: A child of three in a Los Angeles County center for 60 hours a week in 2026, billed by the hour, has a ceiling of $1,801.61 a month under the regulation and $1,343.03 under the bulletin.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/child_care/reimbursement/ca_calworks_child_care_payment.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin restates the definitions to change 30 hours to 25 and doesn't say that it ends this use.
+- id: us-oh:snap-bbce-gross-income-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: From October 1, 2024, is Ohio's gross income limit for SNAP broad-based categorical eligibility 200 percent of the poverty guideline, or still 130 percent, for a household without an elderly or disabled member?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective November 1, 2026
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+  - kind: guidance
+    citation: Ohio Food Assistance Transmittal Letter 451, August 9, 2024
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Transmittal%20Letters/2024/FATL_451_-_BBCE.pdf#page=1
+  - kind: guidance
+    citation: USDA FNS, Broad-Based Categorical Eligibility chart, November 2026, Ohio row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=3
+  readings:
+    regulation: The limit is 200 percent, at or below, with or without an elderly or disabled member. The household must be given a notice and a text message about the Ohio careline. Letter 451 announces the same limit and date.
+    chart: USDA's chart lists Ohio at 130 percent.
+  example: One person of 40 without a disability and with $2,000 a month in October 2024 and with both careline messages is within the rule's limit ($2,510) and over the chart's 130 percent, which Ohio prints as $1,632.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
+  state: ruled
+  note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that the household gets the careline notice and text message. Paragraph (D) of the rule still bars some households, such as after an intentional program violation. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.
+- id: us-la:snap-bbce-resource-test
+  program: snap
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Louisiana household that receives a non-cash TANF/MOE funded service, and so may be broad-based
+    categorically eligible for SNAP, still have its resources compared with the SNAP resource limit from late 2026, as
+    the SNAP Policy Manual (B-1020 from October 1, 2026; E-280 from November 15, 2026) directs, or is it considered to
+    have met the resource factor, as LAC 67:III.1987.E.3 says? The two manual sections also give different start
+    dates.
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3 and E.5, as codified by the Office of the State Register (Title 67, December 2026)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual E-280, Categorically Eligible Households, E-281-1 (effective November 15,
+      2026)
+    url: https://public.powerdms.com/LADCFS/documents/398402
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1020, Whose Resources Are Considered, B-1022 (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398825
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1030, Resource Limits (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398860
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: No statute is supplied; LAC 67:III.1987.E.3 says households which are broad-based categorically eligible
+      are considered to have met the resource eligibility factor without additional verification, so a household that
+      qualifies for broad-based categorical eligibility through the service has no SNAP resource test.
+    other: The manual counts the resources of every member of a broad-based categorically eligible household and
+      compares the verified countable resources with the applicable resource limit (B-1030 $3,000, or $4,750 with a
+      member aged 60 or over or disabled), from October 1, 2026 in B-1020 and November 15, 2026 in E-280. USDA's
+      November 2026 chart lists Louisiana's TANF/MOE program asset limit as the SNAP asset limit, without a date.
+  example: In December 2026 a three-person Louisiana household that receives the service and meets every other SNAP
+    eligibility factor, with no elderly or disabled member, gross income under 200% of the poverty guidelines and
+    $3,500 in countable resources, is SNAP-eligible under the regulation's reading and not under the manual's, which
+    compares the $3,500 with the $3,000 limit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/la/uses_snap_asset_limit.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_asset_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11969
+  state: ruled
+  note: PolicyEngine follows the manual, the text Louisiana's caseworkers apply, and USDA's chart agrees with it.
+    Ruled by the project lead, 2027-01-01. The limit starts on November 15, 2026, E-280's date; monthly formulas read
+    the parameter at the start of the month, so December 2026 is the first month affected. The readings may be
+    reconciled. Section 1987.E says such households may be considered broad-based categorically eligible, E.5 keeps
+    every other SNAP eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so
+    the resource comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On
+    that reading only the manual's verification step, which PolicyEngine does not model, differs from E.3. From
+    October 1 to November 14, 2026 the manual's sections disagree. B-1020 and B-1030 (both effective October 1, 2026;
+    B-1030 marks a deletion, ***, where its October 1, 2024 version said the resource test is not applied to
+    broad-based categorically eligible households) count these resources, while E-280's October 1, 2025 version, in
+    force until November 15, excluded them. The captures in source_conflicts/sources/us-la/ hold the regulation
+    (lac-67-iii-1987-20261202.txt), the current manual sections (e-280-snap-20261115-p1-2.txt,
+    b-1020-snap-20261001-p1-2.txt and b-1030-snap-20261001-p1.txt) and the earlier versions they replaced
+    (e-280-snap-20251001-p1-2.txt, b-1020-snap-20220701-p1.txt and b-1030-snap-20241001-p1.txt, from the PDFs the
+    Axiom corpus fetched on July 17, 2026). The chart capture is
+    source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.

@@ -293,3 +293,87 @@
       2026-06: [899, 0]
       2026-07: [899, 0]
       2026-08: [899, 0]
+
+- name: Case 7, the federal student exclusion does not reduce Maryland wages.
+  period: 2026-01
+  input:
+    state_code: MD
+    age: 20
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+    employment_income: 9_600
+    md_paa_living_arrangement: ASSISTED_LIVING
+  output:
+    # ($800 - $85) / 2 = $357.50. SSI covers $994, so resources exceed $1,000.
+    ssi: 994
+    md_paa_countable_income: 357.50
+    md_paa_imputed_federal_ssi: 994
+    md_paa: 0
+
+- name: Case 8, wages around the disregard and workers outside the student exclusion.
+  period: 2026-01
+  input:
+    people:
+      below: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 1_008, md_paa_living_arrangement: ASSISTED_LIVING}
+      at: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 1_020, md_paa_living_arrangement: ASSISTED_LIVING}
+      above: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 1_032, md_paa_living_arrangement: ASSISTED_LIVING}
+      older: {age: 22, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 9_600, md_paa_living_arrangement: ASSISTED_LIVING}
+      nonstudent: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: false, employment_income: 9_600, md_paa_living_arrangement: ASSISTED_LIVING}
+    marital_units:
+      one: {members: [below]}
+      two: {members: [at]}
+      three: {members: [above]}
+      four: {members: [older]}
+      five: {members: [nonstudent]}
+    households:
+      home: {members: [below, at, above, older, nonstudent], state_code: MD}
+  output:
+    # $84 and $85 count as zero, $86 counts as $0.50. Without the
+    # student exclusion both budgets count ($800 - $85) / 2 = $357.50.
+    md_paa_countable_income: [0, 0, 0.50, 357.50, 357.50]
+    md_paa_imputed_federal_ssi: [994, 994, 994, 636.50, 636.50]
+    md_paa: [6, 6, 5.50, 6, 6]
+
+- name: Case 9, federal student exclusion runs out during October.
+  period: 2026
+  input:
+    state_code: MD
+    age: 20
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+    employment_income: 12_000
+    md_paa_living_arrangement: ASSISTED_LIVING
+  output:
+    # $9,730 - 9 * $1,000 leaves $730 for October. Federal income is
+    # ($270 - $85) / 2 = $92.50, then ($1,000 - $85) / 2 = $457.50.
+    md_paa_countable_income:
+      2026-10: 457.50
+      2026-11: 457.50
+    md_paa_imputed_federal_ssi:
+      2026-09: 994
+      2026-10: 901.50
+      2026-11: 536.50
+    md_paa:
+      2026-10: 0
+      2026-11: 6
+
+- name: Case 10, both spouses share one federal student exclusion.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: false, employment_income: 12_000, md_paa_living_arrangement: ASSISTED_LIVING}
+      student: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 9_600, md_paa_living_arrangement: ASSISTED_LIVING}
+    marital_units:
+      couple: {members: [worker, student]}
+    tax_units:
+      joint: {members: [worker, student]}
+    households:
+      home: {members: [worker, student], state_code: MD}
+  output:
+    # SSI = ($1,491 - ($1,000 - $85) / 2) / 2 = $516.75 each.
+    # Each spouse has an own disregard: ($1,000 - $85) / 2 and ($800 - $85) / 2.
+    # PAA: $1,000 - $457.50 - $516.75 and $1,000 - $357.50 - $516.75.
+    ssi: [516.75, 516.75]
+    md_paa_imputed_federal_ssi: [516.75, 516.75]
+    md_paa_countable_income: [457.50, 357.50]
+    md_paa: [25.75, 125.75]

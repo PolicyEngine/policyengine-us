@@ -1,10 +1,11 @@
 # Release lock guard
 
-The automatic versioning job checks the committed `pyproject.toml` and `uv.lock`
-before changing either file. It runs the existing `bump_version.py` exactly once,
-builds the changelog with isolated PyPI tooling, and calls
+The automatic versioning job (`.github/version_main.py`) checks the committed
+`pyproject.toml` and `uv.lock` before changing either file. It runs the existing
+`bump_version.py` once, builds the changelog with isolated PyPI tooling, and calls
 `python .github/release_lock.py --refresh` before the `Update PolicyEngine US`
-commit. That commit stages the version, lock, changelog, and consumed fragments.
+commit. That commit stages the version, lock, changelog, and consumed fragments. If
+main moves before the push, the job starts all of this again from main's new commit.
 
 The guard validates the root package and every dependency source. Registry
 packages must use `https://pypi.org/simple`; every listed sdist and wheel must
@@ -91,7 +92,9 @@ runtime lock. Both builds use those same pins and the frontend version in
 `uv.lock`. `Publish` verifies its own receipt before publishing. Registry wheel
 comparison and downstream qualification remain separate release checks.
 
-`ReleaseLockTests` has no dependency on a model job or the country lock check.
+After a merge, the versioning job runs the guard's tests itself, before it changes
+anything, so that it waits for a runner only once. On a version commit they run as
+`ReleaseLockTests`, which has no dependency on a model job or the country lock check.
 It uses only the Python standard library and uv, so it tests the guard without
 resolving or installing the country dependency graph:
 

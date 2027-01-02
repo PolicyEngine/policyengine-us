@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 
 
 class de_ssp(Variable):
@@ -14,6 +17,8 @@ class de_ssp(Variable):
     reference = (
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058",
         "https://secure.ssa.gov/poms.nsf/lnx/0501415008PHI",
+        "https://www.law.cornell.edu/cfr/text/20/416.501",
+        "https://www.law.cornell.edu/cfr/text/20/416.2015",
     )
 
     def formula(person, period, parameters):
@@ -27,8 +32,10 @@ class de_ssp(Variable):
         uncapped_ssi = person("uncapped_ssi", period)
         reduction = max_(0, -uncapped_ssi)
         supplement = max_(0, per_person_amount - reduction)
-        return where(
+        payment = where(
             is_couple,
             _ssi_couple_total(person, period.this_year, supplement) / 2,
             supplement,
         )
+        starts_later = ssi_payment_deferred(person, period, parameters)
+        return where(starts_later, 0, payment)

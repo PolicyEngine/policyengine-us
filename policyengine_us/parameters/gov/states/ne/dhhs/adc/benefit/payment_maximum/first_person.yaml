@@ -1,0 +1,12 @@
+description: Nebraska sets this maximum monthly Aid to Dependent Children payment for one person before LB607.
+
+values:
+  2014-07-08: 222
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska ADC maximum payment for one person
+  reference:
+    - title: Nebraska DHHS Form 468-000-322, revised July 8, 2014, page 1
+      href: https://dhhs.ne.gov/Documents/468-000-322.pdf#page=1

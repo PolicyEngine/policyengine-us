@@ -22,6 +22,8 @@ class al_payroll_tax_deduction(Variable):
         )
         dependents = tax_unit.sum(fica * person("is_tax_unit_dependent", period))
         employee = max_(tax_unit("employee_payroll_tax", period) - dependents, 0)
-        return employee + tax_unit_non_dep_add(
-            tax_unit, period, ["self_employment_tax"]
-        )
+        # Line 6 deducts self-employment tax paid during the year for
+        # earlier years. Without that entry this year's tax stands in.
+        paid = tax_unit("al_self_employment_tax_paid_for_earlier_years", period)
+        this_year = tax_unit_non_dep_add(tax_unit, period, ["self_employment_tax"])
+        return employee + where(paid >= 0, paid, this_year)

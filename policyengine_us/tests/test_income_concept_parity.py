@@ -443,7 +443,8 @@ FORMULA_READS = {
     "co_state_supplement": OFFSET,
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
-    "de_ssp": SPLITS,
+    "dc_ossp": RECEIPT,
+    "de_ssp": f"{SPLITS} and {RECEIPT}",
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
@@ -466,6 +467,8 @@ FORMULA_READS = {
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
+    # Cash reduces the grant and is never added to it.
+    "la_general_relief_base_amount": f"{INCOME_TEST} and {RECEIPT}",
     "la_oss": OFFSET,
     "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
@@ -519,6 +522,8 @@ FORMULA_READS = {
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,
+    # The supplement goes to couples on SSI, so it asks whether the spouse gets it.
+    "wy_ssp": RECEIPT,
 }
 # For each formula with a ruling above or in FORMULA_SUMS or FORMULA_PARTS,
 # the variables it reads by name, in its own text or a helper's, that another
@@ -530,7 +535,21 @@ RULED_READS = {
     # detect entered SSI. None of these reads adds income to the payment.
     "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
     "al_ssp": {"ssi"},
-    "ca_capi_person": {"ca_state_supplement_person", "ssi"},
+    # The earnings and capital gains names come from the table reported() uses to
+    # match an entry with its stored name. The formula only asks it who entered an
+    # in-kind support total, which it subtracts for that spouse.
+    "ca_capi_person": {
+        "ca_state_supplement_person",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
     # branches copy the pre-response inputs, neutralize the behavioral
@@ -584,19 +603,23 @@ RULED_READS = {
     },
     # January and February compare last year's amounts with this year's, count a
     # rise in the claimant's own Social Security at once and need a payment in
-    # November and December (_hi_oss_budget_month.py).
-    "hi_oss": {"social_security", "ssi"},
+    # November and December (_hi_oss_budget_month.py). A need-based veterans
+    # pension is taken out of unearned income and counted in full, without the
+    # general exclusion. All of it reduces the payment, so no source counts twice.
+    "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
-    # Idaho restores a farm loss that SSI takes off other income. Idaho and
-    # Indiana budget their own business income on a branch, which keeps the
-    # Social Security inputs when it drops inherited values (period_branch.py).
+    # Idaho restores a farm loss that SSI takes off other income and counts the
+    # SSI payment as income, which lowers its own payment. Idaho and Indiana
+    # budget their own business income on a branch, which keeps the Social
+    # Security inputs when it drops inherited values (period_branch.py).
     "id_aabd": {
         "farm_operations_income",
         "social_security_dependents",
         "social_security_disability",
         "social_security_retirement",
         "social_security_survivors",
+        "ssi",
     },
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {
@@ -607,6 +630,16 @@ RULED_READS = {
         "ssi",
     },
     "ks_tanf": {"child_support_received", "ssi"},
+    # Aid identifies case members and earnings determine deductions only.
+    "la_general_relief_base_amount": {
+        "ca_capi",
+        "ca_capi_person",
+        "excess_advance_ptc_repayment",  # Subtracted in withholding.
+        "self_employment_income",
+        "ssi",
+        "sstb_self_employment_income",
+        "tanf",
+    },
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
@@ -626,11 +659,16 @@ RULED_READS = {
     },
     # The helper these supplements share reads entered SSI to tell an older claim
     # from one based on age (_ssi_age_attainment.py).
+    "dc_ossp": {"ssi"},
+    "de_ssp": {"ssi"},
     "mt_ssp": {"ssi"},
     "nh_ssp": {"ssi"},
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
     "vt_aabd_federal": {"ssi"},
+    # The income test reads the support that came in to give each child the share
+    # that is for it. The payment never returns that support.
+    "nd_tanf": {"child_support_received"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -700,6 +738,7 @@ RULED_READS = {
     "wa_sfa": {"child_support_received", "ssi"},
     "wa_tanf": {"child_support_received", "ssi"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wy_ssp": {"ssi"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response
@@ -746,6 +785,8 @@ READS_BY_COMPUTED_NAME = {
     "ak_ssp",
     # Alabama tests gross income by reading each SSI source in annual cents.
     "al_ssp",
+    # The names are the yearly and monthly totals of in-kind support.
+    "ca_capi_person",
     "capital_gains_behavioral_response",
     # The names are the monthly support reports and the renewal month.
     "co_tanf",
@@ -758,11 +799,15 @@ READS_BY_COMPUTED_NAME = {
     "id_aabd",
     "in_ssp_sapn",
     "ks_tanf",
+    # Both cash source lists determine reductions, never additions.
+    "la_general_relief_base_amount",
     "ma_state_supplement",
     "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
+    # It asks whether nd_tanf_child_support_received is an input in the same way.
+    "nd_tanf",
     "ne_aabd",
     "mo_ssp",
     "reduced_price_school_meals",
@@ -784,6 +829,8 @@ READS_BY_COMPUTED_NAME = {
     # They look up entered SSI through monthly_input and payment_allocation, to
     # tell an older claim from one based on age (_ssi_age_attainment.py).
     "ca_state_supplement_person",
+    "dc_ossp",
+    "de_ssp",
     "ia_ssa_federal",
     "mt_ssp",
     "nh_ssp",

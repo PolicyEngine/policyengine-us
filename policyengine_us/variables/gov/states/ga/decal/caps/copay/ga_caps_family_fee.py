@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.states.ga.decal.caps.income._countable_income
     CENTS_PER_DOLLAR,
     annual_countable_income_cents,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    identified_parent,
+)
 
 
 class ga_caps_family_fee(Variable):
@@ -44,7 +47,17 @@ class ga_caps_family_fee(Variable):
         # Minor parent fee waiver: parents age <= 17 have no fee.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         age = person("age", period.this_year)
-        has_minor_parent = spm_unit.any(is_head_or_spouse & (age <= p.minor_parent_age))
+        # CAPS §9.5.1 waives fees for minor parents. A separate return
+        # alone does not establish parenthood for a minor living with an adult.
+        minor_filing_alone = (
+            person("is_child", period.this_year)
+            & (person.tax_unit.nb_persons() == 1)
+            & ~identified_parent(person, period.this_year)
+            & person.spm_unit.any(person("is_adult", period.this_year))
+        )
+        has_minor_parent = spm_unit.any(
+            is_head_or_spouse & (age <= p.minor_parent_age) & ~minor_filing_alone
+        )
         # Round the weekly fee down to a whole dollar, then convert it to monthly.
         weekly_fee = np.floor(
             income_cents / CENTS_PER_DOLLAR * fee_rate / WEEKS_IN_YEAR

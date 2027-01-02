@@ -7,10 +7,12 @@ values:
     - veterans_benefits
     - survivor_benefits
     - rental_income
-    - child_support_received
+    - tanf_child_support_income
     - alimony_income
     - financial_assistance
     - miscellaneous_income
+    - workers_compensation
+    - ia_fip_insurer_disability_benefits
     - pension_income
     - military_retirement_income
     - total_unemployment_compensation
@@ -28,6 +30,10 @@ metadata:
   reference:
     - title: "Iowa Administrative Code 441-41.27(239B) - Income #page 20,25"
       href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=20
+    - title: Iowa Administrative Code 441-41.27, late workers' compensation payments, January 2026
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=28
+    - title: Iowa Administrative Code 441-41.27, late workers' compensation payments, July 2010
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-14-2010.441.41.pdf#page=30
     - title: Iowa HHS Employees' Manual 4-E, page 29, retirement benefits
       href: https://hhs.iowa.gov/media/3970/download#page=34
     - title: Iowa Administrative Code 441-41.27(1), July 2010 edition

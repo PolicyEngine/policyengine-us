@@ -38,7 +38,8 @@ class id_household_and_dependent_care_expense_deduction(Variable):
         # the federal credit's base applies.
         exclusion = credit_exclusion(tax_unit, period, parameters)
         limit = max_(limit - exclusion, 0)
-        eligible_capped_expenses = min_(expenses, limit)
+        # Worksheet line 1 also excludes employer-paid or untaxed amounts.
+        eligible_capped_expenses = min_(max_(expenses - exclusion, 0), limit)
         # The deduction needs a household member who is an IRC 21(b)(1)
         # qualifying individual. A child under 13 is not one when the filer
         # (or, if joint, either spouse) can be claimed as a dependent; a

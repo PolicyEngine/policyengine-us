@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    is_enrolled,
+)
 
 
 class ks_ccap_income_eligible(Variable):
@@ -42,5 +45,5 @@ class ks_ccap_income_eligible(Variable):
         income_eligible = np.round(income.astype(np.float64), 2) <= income_limit
         # KEESM 7540: a family need not demonstrate financial need (the income
         # test) when someone in the household is a TANF recipient.
-        is_tanf = spm_unit("is_tanf_enrolled", period)
+        is_tanf = is_enrolled(spm_unit, period)
         return is_tanf | income_eligible

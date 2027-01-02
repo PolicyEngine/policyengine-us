@@ -797,3 +797,341 @@
   output:
     # 20,000 + 3,000 without a rent deduction.
     fcc_gross_income_person: [20000, 3000]
+
+- name: Nevada small jobs with the exclusion first
+  period: 2015
+  input:
+    people:
+      p_marked: {age: 45, employment_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_marked: {is_tax_unit_dependent: true, age: 16, employment_income: 200, ssi: 0, medicaid_enrolled: false, fcc_occasional_job_pay: 200}
+      p_blank: {age: 45, employment_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_blank: {is_tax_unit_dependent: true, age: 16, employment_income: 200, ssi: 0, medicaid_enrolled: false}
+      p_zero: {age: 45, employment_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_zero: {is_tax_unit_dependent: true, age: 16, employment_income: 200, ssi: 0, medicaid_enrolled: false, fcc_occasional_job_pay: 0}
+    tax_units:
+      marked: {members: [p_marked, c_marked]}
+      blank: {members: [p_blank, c_blank]}
+      zero: {members: [p_zero, c_zero]}
+    families:
+      marked: {members: [p_marked, c_marked]}
+      blank: {members: [p_blank, c_blank]}
+      zero: {members: [p_zero, c_zero]}
+    spm_units:
+      marked: {members: [p_marked, c_marked], phone_cost: 360, snap: 0}
+      blank: {members: [p_blank, c_blank], phone_cost: 360, snap: 0}
+      zero: {members: [p_zero, c_zero], phone_cost: 360, snap: 0}
+    households:
+      marked: {members: [p_marked, c_marked], state_code: NV}
+      blank: {members: [p_blank, c_blank], state_code: NV}
+      zero: {members: [p_zero, c_zero], state_code: NV}
+  output:
+    # Only marked income drops from 21600 to 21400, below 1.35 × 15930 = 21505.50.
+    fcc_gross_income_person: [21400, 0, 21400, 200, 21400, 200]
+    lifeline: [111, 0, 0]
+
+- name: Nevada small jobs with the exclusion last
+  period: 2015
+  input:
+    people:
+      p_zero: {age: 45, employment_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_zero: {is_tax_unit_dependent: true, age: 16, employment_income: 200, ssi: 0, medicaid_enrolled: false, fcc_occasional_job_pay: 0}
+      p_blank: {age: 45, employment_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_blank: {is_tax_unit_dependent: true, age: 16, employment_income: 200, ssi: 0, medicaid_enrolled: false}
+      p_marked: {age: 45, employment_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_marked: {is_tax_unit_dependent: true, age: 16, employment_income: 200, ssi: 0, medicaid_enrolled: false, fcc_occasional_job_pay: 200}
+    tax_units:
+      zero: {members: [p_zero, c_zero]}
+      blank: {members: [p_blank, c_blank]}
+      marked: {members: [p_marked, c_marked]}
+    families:
+      zero: {members: [p_zero, c_zero]}
+      blank: {members: [p_blank, c_blank]}
+      marked: {members: [p_marked, c_marked]}
+    spm_units:
+      zero: {members: [p_zero, c_zero], phone_cost: 360, snap: 0}
+      blank: {members: [p_blank, c_blank], phone_cost: 360, snap: 0}
+      marked: {members: [p_marked, c_marked], phone_cost: 360, snap: 0}
+    households:
+      zero: {members: [p_zero, c_zero], state_code: NV}
+      blank: {members: [p_blank, c_blank], state_code: NV}
+      marked: {members: [p_marked, c_marked], state_code: NV}
+  output:
+    # Only marked income drops from 21600 to 21400, below 1.35 × 15930 = 21505.50.
+    fcc_gross_income_person: [21400, 200, 21400, 200, 21400, 0]
+    lifeline: [0, 0, 111]
+
+- name: Nevada student aid with the exclusion first
+  period: 2015
+  input:
+    people:
+      p_marked: {age: 45, irs_gross_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_marked: {is_tax_unit_dependent: true, age: 16, irs_gross_income: 900, ssi: 0, medicaid_enrolled: false, fcc_student_aid_in_income: 900}
+      p_blank: {age: 45, irs_gross_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_blank: {is_tax_unit_dependent: true, age: 16, irs_gross_income: 900, ssi: 0, medicaid_enrolled: false}
+      p_zero: {age: 45, irs_gross_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_zero: {is_tax_unit_dependent: true, age: 16, irs_gross_income: 900, ssi: 0, medicaid_enrolled: false, fcc_student_aid_in_income: 0}
+    tax_units:
+      marked: {members: [p_marked, c_marked]}
+      blank: {members: [p_blank, c_blank]}
+      zero: {members: [p_zero, c_zero]}
+    families:
+      marked: {members: [p_marked, c_marked]}
+      blank: {members: [p_blank, c_blank]}
+      zero: {members: [p_zero, c_zero]}
+    spm_units:
+      marked: {members: [p_marked, c_marked], phone_cost: 360, snap: 0}
+      blank: {members: [p_blank, c_blank], phone_cost: 360, snap: 0}
+      zero: {members: [p_zero, c_zero], phone_cost: 360, snap: 0}
+    households:
+      marked: {members: [p_marked, c_marked], state_code: NV}
+      blank: {members: [p_blank, c_blank], state_code: NV}
+      zero: {members: [p_zero, c_zero], state_code: NV}
+  output:
+    # Only marked income drops from 22300 to 21400, below 1.35 × 15930 = 21505.50.
+    fcc_gross_income_person: [21400, 0, 21400, 900, 21400, 900]
+    lifeline: [111, 0, 0]
+
+- name: Nevada student aid with the exclusion last
+  period: 2015
+  input:
+    people:
+      p_zero: {age: 45, irs_gross_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_zero: {is_tax_unit_dependent: true, age: 16, irs_gross_income: 900, ssi: 0, medicaid_enrolled: false, fcc_student_aid_in_income: 0}
+      p_blank: {age: 45, irs_gross_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_blank: {is_tax_unit_dependent: true, age: 16, irs_gross_income: 900, ssi: 0, medicaid_enrolled: false}
+      p_marked: {age: 45, irs_gross_income: 21400, ssi: 0, medicaid_enrolled: false}
+      c_marked: {is_tax_unit_dependent: true, age: 16, irs_gross_income: 900, ssi: 0, medicaid_enrolled: false, fcc_student_aid_in_income: 900}
+    tax_units:
+      zero: {members: [p_zero, c_zero]}
+      blank: {members: [p_blank, c_blank]}
+      marked: {members: [p_marked, c_marked]}
+    families:
+      zero: {members: [p_zero, c_zero]}
+      blank: {members: [p_blank, c_blank]}
+      marked: {members: [p_marked, c_marked]}
+    spm_units:
+      zero: {members: [p_zero, c_zero], phone_cost: 360, snap: 0}
+      blank: {members: [p_blank, c_blank], phone_cost: 360, snap: 0}
+      marked: {members: [p_marked, c_marked], phone_cost: 360, snap: 0}
+    households:
+      zero: {members: [p_zero, c_zero], state_code: NV}
+      blank: {members: [p_blank, c_blank], state_code: NV}
+      marked: {members: [p_marked, c_marked], state_code: NV}
+  output:
+    # Only marked income drops from 22300 to 21400, below 1.35 × 15930 = 21505.50.
+    fcc_gross_income_person: [21400, 900, 21400, 900, 21400, 0]
+    lifeline: [0, 0, 111]
+
+- name: Babysitting and regular wages with missing tax parameters
+  period: 2014
+  input:
+    people:
+      p_irregular: {age: 45, irs_gross_income: 11700}
+      c_irregular: {is_tax_unit_dependent: true, age: 16, employment_income: 720, fcc_occasional_job_pay: 720}
+      p_regular: {age: 45, irs_gross_income: 11700}
+      c_regular: {is_tax_unit_dependent: true, age: 16, employment_income: 720}
+    tax_units:
+      irregular: {members: [p_irregular, c_irregular]}
+      regular: {members: [p_regular, c_regular]}
+    families:
+      irregular: {members: [p_irregular, c_irregular]}
+      regular: {members: [p_regular, c_regular]}
+    spm_units:
+      irregular: {members: [p_irregular, c_irregular]}
+      regular: {members: [p_regular, c_regular]}
+    households:
+      irregular: {members: [p_irregular, c_irregular], state_code: NV}
+      regular: {members: [p_regular, c_regular], state_code: NV}
+  output:
+    # Only ordinary wages increase 11700 to 12420.
+    fcc_gross_income_person: [11700, 0, 11700, 720]
+
+- name: Survivor payments supplement wages in the fallback
+  period: 2014
+  input:
+    people:
+      p_survivor: {age: 45, irs_gross_income: 14600}
+      c_survivor: {is_tax_unit_dependent: true, age: 16, employment_income: 2100, social_security_survivors: 5100}
+    tax_units:
+      survivor: {members: [p_survivor, c_survivor]}
+    families:
+      survivor: {members: [p_survivor, c_survivor]}
+    spm_units:
+      survivor: {members: [p_survivor, c_survivor]}
+    households:
+      survivor: {members: [p_survivor, c_survivor], state_code: NV}
+  output:
+    # 14600 + 2100 + 5100 = 21800 including all survivor payments.
+    fcc_gross_income_person: [14600, 7200]
+
+- name: Monthly SSI counts only for the recipient
+  period: 2014
+  input:
+    people:
+      p_paid: {age: 45, irs_gross_income: 0, ssi: {2014-01: 300, 2014-02: 300, 2014-03: 300, 2014-04: 300, 2014-05: 300, 2014-06: 300, 2014-07: 300, 2014-08: 300, 2014-09: 300, 2014-10: 300, 2014-11: 300, 2014-12: 300}}
+      c_paid: {is_tax_unit_dependent: true, age: 7}
+      p_flag: {age: 45, irs_gross_income: 0}
+      c_flag: {is_tax_unit_dependent: true, age: 7, receives_ssi: true}
+    tax_units:
+      paid: {members: [p_paid, c_paid]}
+      flag: {members: [p_flag, c_flag]}
+    families:
+      paid: {members: [p_paid, c_paid]}
+      flag: {members: [p_flag, c_flag]}
+    spm_units:
+      paid: {members: [p_paid, c_paid]}
+      flag: {members: [p_flag, c_flag]}
+    households:
+      paid: {members: [p_paid, c_paid], state_code: FL}
+      flag: {members: [p_flag, c_flag], state_code: FL}
+  output:
+    # 12 × 300 = 3600. A receipt flag alone supplies no amount.
+    fcc_gross_income_person: [3600, 0, 0, 0]
+
+- name: Reported taxable benefits are a lower bound on Social Security
+  period: 2015
+  input:
+    people:
+      p_part: {age: 45, irs_gross_income: 20000}
+      c_part: {is_tax_unit_dependent: true, age: 16, dependent_taxable_social_security: 1000}
+      p_full: {age: 45, irs_gross_income: 20000}
+      c_full: {is_tax_unit_dependent: true, age: 16, dependent_taxable_social_security: 1000, social_security: 4000}
+    tax_units:
+      part: {members: [p_part, c_part]}
+      full: {members: [p_full, c_full]}
+    families:
+      part: {members: [p_part, c_part]}
+      full: {members: [p_full, c_full]}
+    spm_units:
+      part: {members: [p_part, c_part]}
+      full: {members: [p_full, c_full]}
+    households:
+      part: {members: [p_part, c_part], state_code: NV}
+      full: {members: [p_full, c_full], state_code: NV}
+  output:
+    # The 1000 is already included in the 4000.
+    fcc_gross_income_person: [20000, 1000, 20000, 4000]
+
+# 47 CFR 54.400(f) and (h), 2015 edition: income of "all members of a household",
+# which "may include related and unrelated persons". The limit for two people is
+# 1.35 x 15,930 = 21,505.50.
+- name: An unrelated adult who files no return counts first
+  period: 2015
+  input:
+    people:
+      over_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      over_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      under_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      under_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      over: {members: [over_filer, over_other]}
+      under: {members: [under_filer, under_other]}
+    families:
+      over: {members: [over_filer, over_other]}
+      under: {members: [under_filer, under_other]}
+    spm_units:
+      over: {members: [over_filer, over_other], phone_cost: 360, snap: 0}
+      under: {members: [under_filer, under_other], phone_cost: 360, snap: 0}
+    households:
+      over: {members: [over_filer, over_other], state_code: NV}
+      under: {members: [under_filer, under_other], state_code: NV}
+  output:
+    # 24,000 and 21,000.
+    irs_gross_income: [12000, 0, 12000, 0]
+    fcc_gross_income_person: [12000, 12000, 12000, 9000]
+    lifeline: [0, 111]
+
+- name: An unrelated adult who files no return counts last
+  period: 2015
+  input:
+    people:
+      under_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      under_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, ssi: 0, medicaid_enrolled: false}
+      over_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      over_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      under: {members: [under_filer, under_other]}
+      over: {members: [over_filer, over_other]}
+    families:
+      under: {members: [under_filer, under_other]}
+      over: {members: [over_filer, over_other]}
+    spm_units:
+      under: {members: [under_filer, under_other], phone_cost: 360, snap: 0}
+      over: {members: [over_filer, over_other], phone_cost: 360, snap: 0}
+    households:
+      under: {members: [under_filer, under_other], state_code: NV}
+      over: {members: [over_filer, over_other], state_code: NV}
+  output:
+    fcc_gross_income_person: [12000, 9000, 12000, 12000]
+    lifeline: [111, 0]
+
+- name: An unrelated adult counts beside the filer's entered total
+  period: 2015
+  input:
+    people:
+      home_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, irs_gross_income: 12000, ssi: 0, medicaid_enrolled: false}
+      home_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_filer, home_other]}
+    families:
+      home: {members: [home_filer, home_other]}
+    spm_units:
+      home: {members: [home_filer, home_other], phone_cost: 360, snap: 0}
+    households:
+      home: {members: [home_filer, home_other], state_code: NV}
+  output:
+    # The other adult's blank entry is stored as zero. Their wages still count.
+    fcc_gross_income_person: [12000, 12000]
+    lifeline: 0
+
+- name: An unrelated adult's entered total counts if it is higher
+  period: 2015
+  input:
+    people:
+      home_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 9000, irs_gross_income: 9000, ssi: 0, medicaid_enrolled: false}
+      home_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, irs_gross_income: 13000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_filer, home_other]}
+    families:
+      home: {members: [home_filer, home_other]}
+    spm_units:
+      home: {members: [home_filer, home_other], phone_cost: 360, snap: 0}
+    households:
+      home: {members: [home_filer, home_other], state_code: NV}
+  output:
+    fcc_gross_income_person: [9000, 13000]
+    lifeline: 0
+
+- name: An unrelated adult who files no return in 2014
+  period: 2014
+  input:
+    people:
+      home_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0, ssi: 0, medicaid_enrolled: false}
+      home_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_filer, home_other]}
+    families:
+      home: {members: [home_filer, home_other]}
+    spm_units:
+      home: {members: [home_filer, home_other], phone_cost: 360, snap: 0}
+    households:
+      home: {members: [home_filer, home_other], state_code: NV}
+  output:
+    fcc_gross_income_person: [12000, 9000]
+
+- name: An unrelated adult's entered total counts with missing tax parameters
+  period: 2014
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, irs_gross_income: 12000}
+      other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, irs_gross_income: 9000}
+    tax_units:
+      home: {members: [filer, other]}
+    families:
+      home: {members: [filer, other]}
+    spm_units:
+      home: {members: [filer, other]}
+    households:
+      home: {members: [filer, other], state_code: NV}
+  output:
+    fcc_gross_income_person: [12000, 9000]

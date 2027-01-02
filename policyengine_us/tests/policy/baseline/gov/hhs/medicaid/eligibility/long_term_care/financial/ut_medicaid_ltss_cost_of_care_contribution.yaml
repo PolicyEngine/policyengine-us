@@ -1,0 +1,473 @@
+- name: Case 1, Utah pension below the private-pay rate.
+  period: 2026-07
+  input: &pension
+    state_code: {2026: UT}
+    age: {2026: 80}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_individual_countable_resources: 1_500
+    medicaid_ltss_cost_of_care: 7_000
+    medicaid_ltss_reported_gross_unearned_income: 1_800
+  output: &pension_result
+    # R414-304-11(13), (15). $1,800 - $45 = $1,755 < $7,000.
+    ut_medicaid_ltss_cost_of_care_contribution: 1_755.0000
+    medicaid_ltss_financial_pathway: INSTITUTIONAL_MEDICALLY_NEEDY
+    is_medicaid_ltss_financial_threshold_eligible: true
+
+- name: Case 2, equality with the private-pay rate passes.
+  period: 2026-07
+  input: &at_rate
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 7_045
+  output: &at_rate_result
+    # $7,045 - $45 = $7,000. R414-304-11(15) includes equality.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 7_000.0000
+
+- name: Case 3, a contribution one cent above the rate fails.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 7_045.01
+  output:
+    # $7,045.01 - $45 = $7,000.01 > $7,000.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 7_000.0100
+    is_medicaid_ltss_financial_threshold_eligible: false
+
+- name: Case 4, the first $125 of pay is disregarded.
+  period: 2026-07
+  input:
+    <<: *at_rate
+    medicaid_ltss_reported_gross_earned_income: 125
+  # $7,045 + ($125 - $125) - $45 = $7,000.
+  output: *at_rate_result
+
+- name: Case 5, pay above the disregard counts.
+  period: 2026-07
+  input:
+    <<: *at_rate
+    medicaid_ltss_reported_gross_earned_income: 126
+  output:
+    # $7,045 + ($126 - $125) - $45 = $7,001 > $7,000.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 7_001.0000
+    is_medicaid_ltss_financial_threshold_eligible: false
+
+- name: Case 6, pay at the disregard leaves five dollars below the rate.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 7_040
+    medicaid_ltss_reported_gross_earned_income: 125
+  output:
+    # $7,040 + ($125 - $125) - $45 = $6,995.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 6_995.0000
+
+- name: Case 7, state assistance remains in gross income.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 7_095
+    medicaid_ltss_state_local_needs_based_assistance: 50
+  output:
+    # $7,045 + $50 in aid - $45 = $7,050 > $7,000.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 7_050.0000
+    is_medicaid_ltss_financial_threshold_eligible: false
+
+- name: Case 8, Utah excludes the reduced veterans pension.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 7_135
+    medicaid_ltss_excluded_non_income: 90
+  # $7,135 - $90 - $45 = $7,000.
+  output: *at_rate_result
+
+- name: Case 9, the first month excludes SSI.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 1_014
+    medicaid_ltss_ssi_income: 714
+  output:
+    # SSI = $994 - ($300 - $20) = $714. $1,014 - $714 - $45 = $255.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 255.0000
+
+- name: Case 10, the resident's medical bill brings the contribution to the rate.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 7_245
+    medicaid_ltss_medically_needy_expenses: 200
+  # $7,245 - $45 - $200 = $7,000.
+  output: *at_rate_result
+
+- name: Case 11, expenses cannot make the contribution negative.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_reported_gross_unearned_income: 100
+    medicaid_ltss_medically_needy_expenses: 200
+  output: &zero_due
+    # max($100 - $45 - $200, $0) = $0.
+    <<: *pension_result
+    ut_medicaid_ltss_cost_of_care_contribution: 0.0000
+
+- name: Case 12a, savings at Utah's individual limit.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_individual_countable_resources: 2_000
+  # $1,800 - $45 = $1,755. $2,000 meets R414-305-3.
+  output: *pension_result
+
+- name: Case 12b, savings one cent above the limit.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_individual_countable_resources: 2_000.01
+  output: &pension_fails
+    # $1,800 - $45 = $1,755, but $2,000.01 > $2,000.
+    <<: *pension_result
+    is_medicaid_ltss_financial_threshold_eligible: false
+
+- name: Case 13a, all home equity at the 2026 federal minimum.
+  period: 2026-07
+  input: &home
+    <<: *pension
+    medicaid_ltss_home_market_value: 752_000
+    medicaid_ltss_home_ownership_share: 1
+  # $1,800 - $45 = $1,755. $752,000 x 1 meets the cap.
+  output: *pension_result
+
+- name: Case 13b, home equity a dollar above the limit.
+  period: 2026-07
+  input:
+    <<: *home
+    medicaid_ltss_home_market_value: 752_001
+  # $1,800 - $45 = $1,755, but $752,001 x 1 > $752,000.
+  output: *pension_fails
+
+- name: Case 14, no rate and a positive contribution.
+  period: 2026-07
+  input: &no_rate
+    state_code: {2026: UT}
+    age: {2026: 80}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_individual_countable_resources: 1_500
+    medicaid_ltss_reported_gross_unearned_income: 1_800
+  # $1,800 - $45 = $1,755 > the default $0 rate.
+  output: *pension_fails
+
+- name: Case 15, no rate and no contribution.
+  period: 2026-07
+  input:
+    <<: *no_rate
+    medicaid_ltss_reported_gross_unearned_income: 45
+  # $45 - $45 = $0, equal to the default rate.
+  output: *zero_due
+
+- name: Case 16, annual private pension supplies the monthly income.
+  period: 2026-07
+  input:
+    state_code: {2026: UT}
+    age: {2026: 80}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_non_delaware_assistance_unit_size: 1
+    medicaid_ltss_individual_countable_resources: 1_500
+    medicaid_ltss_cost_of_care: 7_000
+    taxable_private_pension_income: {2026: 84_540}
+  # $84,540 / 12 - $45 = $7,000.
+  output: *at_rate_result
+
+- name: Case 17a, community spouse.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_has_community_spouse: true
+  output: &outside
+    # A spouse at home puts the resident outside the screen, so $0.
+    ut_medicaid_ltss_cost_of_care_contribution: 0.0000
+    medicaid_ltss_financial_pathway: UNMODELED
+    is_medicaid_ltss_financial_threshold_eligible: false
+
+- name: Case 17b, home and community-based services.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_setting: HCBS
+  # No institutional stay, so $0.
+  output: *outside
+
+- name: Case 17c, hospital inpatient.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_is_hospital_inpatient: true
+  # Hospital stays are outside the nursing home screen, so $0.
+  output: *outside
+
+- name: Case 17d, age 40 without blindness or disability.
+  period: 2026-07
+  input: &younger
+    <<: *pension
+    age: {2026: 40}
+  # 40 < 65 with no other qualifying condition, so $0.
+  output: *outside
+
+- name: Case 17e, blind child.
+  period: 2026-07
+  input:
+    <<: *pension
+    age: {2026: 12}
+    is_blind: {2026: true}
+  # 12 < 18 even though blind, so $0.
+  output: *outside
+
+- name: Case 17f, spouse in the marital unit without a care entry.
+  period: 2026-07
+  input:
+    people:
+      resident: &resident
+        age: {2026: 80}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_individual_countable_resources: 1_500
+        medicaid_ltss_cost_of_care: 7_000
+        medicaid_ltss_reported_gross_unearned_income: 1_800
+      spouse:
+        age: {2026: 80}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: {2026: UT}}
+  output:
+    # Two spouses exclude both people from this screen, so each owes $0 here.
+    ut_medicaid_ltss_cost_of_care_contribution: [0.0000, 0.0000]
+    medicaid_ltss_financial_pathway: [UNMODELED, UNMODELED]
+    is_medicaid_ltss_financial_threshold_eligible: [false, false]
+
+- name: Case 17g, no assistance unit size.
+  period: 2026-07
+  input:
+    state_code: {2026: UT}
+    age: {2026: 80}
+    medicaid_ltss_setting: INSTITUTIONAL
+    medicaid_ltss_individual_countable_resources: 1_500
+    medicaid_ltss_cost_of_care: 7_000
+    medicaid_ltss_reported_gross_unearned_income: 1_800
+  # No confirmed one-person unit, so $0.
+  output: *outside
+
+- name: Case 18a, blind adult under 65.
+  period: 2026-07
+  input:
+    <<: *younger
+    is_blind: {2026: true}
+  # Blindness qualifies at 40, so $1,800 - $45 = $1,755.
+  output: *pension_result
+
+- name: Case 18b, disabled adult under 65.
+  period: 2026-07
+  input:
+    <<: *younger
+    meets_ssi_disability_criteria: {2026: true}
+  # Disability qualifies at 40, so $1,800 - $45 = $1,755.
+  output: *pension_result
+
+- name: Case 19a, the month before a July 15 birthday.
+  period: 2026-06
+  input: &july_birthday
+    <<: *pension
+    age: {2026: 65}
+    social_security_birth_month: {2026: 7}
+    social_security_birth_day: {2026: 15}
+  # Still 64 in June, so $0.
+  output: *outside
+
+- name: Case 19b, the month of a July 15 birthday.
+  period: 2026-07
+  input: *july_birthday
+  # Turns 65 in July, so $1,800 - $45 = $1,755.
+  output: *pension_result
+
+- name: Case 19c, the month before an August 1 birthday.
+  period: 2026-07
+  input: &august_birthday
+    <<: *pension
+    age: {2026: 65}
+    social_security_birth_month: {2026: 8}
+    social_security_birth_day: {2026: 1}
+  # Section 303 uses the birthday month. July is too early, so $0.
+  output: *outside
+
+- name: Case 19d, the month of an August 1 birthday.
+  period: 2026-08
+  input: *august_birthday
+  # Turns 65 in August, so $1,800 - $45 = $1,755.
+  output: *pension_result
+
+- name: Case 20, a July bill cannot be deducted again in August.
+  period: 2026-07
+  input:
+    state_code: {2026: UT}
+    age: {2026: 80}
+    medicaid_ltss_setting: {2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL}
+    medicaid_ltss_non_delaware_assistance_unit_size: {2026-07: 1, 2026-08: 1}
+    medicaid_ltss_individual_countable_resources: {2026-07: 1_500, 2026-08: 1_500}
+    medicaid_ltss_cost_of_care: {2026-07: 7_000, 2026-08: 7_000}
+    medicaid_ltss_reported_gross_unearned_income: {2026-07: 7_245, 2026-08: 7_245}
+    medicaid_ltss_medically_needy_expenses: {2026-07: 200}
+  output:
+    # July $7,245 - $45 - $200 = $7,000. August $7,245 - $45 = $7,200.
+    ut_medicaid_ltss_cost_of_care_contribution: {2026-07: 7_000.0000, 2026-08: 7_200.0000}
+    medicaid_ltss_financial_pathway:
+      2026-07: INSTITUTIONAL_MEDICALLY_NEEDY
+      2026-08: INSTITUTIONAL_MEDICALLY_NEEDY
+    is_medicaid_ltss_financial_threshold_eligible: {2026-07: true, 2026-08: false}
+
+- name: Case 21a, only the first Utah resident reports a bill.
+  period: 2026-07
+  input:
+    people:
+      first: &with_bill
+        <<: *resident
+        medicaid_ltss_reported_gross_unearned_income: 7_245
+        medicaid_ltss_medically_needy_expenses: 200
+      second: &without_bill
+        <<: *resident
+        medicaid_ltss_reported_gross_unearned_income: 7_245
+    marital_units: &singles
+      m1: {members: [first]}
+      m2: {members: [second]}
+    households: &utah_homes
+      h1: {members: [first], state_code: {2026: UT}}
+      h2: {members: [second], state_code: {2026: UT}}
+  output:
+    # $7,245 - $45 = $7,200 each. Only the first deducts $200 to owe $7,000.
+    ut_medicaid_ltss_cost_of_care_contribution: [7_000.0000, 7_200.0000]
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false]
+
+- name: Case 21b, only the second Utah resident reports a bill.
+  period: 2026-07
+  input:
+    people:
+      first: *without_bill
+      second: *with_bill
+    marital_units: *singles
+    households: *utah_homes
+  output:
+    # $7,245 - $45 = $7,200 each. Only the second deducts $200 to owe $7,000.
+    ut_medicaid_ltss_cost_of_care_contribution: [7_200.0000, 7_000.0000]
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true]
+
+- name: Case 21c, Utah resident followed by an Ohio resident over the cap.
+  period: 2026-07
+  input:
+    people:
+      first: &higher_income
+        <<: *resident
+        medicaid_ltss_reported_gross_unearned_income: 3_500
+      second: *higher_income
+    marital_units: *singles
+    households: &utah_ohio
+      h1: {members: [first], state_code: {2026: UT}}
+      h2: {members: [second], state_code: {2026: OH}}
+  output:
+    # Utah $3,500 - $45 = $3,455. Ohio $3,500 > $2,982, with $0 Utah contribution.
+    ut_medicaid_ltss_cost_of_care_contribution: [3_455.0000, 0.0000]
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [true, false]
+
+- name: Case 21d, Ohio resident over the cap followed by a Utah resident.
+  period: 2026-07
+  input:
+    people:
+      first: *higher_income
+      second: *higher_income
+    marital_units: *singles
+    households: &ohio_utah
+      h1: {members: [first], state_code: {2026: OH}}
+      h2: {members: [second], state_code: {2026: UT}}
+  output:
+    # Ohio $3,500 > $2,982, with $0 Utah contribution. Utah $3,500 - $45 = $3,455.
+    ut_medicaid_ltss_cost_of_care_contribution: [0.0000, 3_455.0000]
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY]
+    is_medicaid_ltss_financial_threshold_eligible: [false, true]
+
+- name: Case 21e, Ohio resident below the cap followed by a Utah pensioner.
+  period: 2026-07
+  input:
+    people:
+      first: &below_cap
+        <<: *resident
+        medicaid_ltss_reported_gross_unearned_income: 2_900
+      second: *resident
+    marital_units: *singles
+    households: *ohio_utah
+  output:
+    # Ohio $2,900 < $2,982, with $0 Utah contribution. Utah $1,800 - $45 = $1,755.
+    ut_medicaid_ltss_cost_of_care_contribution: [0.0000, 1_755.0000]
+    medicaid_ltss_financial_pathway: [SPECIAL_INCOME, INSTITUTIONAL_MEDICALLY_NEEDY]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true]
+
+- name: Case 21f, Utah pensioner followed by an Ohio resident below the cap.
+  period: 2026-07
+  input:
+    people:
+      first: *resident
+      second: *below_cap
+    marital_units: *singles
+    households: *utah_ohio
+  output:
+    # Utah $1,800 - $45 = $1,755. Ohio $2,900 < $2,982, with $0 Utah contribution.
+    ut_medicaid_ltss_cost_of_care_contribution: [1_755.0000, 0.0000]
+    medicaid_ltss_financial_pathway: [INSTITUTIONAL_MEDICALLY_NEEDY, SPECIAL_INCOME]
+    is_medicaid_ltss_financial_threshold_eligible: [true, true]
+
+- name: Case 22a, entering default values preserves the pension result.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_ssi_income: 0
+    medicaid_ltss_excluded_non_income: 0
+    medicaid_ltss_medically_needy_expenses: 0
+    medicaid_ltss_has_community_spouse: false
+    medicaid_ltss_is_hospital_inpatient: false
+    medicaid_ltss_waiver: NONE
+    medicaid_ltss_home_market_value: 0
+  # $1,800 - $0 - $0 - $45 - $0 = $1,755.
+  output: *pension_result
+
+- name: Case 22b, an explicit zero rate matches a missing rate.
+  period: 2026-07
+  input:
+    <<: *pension
+    medicaid_ltss_cost_of_care: 0
+  # $1,800 - $45 = $1,755 > $0.
+  output: *pension_fails
+
+- name: Case 23a, December 2025 precedes the Utah screen.
+  period: 2025-12
+  input:
+    <<: *at_rate
+    state_code: {2025: UT}
+    age: {2025: 80}
+  # Before January 2026 the contribution defaults to $0.
+  output: *outside
+
+- name: Case 23b, the Utah screen continues in January 2027.
+  period: 2027-01
+  input:
+    <<: *at_rate
+    state_code: {2027: UT}
+    age: {2027: 80}
+  # $7,045 - $45 = $7,000.
+  output: *at_rate_result

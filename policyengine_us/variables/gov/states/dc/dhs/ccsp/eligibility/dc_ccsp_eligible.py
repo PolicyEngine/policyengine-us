@@ -53,6 +53,31 @@ class dc_ccsp_payable_child(Variable):
         )
 
 
+def in_free_place(person, period):
+    """Children in care whose place costs nothing beside a sibling's paid one.
+
+    An entered charge of zero shows a free place if the family lists every
+    child in care, nobody else has a charge and the charges add up to its
+    bill. A blank is stored as -0.0 and says nothing.
+    """
+    year = period.this_year
+    name = "pre_subsidy_childcare_expenses"
+    if not current_family_rules(period) or not has_input_for_period(
+        person.simulation, name, year
+    ):
+        return np.zeros(person.count, dtype=bool)
+    charge = person(name, year)
+    reported = np.isfinite(charge) & ~np.signbit(charge)
+    attending = person("childcare_attending_days_per_month", year) > 0
+    listed = where(attending, person("is_child", year) & reported, charge == 0)
+    family = person.spm_unit
+    cents = np.rint(charge.astype(np.float64) * 100)
+    bill = family("spm_unit_pre_subsidy_childcare_expenses", year)
+    total = np.rint(bill.astype(np.float64) * 100)
+    complete = (total > 0) & (family.sum(cents) == total) & family.all(listed)
+    return complete & attending & (charge == 0)
+
+
 def payment_children(person, period):
     # A unit decision still ranks only the children in care (§5.1).
     together = (
@@ -60,11 +85,13 @@ def payment_children(person, period):
         if current_family_rules(period)
         else person("dc_ccsp_eligible_child", period)
     )
+    # Section 5.1 puts the fee on children who receive subsidized care.
+    paid_place = ~in_free_place(person, period)
     simulation = person.simulation
     if period in simulation.get_holder("dc_ccsp_eligible").get_input_periods(
         simulation.branch_name
     ):
-        return together
+        return together & paid_place
     child = person("dc_ccsp_payable_child", period)
     settled, _ = caregiver_matches(person, period, child)
-    return where(settled, child, together)
+    return where(settled, child, together) & paid_place

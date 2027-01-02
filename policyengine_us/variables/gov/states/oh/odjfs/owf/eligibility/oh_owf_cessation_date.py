@@ -8,6 +8,8 @@ class oh_owf_cessation_date(Variable):
     definition_period = MONTH
     documentation = (
         "In the application month, enter the most recent date the same "
-        "assistance group stopped participating in Ohio Works First."
+        "assistance group stopped participating in Ohio Works First. From "
+        "October 2016, payments stop for months beginning on or after that "
+        "date until reapplication, unless the group is enrolled."
     )
     reference = "https://codes.ohio.gov/ohio-revised-code/section-5107.10"
