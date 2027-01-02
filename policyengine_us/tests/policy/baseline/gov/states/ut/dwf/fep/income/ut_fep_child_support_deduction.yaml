@@ -1,0 +1,225 @@
+# DWS 441-4, R986-200-205, 238–239 and Table 1. The annual expense
+# belongs to the payer. The unrelated adult files separately unless noted.
+- name: Both parents file jointly while an outsider files separately
+  period: 2026
+  input: &joint
+    people: &parents
+      p: &payer {age: 37, person_id: 1, own_children_in_household: 1, employment_income: 4800, child_support_expense: 1200}
+      q: &second {age: 34, person_id: 2, own_children_in_household: 1}
+      c: &child {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      a: &outside {age: 33, person_id: 4, own_children_in_household: 0}
+    marital_units: &pair
+      couple: {members: [p, q]}
+      child: {members: [c]}
+      outside: {members: [a]}
+    tax_units: &together
+      return: {members: [p, q, c]}
+      outside: {members: [a]}
+    spm_units:
+      family: {members: [p, q, c, a]}
+    households:
+      home: {members: [p, q, c, a], state_code: UT}
+  output:
+    # (4800 / 12 - 100) / 2 - 1200 / 12 = 50. 12 * (662 - 50).
+    ut_fep: 7344.0000
+
+- name: Joint parents pay 1440 for a child outside the case
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      <<: *parents
+      p: {<<: *payer, age: 42, child_support_expense: 1440}
+      q: {<<: *second, age: 43}
+      a: {<<: *outside, age: 39}
+      c: {<<: *child, age: 15}
+  output:
+    ut_fep: 7584.0000  # 12 * (662 - (400 - 100) / 2 + 1440 / 12)
+
+- name: A parent files jointly with a stepparent
+  period: 2026
+  input: &step
+    <<: *joint
+    people: &step_family
+      <<: *parents
+      q: {<<: *second, own_children_in_household: 0}
+      c: {<<: *child, parent_2_id: 0}
+  output:
+    ut_fep: 7344.0000  # 12 * (662 - (400 - 100) / 2 + 100)
+
+- name: A parent files separately from a stepparent
+  period: 2026
+  input: &separate
+    <<: *step
+    tax_units: &apart
+      payer: {members: [p, c]}
+      spouse: {members: [q]}
+      outside: {members: [a]}
+  output:
+    ut_fep: 7344.0000  # 12 * (662 - (400 - 100) / 2 + 100)
+
+- name: Joint parent and stepparent across the October 2022 increase
+  period: 2022
+  input: *step
+  output:
+    # (400 - 100) / 2 - 100 = 50. 9 * (498 - 50) + 3 * (662 - 50).
+    ut_fep: 5868.0000
+
+- name: Separate parent and stepparent across the October 2022 increase
+  period: 2022
+  input: *separate
+  output:
+    # (400 - 100) / 2 - 100 = 50. 9 * (498 - 50) + 3 * (662 - 50).
+    ut_fep: 5868.0000
+
+- name: Both parents and a stepparent belong to the case
+  period: 2026
+  input:
+    people:
+      <<: *step_family
+      r: {age: 33, person_id: 3, own_children_in_household: 1}
+      c: {<<: *child, person_id: 5, parent_2_id: 3}
+      a: {<<: *outside, age: 32}
+    marital_units:
+      <<: *pair
+      other: {members: [r]}
+    tax_units:
+      <<: *together
+      other: {members: [r]}
+    spm_units:
+      family: {members: [p, q, r, c, a]}
+    households:
+      home: {members: [p, q, r, c, a], state_code: UT}
+  output:
+    ut_fep: 8700.0000  # 12 * (775 - (400 - 100) / 2 + 100)
+
+- name: A separately filing adult has neither a count nor a parent link
+  period: 2026
+  input: &unknown
+    <<: *separate
+    people:
+      <<: *step_family
+      q: {age: 34, person_id: 2}
+    marital_units: &single
+      payer: {members: [p]}
+      second: {members: [q]}
+      child: {members: [c]}
+      outside: {members: [a]}
+  output:
+    # These entries fit two families. After (400 - 100) / 2 - 100 = 50,
+    # 12 * (662 - 50) = 7344 for parents or 12 * (531 - 50) = 5772
+    # for one parent. 7344 is nearer than main's 7500 for both.
+    ut_fep: 7344.0000
+
+- name: A missing second parent count across the October 2022 increase
+  period: 2022
+  input: *unknown
+  output:
+    # The possible parent stays. 9 * (498 - 50) + 3 * (662 - 50).
+    ut_fep: 5868.0000
+
+- name: A count of one identifies the separately filing second parent
+  period: 2026
+  input:
+    <<: *unknown
+    people:
+      <<: *step_family
+      q: *second
+  output:
+    ut_fep: 7344.0000  # 12 * (662 - 150 + 100)
+
+- name: A count of zero leaves the payer as the sole included adult
+  period: 2026
+  input: &sole
+    <<: *separate
+    marital_units: *single
+  output:
+    ut_fep: 5772.0000  # 12 * (531 - 150 + 100)
+
+- name: Two named parents file separately with one payer
+  period: 2026
+  input: &two
+    <<: *sole
+    people: *parents
+  output:
+    ut_fep: 7344.0000  # 12 * (662 - 150 + 100)
+
+- name: Two separately filing parents both pay support
+  period: 2026
+  input:
+    <<: *two
+    people:
+      <<: *parents
+      p: {<<: *payer, employment_income: 8400}
+      q: {<<: *second, child_support_expense: 1200}
+  output:
+    ut_fep: 6744.0000  # 12 * (662 - (700 - 100) / 2 + 2 * 100)
+
+- name: An excluded adult pays the support
+  period: 2026
+  input:
+    <<: *sole
+    people:
+      <<: *step_family
+      p: {<<: *payer, child_support_expense: 0}
+      a: {<<: *outside, child_support_expense: 1200}
+  output:
+    ut_fep: 4572.0000  # 12 * (531 - (400 - 100) / 2)
+
+- name: The payer shares a return with an excluded adult
+  period: 2026
+  input:
+    <<: *sole
+    tax_units: *together
+  output:
+    ut_fep: 4572.0000  # 12 * (531 - (400 - 100) / 2)
+
+- name: The stepparent pays support in a two-person marriage
+  period: 2026
+  input: &spouse_pays
+    <<: *step
+    people:
+      <<: *step_family
+      p: {<<: *payer, child_support_expense: 0}
+      q: {<<: *second, own_children_in_household: 0, child_support_expense: 1200}
+  output:
+    ut_fep: 7344.0000  # 12 * (662 - 150 + 100)
+
+- name: A marital unit of three does not identify the payer as a spouse
+  period: 2026
+  input:
+    <<: *spouse_pays
+    marital_units:
+      group: {members: [p, q, c]}
+      outside: {members: [a]}
+  output:
+    ut_fep: 6144.0000  # 12 * (662 - 150) without an identified spouse
+
+- name: A single adult without a parent link or count cannot claim a spouse's deduction
+  period: 2026
+  input:
+    <<: *unknown
+    people:
+      <<: *step_family
+      p: {<<: *payer, child_support_expense: 0}
+      q: {age: 34, person_id: 2, child_support_expense: 1200}
+  output:
+    ut_fep: 6144.0000  # 12 * (662 - 150) without an identified spouse
+
+- name: A second parent ID confirms the three-person award in 2022
+  period: 2022
+  input:
+    <<: *unknown
+    people:
+      <<: *parents
+      q: {age: 34, person_id: 2}
+  output:
+    # (400 - 100) / 2 - 100 = 50. 9 * (498 - 50) + 3 * (662 - 50).
+    ut_fep: 5868.0000
+
+- name: A zero count confirms the two-person award in 2022
+  period: 2022
+  input: *sole
+  output:
+    # (400 - 100) / 2 - 100 = 50. 9 * (399 - 50) + 3 * (531 - 50).
+    ut_fep: 4584.0000

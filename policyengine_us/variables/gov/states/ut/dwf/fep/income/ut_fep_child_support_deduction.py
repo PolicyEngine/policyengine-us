@@ -5,6 +5,10 @@ from policyengine_us.variables.gov.states.ut.dwf.fep.ut_fep_excluded import (
     family_child,
     family_parents,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    linked_child_count,
+)
 
 
 class ut_fep_child_support_deduction(Variable):
@@ -14,8 +18,10 @@ class ut_fep_child_support_deduction(Variable):
     documentation = (
         "Calculated result, not an input. Deduct the year's child support "
         "when all adults appear to belong to the case. From March 2009 the "
-        "sole included adult or either of two identified parents can also "
-        "deduct their own support as the only nondependent adult on their return. "
+        "sole included adult, a parent or a parent's spouse can also deduct "
+        "their own support if all nondependent adults on the return are "
+        "included and no other such adult in a separate marital unit is "
+        "identified as a parent by child count alone. "
         "An amount in ut_fep_child_support_paid, "
         "zero included, counts for its "
         "month. The other months share the rest of the year's support."
@@ -68,11 +74,26 @@ def support_cents(spm_unit, period, parameters):
     adult = ~family_child(person, period, parameters)
     included = adult & ~person("ut_fep_excluded", period)
     candidate = adult & ~person("is_tax_unit_dependent", period.this_year)
-    separate = candidate & (person.tax_unit.sum(candidate) == 1)
+    eligible_return = candidate & ~person.tax_unit.any(candidate & ~included)
     parents, _ = family_parents(person, period.this_year, ~adult)
-    adults = spm_unit.sum(included)
-    both = (adults == 2) & (spm_unit.sum(included & parents) == 2)
-    payer = included & separate & spm_unit.project((adults == 1) | both)
+    # A count alone on a shared return can refer to the payer rather
+    # than the minor. A parent ID or a shared marriage resolves this.
+    count_only = (
+        candidate
+        & included
+        & parents
+        & (linked_child_count(person, period.this_year, ~adult) == 0)
+    )
+    marriage = person.marital_unit
+    units = marriage.reference_entity.members_entity_id
+    for member in group_member_indices(person.tax_unit):
+        eligible_return &= ~(
+            (member >= 0) & count_only[member] & (units[member] != units)
+        )
+    # An unspecified marital unit can contain the entire household.
+    spouse = (marriage.nb_persons() == 2) & marriage.any(parents)
+    sole = spm_unit.project(spm_unit.sum(included) == 1)
+    payer = included & eligible_return & (sole | parents | spouse)
     allowed = (spm_unit.project(in_case) | payer) & ~spm_unit.project(
         ssi_in_month(spm_unit, period)
     )
