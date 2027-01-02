@@ -500,7 +500,7 @@
     # is below the 2024 guideline.
     nh_ccap_cost_share: {2023-06: 0, 2023-12: 0, 2024-01: 5, 2024-06: 5, 2024-07: 0}
 
-- name: Hours that are not an entry keep the smaller cost share where they could change the service level
+- name: Hours, student status, disability and business income do not change the guideline
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -579,13 +579,9 @@
       household_13: {members: [business_40, child_13], state_code: {2026: NH}}
       household_14: {members: [side_business_40, child_14], state_code: {2026: NH}}
   output:
-    # All incomes are $21,400, above the 2025 guideline of $21,150 for two people and
-    # below the 2026 one of $21,640. The full rule asks for $5 a week, and the earlier
-    # steps for $0. Seven commute hours lift 9 to 15 hours above 15 and 24 to 30
-    # hours above 30. 30.5 hours round up to 31, which is full-time already.
-    # Training hours, a disability or self-employment leave the hours open below
-    # full-time. $21,400 of net business income makes 57 hours, and $9,000 makes 24.
-    nh_ccap_cost_share: [5, 0, 0, 5, 5, 0, 0, 5, 0, 5, 0, 0, 5, 0]
+    # Under He-C 6910.18(a), (e), the July 2025 limits apply in January.
+    # $21,150 < $21,400 <= $29,187, so each family owes $5 a week.
+    nh_ccap_cost_share: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
 
 - name: July 2025, Case 4, income exactly at 100% FPG boundary, step 1.
   period: 2025-07
@@ -776,7 +772,7 @@
     # $27,320 * 1.38 / 12 = $3,141.80 is still Step 2.
     nh_ccap_cost_share: 5
 
-- name: An excluded adult settles only their own family's January cost share
+- name: Excluding an adult leaves both two-person families on the same January guideline
   period: 2026-01
   input:
     people:
@@ -804,5 +800,33 @@
       second: {members: [other_parent, other_child], state_code: {2026: NH}}
   output:
     # He-C 6910.07(j) and 6910.18(a), (e). $21,150 < $21,400 < $29,187.
-    # Only the second family keeps the $21,640 guideline for uncertain hours.
-    nh_ccap_cost_share: [5.0000, 0.0000]
+    # Each group has two members and owes $5 a week through June.
+    nh_ccap_cost_share: [5.0000, 5.0000]
+
+- name: At 28 hours the July share changes one cent above 138 percent
+  period: 2026-07
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        weekly_hours_worked_before_lsr: {2026: 28}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 29863.19
+          max: 29863.21
+          count: 3
+  output:
+    # He-C 6910.18(a), (e) keeps $5 through $21,640 * 1.38 = $29,863.20.
+    # One cent above, $29,863.21 * .07 / 12 / 4.33 = $40.2314 a week.
+    nh_ccap_cost_share: [5.0000, 5.0000, 40.2314]

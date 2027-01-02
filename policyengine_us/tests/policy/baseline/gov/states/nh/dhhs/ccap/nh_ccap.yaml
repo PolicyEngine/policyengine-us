@@ -1067,7 +1067,7 @@
     # 26 * (250 - 0.07 * 29,500 / 12 / 4.33) + 26 * 245 = $11,836.71.
     nh_child_care_subsidies: [13_000, 13_000, 12_870, 11_836.71]
 
-- name: A second filer whom the child's ids don't name keeps the family at the smaller cost share
+- name: Naming only one parent does not change the cost share steps for two filers
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1107,12 +1107,12 @@
     # He-C 6910.06(c)(1) leaves out the grandmother's income, and a partner without a
     # common child is outside the family (He-C 6910.07(j)). So the lawful payment is
     # $13,000 in all four. The model still counts both incomes.
-    # The incomes add up to $27,000 or $37,000. The 2026 guideline for three people is
-    # $27,320, and 138% is $37,701.60: $0 and $5 a week all year.
-    # $250 * 52 = $13,000 and (250 - 5) * 52 = $12,740.
-    nh_child_care_subsidies: [13_000, 12_740, 13_000, 12_740]
+    # He-C 6910.18(a), (e) uses $26,650 and $36,777 until July, then $27,320
+    # and $37,701.60. At $27,000, 26 * (245 + 250) = $12,870. At $37,000,
+    # 26 * (250 - 37,000 * .07 / 12 / 4.33 + 245) = $11,574.0031.
+    nh_child_care_subsidies: [12_870, 11_574.0031, 12_870, 11_574.0031]
 
-- name: A second filer without parent ids keeps the smaller cost share
+- name: Two filers without parent ids use the same cost share steps as named parents
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1150,10 +1150,10 @@
       household_4: {members: [mother_4, partner_4, child_4], state_code: NH}
   output:
     # Nothing shows whether the second filer is a parent.
-    # The incomes add up to $27,000 or $37,000. The 2026 guideline for three people is
-    # $27,320, and 138% is $37,701.60: $0 and $5 a week all year.
-    # $250 * 52 = $13,000 and (250 - 5) * 52 = $12,740.
-    nh_child_care_subsidies: [13_000, 12_740, 13_000, 12_740]
+    # He-C 6910.18(a), (e) uses $26,650 and $36,777 until July, then $27,320
+    # and $37,701.60. At $27,000, 26 * (245 + 250) = $12,870. At $37,000,
+    # 26 * (250 - 37,000 * .07 / 12 / 4.33 + 245) = $11,574.0031.
+    nh_child_care_subsidies: [12_870, 11_574.0031, 12_870, 11_574.0031]
 
 - name: Two unmarried parents whom the ids name owe the full cost share
   period: 2026
@@ -1216,7 +1216,7 @@
     # all below both guidelines. With no share the first two get $250 * 52 each.
     nh_child_care_subsidies: [13_000, 13_000, 9_510.80]
 
-- name: Without ids, a dependent who may be the parent gives the same result
+- name: Without ids the filer and possible dependent parent both contribute income
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1244,8 +1244,11 @@
       household_3: {members: [filer_3, dependent_3, child_3], state_code: NH}
   output:
     # The dependents are 18 years older than the children and younger than the filers.
-    # $250 * 52, (250 - 5) * 52 and 182.90 * 52, as in the case above.
-    nh_child_care_subsidies: [13_000, 12_740, 9_510.80]
+    # He-C 6910.18(a), (e) changes the limits from $26,650 and $36,777
+    # to $27,320 and $37,701.60 in July. At $27,000, 26 * (245 + 250) = $12,870.
+    # At $37,000, 26 * (250 - 37,000 * .07 / 12 / 4.33 + 245) = $11,574.0031.
+    # At $24,000 there is no share, so 182.90 * 52 = $9,510.80.
+    nh_child_care_subsidies: [12_870, 11_574.0031, 9_510.80]
 
 - name: A grown brother or sister on the return counts like any dependent
   period: 2026
@@ -1495,7 +1498,7 @@
     # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17.
     nh_child_care_subsidies: [9_973.17]
 
-- name: A parent whose commute may lead to full-time service keeps the smaller cost share
+- name: Possible commute hours do not affect the weekly cost share
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1517,11 +1520,11 @@
     # He-C 6910.07(m)(2) adds up to an hour for each day of work. Five days make 28
     # hours 33, which is full-time, and seven days make 23 hours 30, which is not.
     # $21,400 is above the 2025 guideline of $21,150 and below the 2026 one of $21,640.
-    # So the second family owes $5 a week until June: 26 * 211.78 + 26 * 216.78 =
-    # $11,142.56. The first keeps $0 all year: 216.78 * 52 = $11,272.56.
-    nh_child_care_subsidies: [11_272.56, 11_142.56]
+    # He-C 6910.18(a), (e) gives both a $5 share through June and $0 after.
+    # Without added hours both receive 26 * (211.78 + 216.78) = $11,142.56.
+    nh_child_care_subsidies: [11_142.56, 11_142.56]
 
-- name: School hours or one parent's disability keep the smaller cost share
+- name: School hours and disability do not change the cost share limits
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1541,12 +1544,11 @@
       household_1: {members: [parent_1, child_1], state_code: NH}
       household_2: {members: [parent_2, other_parent_2, child_2], state_code: NH}
   output:
-    # He-C 6910.07(m)(1) counts the hours of a training program. The model sees only
-    # 20 hours of work: 216.78 * 52 = $11,272.56. Under He-C 6910.07(i)(2) one parent
-    # works and the other has a disability. The model takes the lowest hours, zero:
-    # 108.39 * 52 = $5,636.28. $27,000 is above the 2025 guideline of $26,650 for three
-    # people and below the 2026 one of $27,320. Both families owe $0 a week all year.
-    nh_child_care_subsidies: [11_272.56, 5_636.28]
+    # He-C 6910.18(a), (e) gives both a $5 share through June, then $0.
+    # $21,150 < $21,400 < $21,640 and $26,650 < $27,000 < $27,320.
+    # At 20 and zero recorded hours, 52 * 216.78 - 26 * 5 = $11,142.56
+    # and 52 * 108.39 - 26 * 5 = $5,506.28.
+    nh_child_care_subsidies: [11_142.56, 5_506.28]
 
 - name: Hours entered with commute or school time give the full payment and the full cost share
   period: 2026
@@ -1673,7 +1675,7 @@
     # 26 * 211.78 + 26 * 216.78 = $11,142.56, the lawful payment without a commute.
     nh_child_care_subsidies: [11_142.56]
 
-- name: A self-employed parent near a limit keeps the smaller cost share
+- name: Self-employment affects summer hours independently of the family cost share
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1690,8 +1692,9 @@
     # Net income of $9,000 makes 9,000 / 12 / 4.33 / 7.25 = 23.9 hours after two years.
     # The model cannot tell how long the parent has been self-employed. $21,400 is
     # above the 2025 guideline of $21,150 and below the 2026 one of $21,640. The
-    # family owes $0 a week all year: 182.90 * 52 = $9,510.80.
-    nh_child_care_subsidies: [9_510.80]
+    # family owes $5 through June under He-C 6910.18(a), (e), then $0.
+    # Half-time care pays 182.90 * 52 - 5 * 26 = $9,380.80.
+    nh_child_care_subsidies: [9_380.80]
 
 - name: Entering that the reported hours apply gives this parent summer care and the full cost share
   period: 2026
