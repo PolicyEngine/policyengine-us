@@ -1,0 +1,123 @@
+- name: Military disability pay with nothing exempt is taxable in full
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+  output:
+    taxable_disability_benefits_from_military_plan: 20_000
+
+- name: The exempt part comes off the military amount
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+  output:
+    taxable_disability_benefits_from_military_plan: 12_000
+
+- name: Fully exempt military disability pay has no taxable part
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 20_000
+  output:
+    taxable_disability_benefits_from_military_plan: 0
+
+- name: With another plan too, the exempt part still comes off the military amount
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 5_000
+  output:
+    taxable_disability_benefits_from_military_plan: 15_000
+
+- name: An exempt part above the military amount leaves nothing
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+        tax_exempt_disability_benefits: 12_000
+  output:
+    taxable_disability_benefits_from_military_plan: 0
+
+- name: Disability benefits from another plan don't count
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 0
+  output:
+    taxable_disability_benefits_from_military_plan: 0
+
+- name: A military amount above the total counts up to the taxable total
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 20_000
+  output:
+    taxable_disability_benefits_from_military_plan: 10_000
+
+- name: A military amount entered without the total isn't in gross income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 0
+        disability_benefits_from_military_plan: 20_000
+  output:
+    taxable_disability_benefits_from_military_plan: 0
+
+- name: A military amount above the total counts up to what is left after the exempt part
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+  output:
+    taxable_disability_benefits_from_military_plan: 2_000
+
+- name: A negative exempt amount adds nothing to the military amount
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 0
+        tax_exempt_disability_benefits: -5_000
+  output:
+    taxable_disability_benefits_from_military_plan: 0
+
+- name: Before the federal income list starts, military disability pay contributes nothing in 2009
+  period: 2009
+  input:
+    disability_benefits: 20_000
+    disability_benefits_from_military_plan: 20_000
+  output:
+    taxable_disability_benefits_from_military_plan: 0.0000

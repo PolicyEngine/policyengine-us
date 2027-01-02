@@ -1,0 +1,1333 @@
+# MCL 206.30(1)(f) and (p): each return deducts its own retirement income and, for
+# filers born before 1946, investment income up to a limit less that deduction. An
+# entry of mi_pension_benefit counts only for the return that makes it.
+- name: Michigan retiree with interest and an IRA withdrawal alone
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 10_000}
+    tax_units:
+      saver: {members: [saver], filing_status: SINGLE}
+    marital_units:
+      saver: {members: [saver]}
+    households:
+      saver: {members: [saver], state_code: MI}
+  output:
+    # The saver, born in 1944: $10,000 of retirement deduction and $11,259 - $10,000
+    # = $1,259 of interest. ($25,259 + $10,000 - $11,259 - $4,000) x 4.25% = $850.
+    tax_units:
+      saver: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 850}
+
+- name: Michigan retiree after a return that enters its retirement deduction
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner: {age: 73, taxable_private_pension_income: 5_000}
+      saver: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 10_000}
+    tax_units:
+      pensioner: {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 5_000}
+      saver: {members: [saver], filing_status: SINGLE}
+    marital_units:
+      pensioner: {members: [pensioner]}
+      saver: {members: [saver]}
+    households:
+      pensioner: {members: [pensioner], state_code: MI}
+      saver: {members: [saver], state_code: MI}
+  output:
+    # The pensioner deducts the entered $5,000 and owes nothing.
+    # The saver, born in 1944: $10,000 of retirement deduction and $11,259 - $10,000
+    # = $1,259 of interest. ($25,259 + $10,000 - $11,259 - $4,000) x 4.25% = $850.
+    tax_units:
+      pensioner: {mi_income_tax_before_non_refundable_credits: 0}
+      saver: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 850}
+
+- name: Michigan retiree before a return that enters its retirement deduction
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 10_000}
+      pensioner: {age: 73, taxable_private_pension_income: 5_000}
+    tax_units:
+      saver: {members: [saver], filing_status: SINGLE}
+      pensioner: {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 5_000}
+    marital_units:
+      saver: {members: [saver]}
+      pensioner: {members: [pensioner]}
+    households:
+      saver: {members: [saver], state_code: MI}
+      pensioner: {members: [pensioner], state_code: MI}
+  output:
+    # The pensioner deducts the entered $5,000 and owes nothing.
+    # The saver, born in 1944: $10,000 of retirement deduction and $11,259 - $10,000
+    # = $1,259 of interest. ($25,259 + $10,000 - $11,259 - $4,000) x 4.25% = $850.
+    tax_units:
+      saver: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 850}
+      pensioner: {mi_income_tax_before_non_refundable_credits: 0}
+
+- name: Michigan withdrawals around the investment limit beside a return that enters zero
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 73}
+      below: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 11_258}
+      at: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 11_259}
+      above: {age: 73, taxable_interest_income: 25_259, taxable_ira_distributions: 11_260}
+    tax_units:
+      neighbor: {members: [neighbor], filing_status: SINGLE, mi_pension_benefit: 0}
+      below: {members: [below], filing_status: SINGLE}
+      at: {members: [at], filing_status: SINGLE}
+      above: {members: [above], filing_status: SINGLE}
+    marital_units:
+      neighbor: {members: [neighbor]}
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      neighbor: {members: [neighbor], state_code: MI}
+      below: {members: [below], state_code: MI}
+      at: {members: [at], state_code: MI}
+      above: {members: [above], state_code: MI}
+  output:
+    # Interest deducted: $11,259 minus the withdrawal, so $1, $0 and $0.
+    # ($25,259 - $1 - $4,000) x 4.25% = $903.465, then $21,259 x 4.25% = $903.5075.
+    tax_units:
+      below: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 903.465}
+      at: {mi_subtractions: 11_259, mi_income_tax_before_non_refundable_credits: 903.5075}
+      above: {mi_subtractions: 11_260, mi_income_tax_before_non_refundable_credits: 903.5075}
+
+- name: Michigan single filer and couple in 2025 after a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 82}
+      single: {age: 82, taxable_interest_income: 42_000, taxable_ira_distributions: 10_000}
+      head: {age: 82, taxable_interest_income: 42_000, taxable_private_pension_income: 36_000}
+      spouse: {age: 71}
+    tax_units:
+      neighbor: {members: [neighbor], filing_status: SINGLE, mi_pension_benefit: 0}
+      single: {members: [single], filing_status: SINGLE}
+      couple: {members: [head, spouse], filing_status: JOINT}
+    marital_units:
+      neighbor: {members: [neighbor]}
+      single: {members: [single]}
+      couple: {members: [head, spouse]}
+    households:
+      neighbor: {members: [neighbor], state_code: MI}
+      single: {members: [single], state_code: MI}
+      couple: {members: [head, spouse], state_code: MI}
+  output:
+    # The single filer: $10,000 + ($14,688 - $10,000) = $14,688.
+    # ($52,000 - $14,688 - $5,800) x 4.25% = $1,339.26.
+    # The couple: $36,000 + max($0, $29,376 - $36,000) = $36,000.
+    # ($78,000 - $36,000 - 2 x $5,800) x 4.25% = $1,292.
+    tax_units:
+      single: {mi_subtractions: 14_688, mi_income_tax_before_non_refundable_credits: 1_339.26}
+      couple: {mi_subtractions: 36_000, mi_income_tax_before_non_refundable_credits: 1_292}
+
+- name: Michigan couple and single filer in 2025 before a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 82, taxable_interest_income: 42_000, taxable_private_pension_income: 36_000}
+      spouse: {age: 71}
+      single: {age: 82, taxable_interest_income: 42_000, taxable_ira_distributions: 10_000}
+      neighbor: {age: 82}
+    tax_units:
+      couple: {members: [head, spouse], filing_status: JOINT}
+      single: {members: [single], filing_status: SINGLE}
+      neighbor: {members: [neighbor], filing_status: SINGLE, mi_pension_benefit: 0}
+    marital_units:
+      couple: {members: [head, spouse]}
+      single: {members: [single]}
+      neighbor: {members: [neighbor]}
+    households:
+      couple: {members: [head, spouse], state_code: MI}
+      single: {members: [single], state_code: MI}
+      neighbor: {members: [neighbor], state_code: MI}
+  output:
+    # The single filer: $10,000 + ($14,688 - $10,000) = $14,688.
+    # ($52,000 - $14,688 - $5,800) x 4.25% = $1,339.26.
+    # The couple: $36,000 + max($0, $29,376 - $36,000) = $36,000.
+    # ($78,000 - $36,000 - 2 x $5,800) x 4.25% = $1,292.
+    tax_units:
+      couple: {mi_subtractions: 36_000, mi_income_tax_before_non_refundable_credits: 1_292}
+      single: {mi_subtractions: 14_688, mi_income_tax_before_non_refundable_credits: 1_339.26}
+
+- name: Michigan filer born after 1945 after a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: {age: 64, taxable_private_pension_income: 20_000}
+      blank: {age: 64, employment_income: 30_000, taxable_private_pension_income: 20_000}
+    tax_units:
+      entered: {members: [entered], filing_status: SINGLE, mi_pension_benefit: 0}
+      blank: {members: [blank], filing_status: SINGLE}
+    marital_units:
+      entered: {members: [entered]}
+      blank: {members: [blank]}
+    households:
+      entered: {members: [entered], state_code: MI}
+      blank: {members: [blank], state_code: MI}
+  output:
+    # Both were born in 1961. The entered zero stands: ($20,000 - $5,800) x 4.25%
+    # = $603.50. The other filer has the expanded deduction, at most 75% of
+    # $65,897: ($50,000 - $20,000 - $5,800) x 4.25% = $1,028.50.
+    tax_units:
+      entered: {mi_subtractions: 0, mi_income_tax_before_non_refundable_credits: 603.5}
+      blank: {mi_subtractions: 20_000, mi_income_tax_before_non_refundable_credits: 1_028.5}
+
+- name: Michigan filer born after 1945 before a return that enters zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 64, employment_income: 30_000, taxable_private_pension_income: 20_000}
+      entered: {age: 64, taxable_private_pension_income: 20_000}
+    tax_units:
+      blank: {members: [blank], filing_status: SINGLE}
+      entered: {members: [entered], filing_status: SINGLE, mi_pension_benefit: 0}
+    marital_units:
+      blank: {members: [blank]}
+      entered: {members: [entered]}
+    households:
+      blank: {members: [blank], state_code: MI}
+      entered: {members: [entered], state_code: MI}
+  output:
+    # Both were born in 1961. The entered zero stands: ($20,000 - $5,800) x 4.25%
+    # = $603.50. The other filer has the expanded deduction, at most 75% of
+    # $65,897: ($50,000 - $20,000 - $5,800) x 4.25% = $1,028.50.
+    tax_units:
+      blank: {mi_subtractions: 20_000, mi_income_tax_before_non_refundable_credits: 1_028.5}
+      entered: {mi_subtractions: 0, mi_income_tax_before_non_refundable_credits: 603.5}
+
+# MCL 206.30(1)(f). Follow the same 1944 birth cohort in both years.
+# Alone, the full private pension and IRA fit under the private limit.
+# The qualifying public pension is deductible even above 2017's $50,509 limit.
+# Only wages remain. ($34,000 - $4,000) x 4.25% = $1,275 in 2017
+# and ($34,000 - $5,800) x 4.25% = $1,198.50 in 2025.
+- name: Michigan retirement totals - worker alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &worker_alone
+    people: {worker: &worker {age: 73, employment_income: 34_000, taxable_private_pension_income: 30_000}}
+    tax_units: {worker: &worker_unit {members: [worker], filing_status: SINGLE}}
+    marital_units: {worker: &worker_members {members: [worker]}}
+    households: {worker: &worker_home {members: [worker], state_code: MI}}
+  output:
+    mi_subtractions: 30_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Michigan retirement totals - saver alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &saver_alone
+    people: {saver: &saver {<<: *worker, taxable_ira_distributions: 10_000}}
+    tax_units: {saver: &saver_unit {members: [saver], filing_status: SINGLE}}
+    marital_units: {saver: &saver_members {members: [saver]}}
+    households: {saver: &saver_home {members: [saver], state_code: MI}}
+  output:
+    mi_subtractions: 40_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Michigan retirement totals - public pension alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &public_alone
+    people: {public: &public {age: 73, employment_income: 34_000, taxable_public_pension_income: 60_000}}
+    tax_units: {public: &public_unit {members: [public], filing_status: SINGLE}}
+    marital_units: {public: &public_members {members: [public]}}
+    households: {public: &public_home {members: [public], state_code: MI}}
+  output:
+    mi_subtractions: 60_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Michigan retirement totals - worker alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_alone
+    people: {worker: &worker25 {<<: *worker, age: 81}}
+  output:
+    mi_subtractions: 30_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_198.5000
+
+- name: Michigan retirement totals - saver alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *saver_alone
+    people: {saver: &saver25 {<<: *saver, age: 81}}
+  output:
+    mi_subtractions: 40_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_198.5000
+
+- name: Michigan retirement totals - public pension alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *public_alone
+    people: {public: &public25 {<<: *public, age: 81}}
+  output:
+    mi_subtractions: 60_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_198.5000
+
+- name: Michigan retirement totals - pension total first in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &first
+    people:
+      pensioner: &pension {age: 73, taxable_pension_income: 30_000}
+      worker: *worker
+      saver: *saver
+      public: *public
+    tax_units:
+      pensioner: &entry {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 30_000}
+      worker: *worker_unit
+      saver: *saver_unit
+      public: *public_unit
+    marital_units:
+      pensioner: &members {members: [pensioner]}
+      worker: *worker_members
+      saver: *saver_members
+      public: *public_members
+    households:
+      pensioner: &home {members: [pensioner], state_code: MI}
+      worker: *worker_home
+      saver: *saver_home
+      public: *public_home
+  output: &pension17
+    # Federal income omits the pensions. Only the saver's $10,000 IRA
+    # remains to subtract from $44,000, leaving the same $34,000 of wages.
+    tax_units:
+      pensioner: &reported {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 0.0000}
+      worker: &wages17 {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      saver: {mi_subtractions: 10_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      public: *wages17
+
+- name: Michigan retirement totals - pension total last in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &last
+    people:
+      public: *public
+      saver: *saver
+      worker: *worker
+      pensioner: *pension
+    tax_units:
+      public: *public_unit
+      saver: *saver_unit
+      worker: *worker_unit
+      pensioner: *entry
+    marital_units:
+      public: *public_members
+      saver: *saver_members
+      worker: *worker_members
+      pensioner: *members
+    households:
+      public: *public_home
+      saver: *saver_home
+      worker: *worker_home
+      pensioner: *home
+  output: *pension17
+
+- name: Michigan retirement totals - withdrawal total first in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *first
+    people:
+      pensioner: &withdrawal {age: 73, taxable_retirement_distributions: 30_000}
+      worker: *worker
+      saver: *saver
+      public: *public
+  output: &withdrawal17
+    # Federal income omits the IRA. Both private pensions still count
+    # ($64,000 - $30,000), as does the public one ($94,000 - $60,000).
+    tax_units:
+      pensioner: *reported
+      worker: &private17 {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      saver: *private17
+      public: {mi_subtractions: 60_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+
+- name: Michigan retirement totals - withdrawal total last in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *last
+    people: {public: *public, saver: *saver, worker: *worker, pensioner: *withdrawal}
+  output: *withdrawal17
+
+- name: Michigan retirement totals - pension total first in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *first
+    people:
+      pensioner: &pension25 {<<: *pension, age: 81}
+      worker: *worker25
+      saver: *saver25
+      public: *public25
+  output: &pension_result25
+    tax_units:
+      pensioner: *reported
+      worker: &wages25 {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+      saver: {mi_subtractions: 10_000.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+      public: *wages25
+
+- name: Michigan retirement totals - pension total last in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *last
+    people: {public: *public25, saver: *saver25, worker: *worker25, pensioner: *pension25}
+  output: *pension_result25
+
+- name: Michigan retirement totals - withdrawal total first in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *first
+    people:
+      pensioner: &withdrawal25 {<<: *withdrawal, age: 81}
+      worker: *worker25
+      saver: *saver25
+      public: *public25
+  output: &withdrawal_result25
+    tax_units:
+      pensioner: *reported
+      worker: &private25 {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+      saver: *private25
+      public: {mi_subtractions: 60_000.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+
+- name: Michigan retirement totals - withdrawal total last in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *last
+    people: {public: *public25, saver: *saver25, worker: *worker25, pensioner: *withdrawal25}
+  output: *withdrawal_result25
+
+# MCL 206.30(1)(p) reduces the investment limit by the full retirement
+# deduction. Only the pension remains in AGI beside the entered withdrawal.
+- name: Mixed retirement income - couple before the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple_first
+    people:
+      head: &head25 {age: 81, taxable_interest_income: 49_000, taxable_private_pension_income: 11_000}
+      spouse: &spouse11 {age: 61, taxable_ira_distributions: 11_000}
+      pensioner: &entry25 {age: 81, taxable_retirement_distributions: 3_500}
+    tax_units:
+      couple: &joint_unit {members: [head, spouse], filing_status: JOINT}
+      pensioner: &entered_unit {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 3_500}
+    marital_units:
+      couple: &partners {members: [head, spouse]}
+      pensioner: &alone {members: [pensioner]}
+    households:
+      couple: &joint_home {members: [head, spouse], state_code: MI}
+      pensioner: &entered_home {members: [pensioner], state_code: MI}
+  output: &joint25
+    # $29,376 - $22,000 = $7,376. ($60,000 - $11,000 - $7,376 - $11,600)
+    # x 4.25% = $1,276.02. The pensioner's $3,500 deduction offsets $3,500.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 7_376.0000, mi_subtractions: 18_376.0000, mi_income_tax_before_non_refundable_credits: 1_276.0200}
+      pensioner: &no_tax {mi_income_tax_before_non_refundable_credits: 0.0000}
+
+- name: Mixed retirement income - couple after the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple_last
+    people: {pensioner: *entry25, head: *head25, spouse: *spouse11}
+    tax_units: {pensioner: *entered_unit, couple: *joint_unit}
+    marital_units: {pensioner: *alone, couple: *partners}
+    households: {pensioner: *entered_home, couple: *joint_home}
+  output: *joint25
+
+- name: Mixed retirement income - couple alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {head: *head25, spouse: *spouse11}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  output:
+    # AGI includes the IRA. ($71,000 - $22,000 - $7,376 - $11,600) x 4.25%.
+    mi_income_tax_before_non_refundable_credits: 1_276.0200
+
+- name: Mixed retirement income - larger IRA before the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      head: &smaller25 {<<: *head25, taxable_private_pension_income: 10_000}
+      spouse: &spouse12 {age: 61, taxable_ira_distributions: 12_000}
+      pensioner: *entry25
+  output: &larger25
+    # Still $22,000 of retirement income. ($59,000 - $10,000 - $7,376 - $11,600) x 4.25%.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 7_376.0000, mi_subtractions: 17_376.0000, mi_income_tax_before_non_refundable_credits: 1_276.0200}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - larger IRA after the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_last
+    people: {pensioner: *entry25, head: *smaller25, spouse: *spouse12}
+  output: *larger25
+
+- name: Mixed retirement income - couple before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      head: &head17 {<<: *head25, age: 73}
+      spouse: *spouse11
+      pensioner: &entry17 {<<: *entry25, age: 73}
+  output: &joint17
+    # $22,518 - $22,000 = $518. ($60,000 - $11,000 - $518 - $8,000) x 4.25%.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 518.0000, mi_subtractions: 11_518.0000, mi_income_tax_before_non_refundable_credits: 1_720.4850}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - couple after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_last
+    people: {pensioner: *entry17, head: *head17, spouse: *spouse11}
+  output: *joint17
+
+- name: Mixed retirement income - larger IRA before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      head: &smaller17 {<<: *smaller25, age: 73}
+      spouse: *spouse12
+      pensioner: *entry17
+  output: &larger17
+    # ($59,000 - $10,000 - $518 - $8,000) x 4.25% = $1,720.485.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 518.0000, mi_subtractions: 10_518.0000, mi_income_tax_before_non_refundable_credits: 1_720.4850}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - larger IRA after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_last
+    people: {pensioner: *entry17, head: *smaller17, spouse: *spouse12}
+  output: *larger17
+
+- name: Mixed retirement income - single filer before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver: &single17 {age: 73, taxable_interest_income: 36_000, taxable_private_pension_income: 9_000, taxable_ira_distributions: 4_000}
+      pensioner: *entry17
+    tax_units:
+      saver: &single_unit {members: [saver], filing_status: SINGLE}
+      pensioner: *entered_unit
+    marital_units:
+      saver: &single_member {members: [saver]}
+      pensioner: *alone
+    households:
+      saver: &single_home {members: [saver], state_code: MI}
+      pensioner: *entered_home
+  output: &single_result17
+    # $13,000 exceeds $11,259. ($45,000 - $9,000 - $4,000) x 4.25% = $1,360.
+    tax_units:
+      saver: {mi_interest_dividends_capital_gains_deduction: 0.0000, mi_subtractions: 9_000.0000, mi_income_tax_before_non_refundable_credits: 1_360.0000}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - single filer after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people: {pensioner: *entry17, saver: *single17}
+    tax_units: {pensioner: *entered_unit, saver: *single_unit}
+    marital_units: {pensioner: *alone, saver: *single_member}
+    households: {pensioner: *entered_home, saver: *single_home}
+  output: *single_result17
+
+- name: Mixed retirement income - single limit before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: &under_limit {<<: *single17, taxable_ira_distributions: 2_258.99}
+      at_limit: &on_limit {<<: *single17, taxable_ira_distributions: 2_259}
+      above: &over_limit {<<: *single17, taxable_ira_distributions: 2_259.01}
+      pensioner: *entry17
+    tax_units:
+      below: &below_unit {members: [below], filing_status: SINGLE}
+      at_limit: &limit_unit {members: [at_limit], filing_status: SINGLE}
+      above: &above_unit {members: [above], filing_status: SINGLE}
+      pensioner: *entered_unit
+    marital_units:
+      below: &below_member {members: [below]}
+      at_limit: &limit_member {members: [at_limit]}
+      above: &above_member {members: [above]}
+      pensioner: *alone
+    households:
+      below: &below_home {members: [below], state_code: MI}
+      at_limit: &limit_home {members: [at_limit], state_code: MI}
+      above: &above_home {members: [above], state_code: MI}
+      pensioner: *entered_home
+  output: &limit_result
+    # max(0, $11,259 - $9,000 - IRA) leaves one cent only below the limit.
+    tax_units:
+      below: {mi_interest_dividends_capital_gains_deduction: 0.0100}
+      at_limit: {mi_interest_dividends_capital_gains_deduction: 0.0000}
+      above: {mi_interest_dividends_capital_gains_deduction: 0.0000}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - single limit after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *entry17, above: *over_limit, at_limit: *on_limit, below: *under_limit}
+    tax_units: {pensioner: *entered_unit, above: *above_unit, at_limit: *limit_unit, below: *below_unit}
+    marital_units: {pensioner: *alone, above: *above_member, at_limit: *limit_member, below: *below_member}
+    households: {pensioner: *entered_home, above: *above_home, at_limit: *limit_home, below: *below_home}
+  output: *limit_result
+
+# Nobody enters mi_pension_benefit from here on. MCL 206.30(1)(f) deducts
+# retirement income "to the extent included in adjusted gross income". Beside a
+# return that enters a federal total, this return's own parts are missing there.
+- name: Withdrawal total only - pension total and IRA alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: &both_sources {age: 73, employment_income: 34_000, taxable_pension_income: 15_000, taxable_ira_distributions: 15_000}
+    tax_units: {filer: &filer_unit {members: [filer], filing_status: SINGLE}}
+    marital_units: {filer: &filer_member {members: [filer]}}
+    households: {filer: &filer_home {members: [filer], state_code: MI}}
+  output:
+    # ($64,000 - $30,000 - $4,000) x 4.25%.
+    mi_subtractions: 30_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Withdrawal total only - filer before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &filer_first
+    people:
+      filer: *both_sources
+      pensioner: &total17 {age: 73, taxable_retirement_distributions: 3_500}
+    tax_units:
+      filer: *filer_unit
+      pensioner: &plain_unit {members: [pensioner], filing_status: SINGLE}
+    marital_units: {filer: *filer_member, pensioner: *alone}
+    households: {filer: *filer_home, pensioner: *entered_home}
+  output: &only_total17
+    # Federal income holds $49,000, without the IRA, so only the $15,000 pension
+    # comes off. ($49,000 - $15,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 15_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Withdrawal total only - filer after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &filer_last
+    people: {pensioner: *total17, filer: *both_sources}
+    tax_units: {pensioner: *plain_unit, filer: *filer_unit}
+    marital_units: {pensioner: *alone, filer: *filer_member}
+    households: {pensioner: *entered_home, filer: *filer_home}
+  output: *only_total17
+
+- name: Withdrawal total only - couple before the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &pair_head {age: 81, taxable_interest_income: 51_000, taxable_private_pension_income: 8_000, taxable_ira_distributions: 14_000}
+      spouse: &pair_spouse {age: 71}
+      pensioner: &total25 {age: 81, taxable_retirement_distributions: 3_500}
+    tax_units: {couple: *joint_unit, pensioner: *plain_unit}
+    marital_units: {couple: *partners, pensioner: *alone}
+    households: {couple: *joint_home, pensioner: *entered_home}
+  output: &pair25
+    # The whole $22,000 still lowers the investment limit, $29,376 - $22,000.
+    # Alone ($73,000 - $22,000 - $7,376 - $11,600) x 4.25% = $1,361.02, and here
+    # ($59,000 - $8,000 - $7,376 - $11,600) x 4.25%.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 7_376.0000, mi_subtractions: 15_376.0000, mi_income_tax_before_non_refundable_credits: 1_361.0200}
+      pensioner: *no_tax
+
+- name: Withdrawal total only - couple after the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {pensioner: *total25, head: *pair_head, spouse: *pair_spouse}
+    tax_units: {pensioner: *plain_unit, couple: *joint_unit}
+    marital_units: {pensioner: *alone, couple: *partners}
+    households: {pensioner: *entered_home, couple: *joint_home}
+  output: *pair25
+
+- name: Pension total only - private pension before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people:
+      filer: *worker
+      pensioner: &pension_total {age: 73, taxable_pension_income: 3_500}
+  output: &only_pension17
+    # Federal income holds only the wages. ($34,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Pension total only - private pension after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_last
+    people: {pensioner: *pension_total, filer: *worker}
+  output: *only_pension17
+
+- name: Withdrawal total only - entered federal AGI before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people: {filer: *both_sources, pensioner: *total17}
+    tax_units:
+      filer: &filer_agi {<<: *filer_unit, adjusted_gross_income: 64_000}
+      pensioner: &pensioner_agi {<<: *plain_unit, adjusted_gross_income: 3_500}
+  output: &entered_agi17
+    # The entered AGI holds both the pension and the IRA, so both come off.
+    # ($64,000 - $30,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Withdrawal total only - entered federal AGI after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_last
+    tax_units: {pensioner: *pensioner_agi, filer: *filer_agi}
+  output: *entered_agi17
+
+# Filers born after 1945 deduct the pension total, MCL 206.30(10)(c), so a pension
+# missing from it is not in the deduction either.
+- name: Pension total only - filer born in 1964 before the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people:
+      filer: &later_filer {age: 61, employment_income: 30_000, taxable_private_pension_income: 20_000, taxable_ira_distributions: 10_000}
+      pensioner: &pension_total25 {age: 81, taxable_pension_income: 3_500}
+  output: &later_filer25
+    # Alone ($60,000 - $30,000 - $5,800) x 4.25%. Here federal income holds the
+    # wages and the IRA: ($40,000 - $10,000 - $5,800) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 10_000.0000, mi_income_tax_before_non_refundable_credits: 1_028.5000}
+      pensioner: *no_tax
+
+- name: Pension total only - filer born in 1964 after the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_last
+    people: {pensioner: *pension_total25, filer: *later_filer}
+  output: *later_filer25
+
+- name: Withdrawal total only - filer born in 1964 before the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people: {filer: *later_filer, pensioner: *total25}
+  output:
+    # Federal income holds the wages and the pension, so only the pension comes
+    # off. ($50,000 - $20,000 - $5,800) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 20_000.0000, mi_income_tax_before_non_refundable_credits: 1_028.5000}
+      pensioner: *no_tax
+
+- name: Pension total only - entered gross income before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people:
+      filer: &whole_income {<<: *worker, irs_gross_income: 64_000}
+      pensioner: &pensioner_income {<<: *pension_total, irs_gross_income: 3_500}
+  output: &entered_gross17
+    # The entered gross income holds the pension, so the pension comes off.
+    # ($64,000 - $30,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Pension total only - entered gross income after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_last
+    people: {pensioner: *pensioner_income, filer: *whole_income}
+  output: *entered_gross17
+
+# The deduction on the whole retirement income is worked out first, and the pension
+# that is missing from federal income comes off it, so it uses up the cap first.
+- name: Missing pension and the cap - filer born in 1964 before the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &capped_first
+    people:
+      filer: &capped_filer {age: 61, employment_income: 30_000, taxable_private_pension_income: 48_000, taxable_ira_distributions: 10_000}
+      pensioner: *pension_total25
+    tax_units: {filer: *filer_unit, pensioner: *entered_unit}
+    marital_units: {filer: *filer_member, pensioner: *alone}
+    households: {filer: *filer_home, pensioner: *entered_home}
+  output: &capped25
+    # 75% of $65,897 is $49,422.75, and the missing $48,000 leaves $1,422.75.
+    # Alone ($88,000 - $49,422.75 - $5,800) x 4.25% = $1,393.03, and here
+    # ($40,000 - $1,422.75 - $5,800) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 1_422.7500, mi_income_tax_before_non_refundable_credits: 1_393.0331}
+      pensioner: *no_tax
+
+- name: Missing pension and the cap - filer born in 1964 after the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &capped_last
+    people: {pensioner: *pension_total25, filer: *capped_filer}
+    tax_units: {pensioner: *entered_unit, filer: *filer_unit}
+    marital_units: {pensioner: *alone, filer: *filer_member}
+    households: {pensioner: *entered_home, filer: *filer_home}
+  output: *capped25
+
+- name: Missing pension and the cap - one cent around the cap and above it in 2025
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      pensioner: *pension_total25
+      below: {<<: *capped_filer, taxable_private_pension_income: 39_422.74}
+      at_limit: {<<: *capped_filer, taxable_private_pension_income: 39_422.75}
+      above: {<<: *capped_filer, taxable_private_pension_income: 39_422.76}
+      far_above: {<<: *capped_filer, taxable_private_pension_income: 60_000}
+    tax_units:
+      pensioner: *entered_unit
+      below: *below_unit
+      at_limit: *limit_unit
+      above: *above_unit
+      far_above: {members: [far_above], filing_status: SINGLE}
+    marital_units:
+      pensioner: *alone
+      below: *below_member
+      at_limit: *limit_member
+      above: *above_member
+      far_above: {members: [far_above]}
+    households:
+      pensioner: *entered_home
+      below: *below_home
+      at_limit: *limit_home
+      above: *above_home
+      far_above: {members: [far_above], state_code: MI}
+  output:
+    # min($10,000, max(0, $49,422.75 - missing pension)).
+    tax_units:
+      pensioner: *no_tax
+      below: {mi_subtractions: 10_000.0000}
+      at_limit: {mi_subtractions: 10_000.0000}
+      above: {mi_subtractions: 9_999.9900}
+      far_above: {mi_subtractions: 0.0000}
+
+- name: Missing pension and the cap - filer with military retirement in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *capped_last
+    people: {pensioner: *pension_total25, filer: {<<: *capped_filer, military_retirement_pay: 1_000}}
+  output:
+    # 75% of ($65,897 - $1,000) is $48,672.75, less $48,000, and the $1,000 of
+    # military retirement comes off too.
+    tax_units:
+      filer: {mi_expanded_retirement_benefits_deduction: 672.7500, mi_subtractions: 1_672.7500}
+      pensioner: *no_tax
+
+- name: Missing pension and the cap - filer born in 1955 before the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *capped_first
+    people:
+      filer: {age: 70, employment_income: 34_000, taxable_private_pension_income: 20_000, taxable_ira_distributions: 40_000}
+      pensioner: *pension_total25
+  output:
+    # $49,422.75 is more than the standard deduction. Alone ($94,000 - $49,422.75
+    # - $5,800) x 4.25%, and here ($74,000 - $29,422.75 - $5,800) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 29_422.7500, mi_income_tax_before_non_refundable_credits: 1_648.0331}
+      pensioner: *no_tax
+
+- name: Missing pension and the cap - work outside Social Security, not retired, before the other return in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *capped_first
+    people:
+      filer: &uncovered {age: 63, employment_income: 30_000, taxable_public_pension_income: 12_000, taxable_ira_distributions: 5_000, retirement_benefits_from_ss_exempt_employment: 12_000}
+      pensioner: *pension_total25
+  output: &uncovered22
+    # MCL 206.30(9)(d) caps it at $15,000, and the missing $12,000 leaves $3,000.
+    # Alone ($47,000 - $15,000 - $5,000) x 4.25%, and here ($35,000 - $3,000
+    # - $5,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 3_000.0000, mi_income_tax_before_non_refundable_credits: 1_147.5000}
+      pensioner: *no_tax
+
+- name: Missing pension and the cap - work outside Social Security, not retired, after the other return in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *capped_last
+    people: {pensioner: *pension_total25, filer: *uncovered}
+  output: *uncovered22
+
+- name: Missing pension and the cap - work outside Social Security, retired in 2012, before the other return in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *capped_first
+    people:
+      filer: {<<: *uncovered, taxable_public_pension_income: 30_000, taxable_ira_distributions: 10_000, year_of_retirement: 2012}
+      pensioner: *pension_total25
+  output:
+    # MCL 206.30(9)(c) caps it at $35,000, and the missing $30,000 leaves $5,000.
+    # Alone ($70,000 - $35,000 - $5,000) x 4.25%, and here ($40,000 - $5,000
+    # - $5,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 5_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+# One spouse enters gross income. Core fills in zero for the other one, whose pension
+# is then not in federal AGI and doesn't come off.
+- name: Gross income of one spouse only - the head enters it in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &gross_spouse {age: 73, employment_income: 68_000, irs_gross_income: 68_000}
+      spouse: &total_spouse {age: 73, taxable_pension_income: 30_000}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  output: &one_gross17
+    # ($68,000 - $8,000) x 4.25%. With both incomes in AGI, ($98,000 - $30,000
+    # - $8,000) x 4.25% is the same.
+    mi_subtractions: 0.0000
+    mi_income_tax_before_non_refundable_credits: 2_550.0000
+
+- name: Gross income of one spouse only - the spouse enters it in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people: {head: *total_spouse, spouse: *gross_spouse}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  output: *one_gross17
+
+# MCL 206.30(9)(c) replaces the pension deduction with the all-income
+# deduction when the older spouse reaches 67.
+- name: Michigan age threshold - public pension alone at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input: &public66_alone
+    people:
+      retiree: &public66 {age: 66, year_of_retirement: 2012, taxable_public_pension_income: 60_000, retirement_benefits_from_ss_exempt_employment: 60_000}
+    tax_units: {retiree: &retiree_unit {members: [retiree], filing_status: SINGLE}}
+    marital_units: {retiree: &retiree_single {members: [retiree]}}
+    households: {retiree: &retiree_home {members: [retiree], state_code: MI}}
+  output: &pension66
+    # ($60,000 - $35,000 pension deduction - $4,000) x 4.25%.
+    mi_standard_deduction_tier_two: 0.0000
+    mi_subtractions: 35_000.0000
+    mi_income_tax_before_non_refundable_credits: 892.5000
+
+- name: Michigan age threshold - pension and wages alone at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &working66 {<<: *public66, employment_income: 10_000}}
+  output: &working_tax
+    # ($60,000 + $10,000 - $35,000 - $4,000) x 4.25%.
+    <<: *pension66
+    mi_income_tax_before_non_refundable_credits: 1_317.5000
+
+- name: Michigan age threshold - before a return with an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      retiree: *public66
+      worker: *working66
+      older: &public67 {<<: *public66, age: 67}
+      senior: &public68 {<<: *public66, age: 68}
+      earner: &wages66 {age: 66, employment_income: 60_000}
+      head: &joint66 {<<: *public66, taxable_public_pension_income: 70_000, retirement_benefits_from_ss_exempt_employment: 70_000}
+      spouse: &younger60 {age: 60}
+      younger: *younger60
+      partner: &joint67 {<<: *joint66, age: 67}
+      pensioner: &neighbor17 {age: 73, taxable_private_pension_income: 3_500}
+    tax_units:
+      retiree: *retiree_unit
+      worker: &working66_unit {members: [worker], filing_status: SINGLE}
+      older: &older_unit {members: [older], filing_status: SINGLE}
+      senior: &senior_unit {members: [senior], filing_status: SINGLE}
+      earner: &earner_unit {members: [earner], filing_status: SINGLE}
+      couple: *joint_unit
+      married: &married_unit {members: [younger, partner], filing_status: JOINT}
+      pensioner: *entered_unit
+    marital_units:
+      retiree: *retiree_single
+      worker: &worker_single {members: [worker]}
+      older: &older_single {members: [older]}
+      senior: &senior_single {members: [senior]}
+      earner: &earner_single {members: [earner]}
+      couple: *partners
+      married: &married_pair {members: [younger, partner]}
+      pensioner: *alone
+    households:
+      retiree: *retiree_home
+      worker: &working66_home {members: [worker], state_code: MI}
+      older: &older_home {members: [older], state_code: MI}
+      senior: &senior_home {members: [senior], state_code: MI}
+      earner: &earner_home {members: [earner], state_code: MI}
+      couple: *joint_home
+      married: &married_home {members: [younger, partner], state_code: MI}
+      pensioner: *entered_home
+  output: &threshold_tax
+    tax_units:
+      retiree: *pension66
+      worker: *working_tax
+      # At 67 and 68 the same $35,000 comes from the standard deduction.
+      older: &standard67 {<<: *pension66, mi_standard_deduction_tier_two: 35_000.0000}
+      senior: *standard67
+      # Wages alone at 66 give ($60,000 - $4,000) x 4.25%.
+      earner: {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 2_380.0000}
+      # One qualifying pension. ($70,000 - $55,000 - 2 x $4,000) x 4.25%.
+      couple: &joint_tax66 {mi_standard_deduction_tier_two: 0.0000, mi_subtractions: 55_000.0000, mi_income_tax_before_non_refundable_credits: 297.5000}
+      married: {<<: *joint_tax66, mi_standard_deduction_tier_two: 55_000.0000}
+      # The entered $3,500 offsets the neighbor's entire pension.
+      pensioner: *no_tax
+
+- name: Michigan age threshold - after a return with an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      pensioner: *neighbor17
+      younger: *younger60
+      partner: *joint67
+      head: *joint66
+      spouse: *younger60
+      earner: *wages66
+      senior: *public68
+      older: *public67
+      worker: *working66
+      retiree: *public66
+    tax_units:
+      pensioner: *entered_unit
+      married: *married_unit
+      couple: *joint_unit
+      earner: *earner_unit
+      senior: *senior_unit
+      older: *older_unit
+      worker: *working66_unit
+      retiree: *retiree_unit
+    marital_units:
+      pensioner: *alone
+      married: *married_pair
+      couple: *partners
+      earner: *earner_single
+      senior: *senior_single
+      older: *older_single
+      worker: *worker_single
+      retiree: *retiree_single
+    households:
+      pensioner: *entered_home
+      married: *married_home
+      couple: *joint_home
+      earner: *earner_home
+      senior: *senior_home
+      older: *older_home
+      worker: *working66_home
+      retiree: *retiree_home
+  output: *threshold_tax
+
+- name: Michigan age threshold - last year below 67 before the other return
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {retiree: *public66, pensioner: *neighbor17}
+    tax_units: {retiree: *retiree_unit, pensioner: *entered_unit}
+    marital_units: {retiree: *retiree_single, pensioner: *alone}
+    households: {retiree: *retiree_home, pensioner: *entered_home}
+  output: &threshold18
+    # ($60,000 - $35,000 - $4,050) x 4.25%. The neighbor deducts all $3,500.
+    tax_units:
+      retiree: {<<: *pension66, mi_income_tax_before_non_refundable_credits: 890.3750}
+      pensioner: *no_tax
+
+- name: Michigan age threshold - last year below 67 after the other return
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *neighbor17, retiree: *public66}
+    tax_units: {pensioner: *entered_unit, retiree: *retiree_unit}
+    marital_units: {pensioner: *alone, retiree: *retiree_single}
+    households: {pensioner: *entered_home, retiree: *retiree_home}
+  output: *threshold18
+
+- name: Michigan closing - private pension at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &private66 {age: 66, taxable_private_pension_income: 30_000}}
+  # ($30,000 - $20,000 - $4,000) x 4.25%.
+  output: &private_tax {mi_income_tax_before_non_refundable_credits: 255.0000}
+
+- name: Michigan closing - only the pension can be deducted at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &mixed66 {age: 66, employment_income: 40_000, taxable_private_pension_income: 15_000}}
+  # ($55,000 - $15,000 - $4,000) x 4.25%.
+  output: &mixed_tax {mi_income_tax_before_non_refundable_credits: 1_530.0000}
+
+- name: Michigan closing - uncovered pension after retirement in 2015
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &later66 {<<: *public66, year_of_retirement: 2015}}
+  # ($60,000 - $20,000 - $15,000 - $4,000) x 4.25%.
+  output: *pension66
+
+- name: Michigan closing - uncovered pension without retirement year
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people:
+      retiree: &undated66 {age: 66, taxable_public_pension_income: 60_000, retirement_benefits_from_ss_exempt_employment: 60_000}
+  # The same $35,000 cap applies regardless of retirement year.
+  output: *pension66
+
+- name: Michigan closing - single pensioners before an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {retiree: *private66, worker: *mixed66, older: *later66, senior: *undated66, pensioner: *neighbor17}
+    tax_units: {retiree: *retiree_unit, worker: *working66_unit, older: *older_unit, senior: *senior_unit, pensioner: *entered_unit}
+    marital_units: {retiree: *retiree_single, worker: *worker_single, older: *older_single, senior: *senior_single, pensioner: *alone}
+    households: {retiree: *retiree_home, worker: *working66_home, older: *older_home, senior: *senior_home, pensioner: *entered_home}
+  # Each keeps the calculation above. The neighbor subtracts all $3,500.
+  output: &single_pensions
+    tax_units: {retiree: *private_tax, worker: *mixed_tax, older: *pension66, senior: *pension66, pensioner: *no_tax}
+
+- name: Michigan closing - single pensioners after an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *neighbor17, senior: *undated66, older: *later66, worker: *mixed66, retiree: *private66}
+    tax_units: {pensioner: *entered_unit, senior: *senior_unit, older: *older_unit, worker: *working66_unit, retiree: *retiree_unit}
+    marital_units: {pensioner: *alone, senior: *senior_single, older: *older_single, worker: *worker_single, retiree: *retiree_single}
+    households: {pensioner: *entered_home, senior: *senior_home, older: *older_home, worker: *working66_home, retiree: *retiree_home}
+  output: *single_pensions
+
+- name: Michigan closing - older spouse receives IRA distributions at 66
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {head: &ira66 {age: 66, taxable_ira_distributions: 50_000}, spouse: &partner64 {age: 64}}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  # ($50,000 - $40,000 - 2 x $4,050) x 4.25%.
+  output: &ira_tax {mi_income_tax_before_non_refundable_credits: 80.7500}
+
+- name: Michigan closing - joint IRA before an entered deduction
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {head: *ira66, spouse: *partner64, pensioner: *neighbor17}
+    tax_units: {couple: *joint_unit, pensioner: *entered_unit}
+    marital_units: {couple: *partners, pensioner: *alone}
+    households: {couple: *joint_home, pensioner: *entered_home}
+  output: &ira_pair
+    tax_units: {couple: *ira_tax, pensioner: *no_tax}
+
+- name: Michigan closing - joint IRA after an entered deduction
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *neighbor17, head: *ira66, spouse: *partner64}
+    tax_units: {pensioner: *entered_unit, couple: *joint_unit}
+    marital_units: {pensioner: *alone, couple: *partners}
+    households: {pensioner: *entered_home, couple: *joint_home}
+  output: *ira_pair
+
+- name: Michigan closing - one cent below, at and above the single pension cap
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI, MI]
+    age: [66, 66, 66]
+    employment_income: [10_000, 10_000, 10_000]
+    taxable_private_pension_income: [19_999.99, 20_000, 20_000.01]
+  output:
+    # Deduct the lesser of pension and $20,000. Tax $6,000 plus
+    # any excess pension at 4.25% after the $4,000 exemption.
+    mi_retirement_benefits_deduction_tier_two: [19_999.9900, 20_000.0000, 20_000.0000]
+    mi_income_tax_before_non_refundable_credits: [255.0000, 255.0000, 255.0004]
+
+- name: Michigan closing - wages and a pension with no entered federal total
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &equal66 {<<: *private66, employment_income: 30_000}}
+  # ($60,000 - $20,000 - $4,000) x 4.25%.
+  output: *mixed_tax
+
+- name: Michigan closing - missing pension exhausts the cap beside a federal total
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {retiree: *equal66, worker: {age: 73, taxable_pension_income: 3_500}}
+    tax_units: {retiree: *retiree_unit, worker: *working66_unit}
+    marital_units: {retiree: *retiree_single, worker: *worker_single}
+    households: {retiree: *retiree_home, worker: *working66_home}
+  output:
+    # Only wages reach AGI. ($30,000 - $4,000) x 4.25%.
+    tax_units:
+      retiree: {mi_retirement_benefits_deduction_tier_two: 0.0000, mi_income_tax_before_non_refundable_credits: 1_105.0000}
+      worker: *no_tax
+
+- name: Michigan closing - youngest tier two pensioner and wage earner in 2015
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI]
+    age: [63, 63]
+    employment_income: [0, 60_000]
+    taxable_private_pension_income: [30_000, 0]
+  output: &early_tax
+    # Tax $30,000 less $20,000 or all $60,000, less $4,000 each, at 4.25%.
+    mi_income_tax_before_non_refundable_credits: [255.0000, 2_380.0000]
+
+- name: Michigan closing - same birth year in 2016
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI]
+    age: [64, 64]
+    employment_income: [0, 60_000]
+    taxable_private_pension_income: [30_000, 0]
+  output: *early_tax
+
+- name: Michigan closing - first tier three pensioner and tier two wage earners
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI, MI]
+    age: [64, 66, 67]
+    employment_income: [0, 60_000, 60_000]
+    taxable_private_pension_income: [30_000, 0, 0]
+  output:
+    # Only age 67 deducts $20,000. Subtract $4,000 each and apply 4.25%.
+    mi_income_tax_before_non_refundable_credits: [1_105.0000, 2_380.0000, 1_530.0000]
+
+- name: Michigan closing - wage earner aged 40 in 2018
+  period: 2018
+  absolute_error_margin: 0.001
+  input: {state_code: MI, age: 40, employment_income: 30_000}
+  # ($30,000 - $4,050) x 4.25%.
+  output: {mi_income_tax_before_non_refundable_credits: 1_102.8750}
+
+- name: Michigan closing - first tier three wage earner at 67 in 2020
+  period: 2020
+  absolute_error_margin: 0.001
+  input: &wages_at_67 {state_code: MI, age: 67, employment_income: 30_000}
+  # The exemption and deduction together remove $20,000. Tax $10,000 at 4.25%.
+  output: &tier_three_tax {mi_income_tax_before_non_refundable_credits: 425.0000}
+
+- name: Michigan closing - wage earner born in 1960 reaches 67 in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: *wages_at_67
+  output: *tier_three_tax
+
+- name: Michigan closing - two spouses with pensions from work outside Social Security
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: &uncovered40 {age: 66, taxable_public_pension_income: 40_000, retirement_benefits_from_ss_exempt_employment: 40_000}
+      spouse: {<<: *uncovered40, age: 60}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  output:
+    # $40,000 + 2 x $15,000. Tax ($80,000 - $70,000 - $8,000) at 4.25%.
+    mi_retirement_benefits_deduction_tier_two: 70_000.0000
+    mi_income_tax_before_non_refundable_credits: 85.0000
+
+- name: Michigan closing - younger spouse qualifies at 59 and a half or with disability
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &head66 {age: 66}
+      b: &accounts {age: 58.5, taxable_ira_distributions: 1_000, taxable_sep_distributions: 2_000, taxable_roth_conversions: 3_000}
+      c: *head66
+      d: {<<: *accounts, age: 59.5}
+      e: *head66
+      f: {<<: *accounts, age: 60.5}
+      g: *head66
+      h: {<<: *accounts, is_disabled: true}
+    tax_units:
+      below: {members: [a, b], filing_status: JOINT}
+      at: {members: [c, d], filing_status: JOINT}
+      above: {members: [e, f], filing_status: JOINT}
+      disabled: {members: [g, h], filing_status: JOINT}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+      disabled: {members: [g, h]}
+    households:
+      below: {members: [a, b], state_code: MI}
+      at: {members: [c, d], state_code: MI}
+      above: {members: [e, f], state_code: MI}
+      disabled: {members: [g, h], state_code: MI}
+  output:
+    # MCL 206.30(8)(a)(ii) allows all $1,000 + $2,000 + $3,000 when eligible.
+    mi_retirement_benefits_deduction_tier_two: [0.0000, 6_000.0000, 6_000.0000, 6_000.0000]

@@ -1,4 +1,51 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    tax_unit_parent_indices,
+)
+
+
+def _cannot_claim_earner(person, period, earner, candidate):
+    # IRC 152(c)(2): disability does not waive the relationship test.
+    # The only other person at home must be the earner's child.
+    household = person.household
+    parent = earner & (person("own_children_in_household", period) == 1)
+    home_id = household.members_entity_id
+    same_home = person.tax_unit.max(where(earner, home_id, -1)) == home_id
+    excluded = (household.nb_persons() == 2) & person.tax_unit.any(parent)
+    head = person("is_household_head", period)
+    partner = person("is_unmarried_partner_of_household_head", period)
+    excluded |= (partner & person.tax_unit.any(head & earner)) | (
+        head & person.tax_unit.any(partner & earner)
+    )
+    excluded &= same_home
+
+    # Intervening generations may file separately. Keep the original
+    # candidate's row throughout the walk, even across tax units.
+    parents = [
+        where(home >= 0, home, unit)
+        for home, unit in zip(
+            co_resident_parent_indices(person, period),
+            tax_unit_parent_indices(person, period),
+        )
+    ]
+    units = person.tax_unit.members_entity_id
+    for payer in np.flatnonzero(candidate & ~excluded):
+        pending = [payer]
+        seen = {payer}
+        while pending:
+            child = pending.pop()
+            for slot in parents:
+                ancestor = slot[child]
+                if ancestor < 0 or ancestor in seen:
+                    continue
+                if earner[ancestor] and units[ancestor] == units[payer]:
+                    excluded[payer] = True
+                    pending.clear()
+                    break
+                seen.add(ancestor)
+                pending.append(ancestor)
+    return excluded
 
 
 def _reported_totals(tax_unit, period):
@@ -56,10 +103,13 @@ class co_collegeinvest_subtraction(Variable):
         "dependent's count and payments are left out. An entered tax unit "
         "total replaces individual payments for that return only and must "
         "exclude dependent payments. On nonjoint returns, supplied roles or "
-        "an explicit head identify the filer. Otherwise, the head or spouse "
-        "files if their gross income is the only positive gross income on "
-        "the return and reaches the federal exemption amount. In all other "
-        "cases, count the head's payments or, if the head paid nothing, "
+        "an explicit head identify the filer. When two adults paid different "
+        "amounts, a total matching one payment selects that adult's count "
+        "if consistent with the dependency rules. Otherwise assume the sole "
+        "earner at or above the federal exemption amount files, even if "
+        "disabled. Enter tax_unit_role_input when a sibling claims that "
+        "earner. In other cases, count the head's "
+        "payments or, if the head paid nothing, "
         "the other adult's payments."
     )
     definition_period = YEAR
@@ -84,14 +134,32 @@ class co_collegeinvest_subtraction(Variable):
         if has_input_for_period(tax_unit.simulation, "is_tax_unit_head", period):
             supplied = supplied | tax_unit.any(head)
 
-        # Only a head or spouse whose gross income is the only one on the return,
-        # and reaches the exemption amount, can't be the other adult's dependent
-        # (26 U.S.C. 152(d)(1)(B)). Otherwise the entries don't say who files.
+        # Gross income at the exemption amount rules out a qualifying relative
+        # (26 U.S.C. 152(d)(1)(B)). A permanently and totally disabled adult
+        # can still be a qualifying child at any age (152(c)(3)(B)).
         income = members("irs_gross_income", period).astype(float).round(2)
         income = where(members("is_tax_unit_head_or_spouse", period), income, 0)
         limit = parameters(period).gov.irs.income.exemption.amount
         only = tax_unit.sum(income > 0) == 1
+        disabled = members("is_permanently_and_totally_disabled", period)
         earner = tax_unit.project(only) & (income >= limit)
+        reported = _reported_totals(tax_unit, period)
+        investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
+        # Compare stored annual payments in double precision to the cent.
+        # A total alone cannot tell which adult's beneficiaries to count.
+        total = investment_amount.astype(float).round(2)
+        paid = filers & (payments > 0)
+        match = paid & (payments == tax_unit.project(total))
+        unique = reported & ~joint & ~supplied & (tax_unit.sum(paid) == 2)
+        unique &= tax_unit.sum(match) == 1
+        candidate = match & tax_unit.project(unique) & ~earner
+        conflict = candidate & tax_unit.project(tax_unit.any(earner))
+        if np.any(conflict):
+            eligible = tax_unit.project(tax_unit.any(earner & disabled))
+            candidate &= ~conflict | (
+                eligible & ~_cannot_claim_earner(members, period, earner, conflict)
+            )
+        earner = where(tax_unit.project(tax_unit.any(candidate)), candidate, earner)
         filer = where(tax_unit.project(supplied), head & filers, earner)
         # Core can store false head flags here for another family's entry.
         identified = ~joint & tax_unit.any(filer)
@@ -102,8 +170,6 @@ class co_collegeinvest_subtraction(Variable):
         payer = where(tax_unit.project(others_pay), filers & (payments > 0), head)
         counted = filers & (tax_unit.project(joint) | payer)
         counted = where(tax_unit.project(identified), filer, counted)
-        reported = _reported_totals(tax_unit, period)
-        investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
         if not np.all(reported):
             individual = tax_unit.sum(payments * counted)
             investment_amount = where(reported, investment_amount, individual)

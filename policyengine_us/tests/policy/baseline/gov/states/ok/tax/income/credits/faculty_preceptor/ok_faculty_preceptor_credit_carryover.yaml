@@ -1,0 +1,55 @@
+# 68 O.S. 2357.409(D). $835 less $0, $300 or $835 used in 2026.
+# In 2027, $535 less $335 leaves $200. An explicit zero controls.
+- name: Oklahoma preceptors with untaxed, partly used and exhausted awards and a reported zero
+  period: 2028
+  input:
+    people: {a: {}, b: {}, c: {}, d: {}}
+    tax_units:
+      one: &one
+        members: [a]
+        ok_faculty_preceptor_credit_awarded: {2026: 835}
+        ok_income_tax_before_credits: {2026: 0, 2027: 835}
+        ok_child_care_child_tax_credit: {2026: 0, 2027: 0}
+      two: &two
+        <<: *one
+        members: [b]
+        ok_income_tax_before_credits: {2026: 300, 2027: 335}
+      three: &three
+        <<: *one
+        members: [c]
+        ok_income_tax_before_credits: {2026: 835, 2027: 0}
+      four: &four
+        <<: *one
+        members: [d]
+        ok_faculty_preceptor_credit_carryover: {2027: 0}
+    households:
+      ha: &ha {members: [a], state_code: &ok {2026: OK, 2027: OK, 2028: OK}}
+      hb: &hb {members: [b], state_code: *ok}
+      hc: &hc {members: [c], state_code: *ok}
+      hd: &hd {members: [d], state_code: *ok}
+  output:
+    ok_faculty_preceptor_credit:
+      2027: [835.0000, 535.0000, 0.0000, 0.0000]
+      2028: [0.0000, 200.0000, 0.0000, 0.0000]
+
+- name: Oklahoma preceptor reporting zero before three preceptors with different tax liabilities
+  period: 2028
+  input:
+    people: {d: {}, c: {}, b: {}, a: {}}
+    tax_units: {four: *four, three: *three, two: *two, one: *one}
+    households: {hd: *hd, hc: *hc, hb: *hb, ha: *ha}
+  output:
+    ok_faculty_preceptor_credit:
+      2027: [0.0000, 0.0000, 535.0000, 835.0000]
+      2028: [0.0000, 0.0000, 200.0000, 0.0000]
+
+- name: Oklahoma preceptor with an unused first-year award through the fifth subsequent year
+  period: 2032
+  input:
+    state_code: {2026: OK, 2027: OK, 2028: OK, 2029: OK, 2030: OK, 2031: OK, 2032: OK}
+    ok_faculty_preceptor_credit_awarded: {2026: 835}
+    ok_income_tax_before_credits: {2026: 0, 2027: 0, 2028: 0, 2029: 0, 2030: 0, 2031: 0}
+    ok_child_care_child_tax_credit: {2026: 0, 2027: 0, 2028: 0, 2029: 0, 2030: 0, 2031: 0}
+  # $835 less zero through 2026 + 5, expired in 2026 + 6.
+  output:
+    ok_faculty_preceptor_credit: {2031: 835.0000, 2032: 0.0000}

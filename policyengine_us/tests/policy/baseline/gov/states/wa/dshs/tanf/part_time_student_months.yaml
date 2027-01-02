@@ -300,10 +300,9 @@
   output:
     # WAC 388-404-0005 excludes the student. Neither undocumented member qualifies.
     # Two residents in the bar get SFA. The two-person standard is $570 x 12 = $6,840.
-    # The citizen parent gets the standard for one, $450 x 12 = $5,400, because the
-    # undocumented child is out of the unit, too (WAC 388-450-0106). WAC
-    # 388-400-0005(3) asks for an eligible child, so by law nothing is due.
-    wa_tanf: {2026-11: [0, 0, 450], 2026: [0, 0, 5400]}
+    # The undocumented child is also excluded (WAC 388-450-0106). With no
+    # eligible child the citizen parent gets $0 x 12 = $0 (WAC 388-400-0005(3)).
+    wa_tanf: {2026-11: [0, 0, 0], 2026: [0, 0, 0]}
     wa_sfa: {2026-11: [0, 570, 0], 2026: [0, 6840, 0]}
 
 - name: Ordinary working parent and full-time student households

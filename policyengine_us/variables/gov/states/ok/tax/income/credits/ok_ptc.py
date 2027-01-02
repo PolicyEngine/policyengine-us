@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ok_ptc(Variable):
@@ -73,14 +74,31 @@ class ok_ptc(Variable):
         # the claimant, but the same spouse must meet all of the conditions.
         head_claims = elderly_head | disabled_head
         spouse_claims = elderly_spouse | disabled_spouse
+        unit_eligible = head_claims | spouse_claims
         person = tax_unit.members
         ruled_out = ~person("ok_ptc_meets_claimant_conditions", period)
         if ruled_out.any():
             head = person("is_tax_unit_head", period)
             spouse = person("is_tax_unit_spouse", period)
-            head_claims = head_claims & ~tax_unit.any(head & ruled_out)
-            spouse_claims = spouse_claims & ~tax_unit.any(spouse & ruled_out)
-        unit_eligible = head_claims | spouse_claims
+            # Inferred roles can put the older spouse first even when the
+            # return lists them second. Match conditions on the same person.
+            filer = head | spouse
+            elderly = where(
+                reported(person, "age", period),
+                person("age", period) >= p.age_minimum,
+                tax_unit.project(elderly_head) & head
+                | tax_unit.project(elderly_spouse) & spouse,
+            )
+            disabled = where(
+                reported(person, "is_disabled", period),
+                person("is_disabled", period),
+                tax_unit.project(disabled_head) & head
+                | tax_unit.project(disabled_spouse) & spouse,
+            )
+            claimant = filer & ~ruled_out & (elderly | disabled)
+            unit_eligible = where(
+                tax_unit.any(filer & ruled_out), tax_unit.any(claimant), unit_eligible
+            )
         # Step 2: Check income eligibility (gross income <= $12,000)
         income = tax_unit("ok_gross_income", period)
         income_eligible = income <= p.income_limit

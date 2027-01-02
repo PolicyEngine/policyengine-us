@@ -57,7 +57,7 @@ class wv_ccap_copay(Variable):
         )
         uncapped_copay = daily_fee_per_child * total_monthly_days * billed_share
         # CCDF State Plan §3.1.1 caps the family fee at 7% of gross income.
-        capped_copay = min_(uncapped_copay, countable_income * p.max_share)
+        capped_copay = min_(uncapped_copay, max_(countable_income, 0) * p.max_share)
         # Manual §6.4.1 / CCDF Plan §3.3.1: foster-care children pay no fee.
         # Only a foster child in this CCAP family waives its fee.
         # We don't track kinship-care placements (CCDF Plan §3.3.1(vi)),

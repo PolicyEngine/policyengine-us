@@ -96,13 +96,20 @@ def iccp_family_member(person, period, parameters):
         & couple(possible_parent)
         & (person.spm_unit.sum(possible_parent) == 1)
     )
-    # Section 104.02. An adult who reports as many own children as live here,
-    # beside whom nobody else is young enough to be meant, fills the blank slots.
+    # Section 104.02. With no links to the reporter, someone with two
+    # named parents cannot explain the count. If only the children remain,
+    # an age gap cannot disprove adoption. Otherwise keep the annual age
+    # estimate for ambiguous links, even in a birthday month.
+    other_candidate = np.zeros(person.count, dtype=bool)
     younger = np.zeros(person.count, dtype=int)
+    rows = np.arange(person.count)
     for member in household_member_indices(person):
-        younger += (member >= 0) & (age >= age[member] + PARENT_AGE_GAP)
+        possible = (member >= 0) & (member != rows) & ~complete[member]
+        other_candidate |= possible & (~child[member] | (unit[member] != unit))
+        younger += possible & (age >= age[member] + PARENT_AGE_GAP)
     oldest = person.spm_unit.max(where(child, age, 0))
-    reporter = included & adult & reports_child & ~couple(named)
+    age_match = (younger == children) & (age >= oldest + PARENT_AGE_GAP)
+    reporter = included & adult & reports_child & ~couple(named) & ~couple(grandparent)
     second_parent = (
         reporter
         & (person.spm_unit.sum(reporter) == 1)
@@ -110,8 +117,7 @@ def iccp_family_member(person, period, parameters):
         & ~person.spm_unit.any(child & complete)
         & (linked == 0)
         & (person("own_children_in_household", year) >= children)
-        & (younger == children)
-        & (age >= oldest + PARENT_AGE_GAP)
+        & (~other_candidate | age_match)
     )
     both_known = person.spm_unit.any(second_parent)
     identified = identified | couple(second_parent)

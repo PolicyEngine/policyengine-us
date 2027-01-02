@@ -1,0 +1,62 @@
+- name: Florida worker with a cent above $800 in net income
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: 37}
+    state_code: {2026: FL}
+    employment_income: {2026: 15_255.12}
+  output:
+    # 15,255.12 / 12 - 254.25 - 217 = 800.01.
+    # 7 USC 2017(a) rounds 306 - 240.003 = 65.997 down to 65.
+    snap_net_income: 800.0100
+    snap_expected_contribution: 241
+    snap: 65
+
+- name: Florida worker with exactly $800 in net income
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: 37}
+    state_code: {2026: FL}
+    employment_income: {2026: 15_255}
+  output:
+    # 15,255 / 12 - 254.25 - 217 = 800. 306 - 240 = 66.
+    snap_net_income: 800.0000
+    snap_expected_contribution: 240
+    snap: 66
+
+- name: Florida worker with $800.01 net followed by an unrelated worker with $800
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &extra_cent {age: {2026: 37}, employment_income: {2026: 15_255.12}}
+      b: &exact {age: {2026: 37}, employment_income: {2026: 15_255}}
+    spm_units: &units
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units: *units
+    households: &homes
+      first: {members: [a], state_code: {2026: FL}}
+      second: {members: [b], state_code: {2026: FL}}
+  output:
+    # 306 less 240.003 or 240, rounded down separately.
+    snap_net_income: [800.0100, 800.0000]
+    snap_expected_contribution: [241, 240]
+    snap: [65, 66]
+
+- name: Florida worker with $800 net followed by an unrelated worker with $800.01
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *exact
+      b: *extra_cent
+    spm_units: *units
+    tax_units: *units
+    households: *homes
+  output:
+    # 306 less 240 or 240.003, rounded down separately.
+    snap_net_income: [800.0000, 800.0100]
+    snap_expected_contribution: [240, 241]
+    snap: [66, 65]

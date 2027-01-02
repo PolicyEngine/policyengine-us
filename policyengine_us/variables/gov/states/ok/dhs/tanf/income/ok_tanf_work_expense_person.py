@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class ok_tanf_work_expense_person(Variable):
@@ -38,8 +42,22 @@ class ok_tanf_work_expense_person(Variable):
         has_young_child = person.spm_unit.any(
             member & (age < p.full_work_expense.child_age_limit)
         )
-        # Tax-unit heads and spouses represent caretakers in the assistance unit.
-        caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        # A minor filing separately can be a sibling. Keep the tax role
+        # proxy when the household supplied no answer about parenthood.
+        year = period.this_year
+        caretaker = person("is_tax_unit_head_or_spouse", year)
+        minor = (
+            age < parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        )
+        answered = reported(person, "own_children_in_household", year) | reported(
+            person, "is_parent", year
+        )
+        parent = (
+            person("is_parent", year)
+            | (person("own_children_in_household", year) > 0)
+            | (linked_child_count(person, year) > 0)
+        )
+        caretaker = caretaker & ~(minor & answered & ~parent)
         qualifies_at_lower_hours = (
             has_young_child
             & caretaker
