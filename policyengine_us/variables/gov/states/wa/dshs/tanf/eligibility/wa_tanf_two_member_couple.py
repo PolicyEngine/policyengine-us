@@ -4,7 +4,7 @@ from policyengine_us.tools.marital_units import couples_by_household
 
 class WATANFTwoMemberCouple(Enum):
     NONE = "Not a couple"
-    STATED = "A couple by marital unit, tax role or joint return"
+    STATED = "A couple by marital unit, family marriage entry, tax role or joint return"
     BY_AGES = "A couple that only the ages suggest"
 
 
@@ -48,6 +48,26 @@ class wa_tanf_two_member_couple(Variable):
         unit = person.spm_unit.reference_entity.members_entity_id
         together = (spouse >= 0) & (unit[spouse] == unit)
         couple = (spm_unit.nb_persons() == 2) & spm_unit.all(together)
+        simulation = spm_unit.simulation
+        situation = getattr(simulation, "situation_input", None) or getattr(
+            simulation, "_ltss_builder_input", None
+        )
+        if (
+            situation
+            and "marital_units" not in situation
+            and has_input_for_period(simulation, "is_married", period)
+        ):
+            # Separate returns can hide an explicit marriage. Check that
+            # both family members belong to this assistance unit.
+            family = person.family
+            stated = (spm_unit.nb_persons() == 2) & spm_unit.all(
+                (family.nb_persons() == 2)
+                & (family.min(unit) == family.max(unit))
+                & family("is_married", period)
+                & ~person("is_separated", period)
+            )
+            couple |= stated
+            by_ages = by_ages & ~stated[unit]
         return select(
             [couple & spm_unit.any(by_ages), couple],
             [WATANFTwoMemberCouple.BY_AGES, WATANFTwoMemberCouple.STATED],
