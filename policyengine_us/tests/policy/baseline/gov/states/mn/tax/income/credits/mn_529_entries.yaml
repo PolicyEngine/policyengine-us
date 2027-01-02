@@ -700,3 +700,161 @@
   output:
     # Both spouses paid $1,000. min(50% x $1,000, $500) = $500.
     mn_529_contribution_credit: [500.0000, 500.0000]
+
+- name: Minnesota 529 entries - another return has a spouse flag beside a working adult child
+  period: 2026
+  input:
+    <<: *spouse_flag
+    people:
+      a1: *earner_a
+      a2: *spouse_a
+      b1: &worker46 {age: 46, employment_income: 64_000}
+      b2: &contributor42 {age: 42, investment_in_529_plan_indv: 1_000}
+      child: &worker20 {age: 20, employment_income: 3_000}
+    tax_units:
+      a: *pair_a
+      b: &working_return {<<: *return_b, mn_529_benefit_choice: CREDIT}
+  output:
+    # M1529 line 1 counts the spouse's payment. 50% x [$0, $1,000].
+    mn_529_contribution_credit: [0.0000, 500.0000]
+
+- name: Minnesota 529 entries - working adult child before the return with a spouse flag
+  period: 2026
+  input:
+    <<: *spouse_flag_reverse
+    people:
+      b1: *worker46
+      b2: *contributor42
+      child: *worker20
+      a1: *earner_a
+      a2: *spouse_a
+    tax_units: {b: *working_return, a: *pair_a}
+  output:
+    # The same line 1 payments in reverse order give 50% x [$1,000, $0].
+    mn_529_contribution_credit: [500.0000, 0.0000]
+
+- name: Minnesota 529 entries - a married child beside another return with a spouse flag
+  period: 2026
+  input:
+    people:
+      a1: *earner_a
+      a2: *spouse_a
+      b1: {age: 50, employment_income: 68_000}
+      b2: {age: 48, investment_in_529_plan_indv: 1_000}
+      child: {age: 22}
+      partner: {age: 21}
+    marital_units:
+      couple_a: *pair_a
+      couple_b: *pair_b
+      younger: {members: [child, partner]}
+    spm_units:
+      a: *pair_a
+      b: &two_couples {members: [b1, b2, child, partner]}
+    tax_units:
+      a: *pair_a
+      b: {<<: *two_couples, mn_529_benefit_choice: CREDIT}
+    households:
+      a: *family_a
+      b: {<<: *two_couples, state_code: MN}
+  output:
+    # Only the filing spouse paid. M1529 line 1 gives 50% x [$0, $1,000].
+    mn_529_contribution_credit: [0.0000, 500.0000]
+
+- name: Minnesota 529 entries - rounded totals include student payments
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p: *parent
+      s: {<<: *payer, investment_in_529_plan_indv: 900.40}
+      q: {<<: *parent, investment_in_529_plan_indv: 500}
+      t: {<<: *payer, investment_in_529_plan_indv: 400.40}
+    tax_units:
+      student: {members: [p, s], investment_in_529_plan: 900}
+      both: {members: [q, t], investment_in_529_plan: 900}
+    spm_units:
+      student: {members: [p, s]}
+      both: {members: [q, t]}
+    households:
+      student: {members: [p, s], state_code: MN}
+      both: {members: [q, t], state_code: MN}
+  output:
+    # ($61,000 - $23,000 - $5,300) x 5.35% = $1,749.45.
+    # Subtract 50% x max(0, $900 - [$900.40, $400.40]).
+    # Reporting the filer's $500 on M1529 line 1 instead gives $1,499.45.
+    mn_income_tax_before_refundable_credits: [1749.4500, 1499.6500]
+
+- name: Minnesota 529 entries - a half dollar rounds up on the schedule
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *cent_returns
+    people:
+      p: *parent
+      s: {<<: *payer, investment_in_529_plan_indv: 900.49}
+      q: *parent
+      t: {<<: *payer, investment_in_529_plan_indv: 900.50}
+      r: *parent
+      u: {<<: *payer, investment_in_529_plan_indv: 900.51}
+    tax_units:
+      below: {<<: *short_total, investment_in_529_plan: 900}
+      at: *separate_total
+      above: *exact_total
+  output:
+    # Only $900.49 rounds to $900. Otherwise $900 is a separate filer payment.
+    # ($61,000 - $23,000 - $5,300) x 5.35% - 50% x [$0, $900, $900].
+    mn_income_tax_before_refundable_credits: [1749.4500, 1299.4500, 1299.4500]
+
+- name: Minnesota 529 entries - a false spouse flag leaves two possible filing couples
+  period: 2026
+  input:
+    people:
+      head: {age: 50, employment_income: 67_000, is_tax_unit_spouse: false}
+      spouse: {age: 48}
+      child: *young_adult
+      partner: *young_saver
+    marital_units:
+      filers: {members: [head, spouse]}
+      dependents: {members: [child, partner]}
+    tax_unit: &joint_election {filing_status: JOINT, mn_529_benefit_choice: CREDIT}
+    household: {state_code: MN}
+  output:
+    # M1529 line 1 excludes the dependent's $1,000. 50% x $0 = $0.
+    mn_529_contribution_credit: 0.0000
+
+- name: Minnesota 529 entries - a false head flag leaves two possible filing couples
+  period: 2026
+  input:
+    people:
+      head: {age: 48, employment_income: 64_000}
+      spouse: {age: 41, is_tax_unit_head: false}
+      minor: {age: 8, is_tax_unit_spouse: false}
+      child: {age: 21}
+      partner: {age: 20, investment_in_529_plan_indv: 920}
+    marital_units:
+      filers: {members: [head, spouse]}
+      minor: {members: [minor]}
+      dependents: {members: [child, partner]}
+    tax_unit: *joint_election
+    household: {state_code: MN}
+  output:
+    # M1529 line 1 excludes the dependent's $920. 50% x $0 = $0.
+    mn_529_contribution_credit: 0.0000
+
+- name: Minnesota 529 entries - a dividend recipient supports married parents
+  period: 2026
+  input:
+    people:
+      filer: {person_id: 1, age: 47, non_qualified_dividend_income: 61_000, parent_1_id: 3, parent_2_id: 4}
+      minor: {person_id: 2, age: 9, is_tax_unit_spouse: false}
+      father: {person_id: 3, age: 72, employment_income: 250}
+      mother: {person_id: 4, age: 70, investment_in_529_plan_indv: 960}
+    marital_units:
+      filer: {members: [filer]}
+      minor: {members: [minor]}
+      parents: {members: [father, mother]}
+    tax_unit: {mn_529_benefit_choice: CREDIT}
+    household: {state_code: MN}
+  output:
+    # M1529 line 1 excludes the mother's $960. 50% x $0 = $0.
+    mn_529_contribution_credit: 0.0000
