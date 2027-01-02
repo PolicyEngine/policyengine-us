@@ -3,9 +3,10 @@ explicit answer, and never compare a stored value with zero to infer entry.
 
 Ask for the variable's definition period, even for a yearly input in a
 monthly formula. The website supplies defaults for blank plain inputs, so
-a default there can stand for a blank. An array that a script sets after the
-build is an entry for everybody. If the script read it from the simulation, or
-copied it, it's an entry only for those whose value the script has changed.
+a default there can stand for a blank. A list, or an array in another number
+format than the simulation's, is an entry for everybody. An array in the
+simulation's own format is an entry only for those whose value differs from
+the stored one, because it can't be told from a copy.
 ``later_entries.py`` keeps these arrays.
 """
 

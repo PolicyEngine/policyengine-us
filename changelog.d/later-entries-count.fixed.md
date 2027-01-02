@@ -2,4 +2,8 @@ An amount that a script sets after it has built the household now counts as ente
 
 Each person keeps the period of their last change. For an Illinois worker with a disability and no unearned income, copying each month back unchanged keeps $6,011.98 of yearly countable earnings below the $501 monthly threshold. The 2026 premium stays at $72 a year, even if another worker's earnings change to $501 a month.
 
-Delaware child care copayments can also change for a family that entered everything in its records. A starting fee from December 2014 falls outside the modeled years. With a starting fee of zero and a current fee of $210 a month, the family pays $630 more for October through December 2026.
+In Delaware, each family keeps its own starting child care fee. If only one family enters a fee, another family's fee still comes from its own known starting income. Before 2015, only an entered fee can cap the current fee. With a December 2014 fee of $0 and a current fee of $210 a month, the 2026 total is $1,890 without a reported renewal. An October renewal at $0 gives $1,890 and one at $210 gives $2,520.
+
+An unchanged copy keeps the cents of an earlier entry. A Delaware family of seven at renewal in October 2026 still passes the income test at $148,514.04 and fails it at $148,514.05.
+
+In a list of child care charges, 0.0 means free care and -0.0 leaves a charge blank. For two Delaware preschoolers with a family bill and one known positive charge, those choices give $13,591.50 and $27,183 respectively in 2026.

@@ -3,10 +3,9 @@
 A simulation keeps the household records that it was built from. Rules read them
 to see for whom an amount was entered, because Core fills the blanks with
 defaults. The records don't learn of an array that a script sets later with
-``simulation.set_input``. Such an array holds a value for everybody, so everybody
-counts as having entered one, also if it is the default. An array that a script
-read from the simulation, or a copy of it, is an entry only for those whose value
-the script has changed.
+``simulation.set_input``. Everybody counts as having entered one, unless the
+array has the simulation's own number format and repeats the stored value.
+An unchanged row keeps the exact amount and period of its previous entry.
 
 ``system.py`` calls these functions where it already wraps ``Holder.set_input``
 and ``Holder.delete_arrays``. It leaves out the arrays that the model sets for
