@@ -140,7 +140,9 @@
     households:
       f: {members: [p, q, c, other], state_code: UT}
   output:
-    ut_fep: 7944.0000  # 12 * 662 for the three family members
+    # R986-200-205(1): either ID could name a stepparent. With no
+    # count for the third adult retain all four, 12 * 775 (Table 1).
+    ut_fep: 9300.0000
 
 - name: An absent parent ID leaves room for the resident parent alongside a stepparent
   keywords: [family_membership]
@@ -257,3 +259,156 @@
   output:
     # DWS 441-4 and Table 1. 12 * (531 - (4800 / 12 - 100) / 2 + 1572 / 12).
     ut_fep: 6144.0000
+
+- name: A natural parent reports both children with absent IDs or one child naming a stepparent
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      s: {age: 33, person_id: 2, own_children_in_household: 0}
+      w: {age: 34, person_id: 3, own_children_in_household: 2, employment_income: 24000}
+      c: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+      d: {age: 8, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      q: {age: 35, person_id: 1}
+      t: {age: 33, person_id: 2, own_children_in_household: 0}
+      x: {age: 34, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      e: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      f: {members: [p, s, c, d]}
+      w: {members: [w]}
+      g: {members: [q, t, e]}
+      x: {members: [x]}
+    spm_units:
+      f: {members: [p, s, w, c, d]}
+      g: {members: [q, t, x, e]}
+    households:
+      f: {members: [p, s, w, c, d], state_code: UT}
+      g: {members: [q, t, x, e], state_code: UT}
+  output:
+    # R986-200-205(1), 238-239 and Table 1. Both parents and the
+    # stepparent count. (24000 / 12 - 100) / 2 = 950 exceeds both
+    # 882 for five and 775 for four, leaving 12 * 0 in each home.
+    ut_fep: [0.0000, 0.0000]
+    ut_fep_assistance_unit_size:
+      2026-01: [5, 4]
+
+- name: Missing child counts leave a possible working parent while zero identifies an outsider
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      s: {age: 33, person_id: 2, own_children_in_household: 0}
+      w: {age: 34, person_id: 3, employment_income: 24000}
+      c: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      q: {age: 35, person_id: 1}
+      x: {age: 34, person_id: 2, employment_income: 24000}
+      d: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      r: {age: 35, person_id: 1}
+      y: {age: 34, person_id: 2, employment_income: 24000, own_children_in_household: 0}
+      e: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 98}
+    tax_units:
+      f: {members: [p, s, c]}
+      w: {members: [w]}
+      g: {members: [q, d]}
+      x: {members: [x]}
+      h: {members: [r, e]}
+      y: {members: [y]}
+    spm_units:
+      f: {members: [p, s, w, c]}
+      g: {members: [q, x, d]}
+      h: {members: [r, y, e]}
+    households:
+      f: {members: [p, s, w, c], state_code: UT}
+      g: {members: [q, x, d], state_code: UT}
+      h: {members: [r, y, e], state_code: UT}
+  output:
+    # R986-200-205(1), 238-239 and Table 1. With a resident parent,
+    # (24000 / 12 - 100) / 2 = 950 exceeds 775 and 662. With a
+    # reported nonparent the two remaining members get 12 * 531.
+    ut_fep: [0.0000, 0.0000, 6372.0000]
+
+- name: Outside adults file together on a separate return from the parent paying support
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1, employment_income: 7200, child_support_expense: 1200}
+      c: {age: 6, person_id: 2, parent_1_id: 1}
+      a: {age: 33, person_id: 3, own_children_in_household: 0}
+      b: {age: 34, person_id: 4, own_children_in_household: 0}
+    tax_units:
+      f: {members: [p, c]}
+      couple: {members: [a, b]}
+    spm_units:
+      f: {members: [p, c, a, b]}
+    households:
+      f: {members: [p, c, a, b], state_code: UT}
+  output:
+    # DWS 441-4, R986-200-238/239 and Table 1. The parent's 1200 / 12
+    # brings test income to 600 - 100 - 100 = 400 < 456.
+    # 12 * (531 - (600 - 100) / 2 + 100) = 4572.
+    ut_fep: 4572.0000
+
+- name: Two named parents file separately and only one pays support
+  keywords: [resident_parent]
+  period: 2022
+  input:
+    people:
+      p: {age: 35, person_id: 1, employment_income: 4800, child_support_expense: 1200}
+      q: {age: 34, person_id: 2}
+      c: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      a: {age: 33, person_id: 4, own_children_in_household: 0}
+    tax_units:
+      f: {members: [p, c]}
+      q: {members: [q]}
+      a: {members: [a]}
+    spm_units:
+      f: {members: [p, q, c, a]}
+    households:
+      f: {members: [p, q, c, a], state_code: UT}
+  output:
+    # DWS 441-4, R986-200-239 and Table 1. (4800 / 12 - 100) / 2
+    # less 1200 / 12 leaves 50. The three-person standard rises in
+    # October, so 9 * (498 - 50) + 3 * (662 - 50) = 5868.
+    ut_fep: 5868.0000
+
+- name: Only a count matching both children resolves two filled pairs of parent IDs
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      w: {age: 34, person_id: 2, own_children_in_household: 1}
+      c: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      d: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+      q: {age: 35, person_id: 1}
+      x: {age: 34, person_id: 2, own_children_in_household: 2}
+      e: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 98}
+      f: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 98}
+      r: {age: 35, person_id: 1}
+      y: {age: 34, person_id: 2, own_children_in_household: 3}
+      g: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 97}
+      h: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 97}
+    tax_units:
+      first: {members: [p, c, d]}
+      w: {members: [w]}
+      second: {members: [q, e, f]}
+      x: {members: [x]}
+      third: {members: [r, g, h]}
+      y: {members: [y]}
+    spm_units:
+      first: {members: [p, w, c, d]}
+      second: {members: [q, x, e, f]}
+      third: {members: [r, y, g, h]}
+    households:
+      first: {members: [p, w, c, d], state_code: UT}
+      second: {members: [q, x, e, f], state_code: UT}
+      third: {members: [r, y, g, h], state_code: UT}
+  output:
+    # R986-200-205(1) includes the second parent. Only 2 identifies
+    # both children. Keep the prior treatment for a partial count
+    # and an inconsistent count. Sizes are 1 + 2, 2 + 2 and 1 + 2.
+    ut_fep_assistance_unit_size:
+      2026-01: [3, 4, 3]

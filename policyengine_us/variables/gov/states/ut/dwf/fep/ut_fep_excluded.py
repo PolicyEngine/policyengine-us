@@ -51,25 +51,28 @@ class ut_fep_excluded(Variable):
         incomplete = unit.any(
             child & ((first == 0) | (second == 0) | (first == second))
         )
-        # A filled slot can name a nonresident. A positive count can
-        # still identify the only child, but a blank count cannot.
+        # A filled slot can name a nonresident or a stepparent. A count
+        # covering every child leaves no choice of which children it means.
         one_resident = (indices[0] >= 0) ^ (indices[1] >= 0)
-        absent = unit.any(child & one_resident) & (unit.sum(child) == 1)
+        children = unit.sum(child)
+        absent = unit.any(child & one_resident) & (children == 1)
         count = person("own_children_in_household", year)
         youngest = unit.min(where(child, np.inf, age))
         inferred = (
-            (incomplete | absent)
+            (incomplete | absent | ((count == children) & unit.any(linked)))
             & (count > linked_child_count(person, year))
             & (age - youngest < PARENT_AGE_GAP)
             & (person.household.min(units) == person.household.max(units))
         )
         parent = ~child & (linked | inferred)
-        # An unreported count leaves room for a second parent.
+        # Even two resident IDs can name a parent and a stepparent.
+        # Preserve the potential parent when their count is missing.
         answered = reported(person, "own_children_in_household", year)
         outside = (
             ~child
             & unit.any(parent)
             & ~person.marital_unit.any(parent)
-            & (~incomplete | (answered & (count == 0)))
+            & answered
+            & (~incomplete | (count == 0))
         )
         return person("ut_fep_left_out_for_ssi", period) | outside

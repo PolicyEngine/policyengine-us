@@ -2,6 +2,9 @@ from policyengine_core.errors import ParameterNotFoundError
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ut.dwf.fep.ut_fep_excluded import family_child
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class ut_fep_child_support_deduction(Variable):
@@ -11,8 +14,9 @@ class ut_fep_child_support_deduction(Variable):
     documentation = (
         "Calculated result, not an input. Deduct the year's child support "
         "when all adults appear to belong to the case. From March 2009 the "
-        "sole included adult can also deduct their own support if the other "
-        "adults file separately. An amount in ut_fep_child_support_paid, "
+        "sole included adult or either of two identified parents can also "
+        "deduct their own support if no other adult shares their return. "
+        "An amount in ut_fep_child_support_paid, "
         "zero included, counts for its "
         "month. The other months share the rest of the year's support."
     )
@@ -59,13 +63,16 @@ def cents(amount):
 def support_cents(spm_unit, period, parameters):
     person = spm_unit.members
     in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
-    # DWS 441-4. Keep the existing treatment of a shared return. For
-    # separate returns use only the remaining adult's own annual expense.
+    # DWS 441-4. Only the payer's return matters for their annual
+    # expense. An outside couple can share a return with each other.
     adult = ~family_child(person, period, parameters)
     included = adult & ~person("ut_fep_excluded", period)
-    separate = ~spm_unit.any(adult & (person.tax_unit.sum(adult) > 1))
-    sole = included & spm_unit.project((spm_unit.sum(included) == 1) & separate)
-    allowed = (spm_unit.project(in_case) | sole) & ~spm_unit.project(
+    separate = person.tax_unit.sum(adult) == 1
+    parents = linked_child_count(person, period.this_year, ~adult) > 0
+    adults = spm_unit.sum(included)
+    both = (adults == 2) & (spm_unit.sum(included & parents) == 2)
+    payer = included & separate & spm_unit.project((adults == 1) | both)
+    allowed = (spm_unit.project(in_case) | payer) & ~spm_unit.project(
         ssi_in_month(spm_unit, period)
     )
     entered, share = months_without_entry(person, period)
