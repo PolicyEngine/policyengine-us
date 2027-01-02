@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility._need_reasons import (
+    lacks_need_reason_by_child,
+)
 
 
 class mi_ccap_activity_eligible(Variable):
@@ -32,9 +35,13 @@ class mi_ccap_activity_eligible(Variable):
         )
         has_need_reason = is_employed | is_student | needs_protective_services
         # Every P/SP must individually have a need reason.
-        all_psp_have_need_reason = (
-            spm_unit.sum(is_head_or_spouse & ~has_need_reason) == 0
-        )
+        lacks_need_reason = is_head_or_spouse & ~has_need_reason
+        p = parameters(period).gov.states.mi.mdhhs.ccap
+        if p.eligibility.need_reasons_by_child:
+            lacks_need_reason = lacks_need_reason_by_child(
+                spm_unit, period, is_head_or_spouse, has_need_reason
+            )
+        all_psp_have_need_reason = ~spm_unit.any(lacks_need_reason)
         # Fallback: the unit can also qualify via the federal CCDF activity-test
         # input, which covers approved BEM 703 need reasons we don't model
         # individually (job search, education/training, treatment, temporary

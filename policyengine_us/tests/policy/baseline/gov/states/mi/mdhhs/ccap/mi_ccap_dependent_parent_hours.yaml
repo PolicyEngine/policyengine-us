@@ -321,16 +321,20 @@
     <<: *maximum
     mi_ccap_is_outside_program_group: [false, false]
 
-- name: The nonworking head still fails the activity test without an override.
-  <<: *october
+- name: A nonworking grandmother doesn't end the aid for her working daughter's infant.
+  period: 2026-10
+  absolute_error_margin: 0.01
   input:
     <<: *home
     people: *no_grandmother_work
-  # 2 x 40 + 10 = 90 from April but 12 x 0 = 0 payable.
+  # BEM 703 p. 4 asks the infant's own parents, and the mother works. Her
+  # 2 x 40 + 10 = 90 hours count from April, the grandmother's 0 before.
+  # 9 x 1,872 = 16,848. By law the mother's hours count all year, 22,464.
   output:
     <<: *short_hours
     mi_ccap_authorized_hours: 90
-    mi_child_care_subsidies: {2026: 0.0000}
+    mi_ccap: {2026-03: 0.0000, 2026-04: 1872.0000, 2026-10: 1872.0000}
+    mi_child_care_subsidies: {2026: 16848.0000}
 
 - name: An unnamed possible father keeps everyone in the group.
   <<: *october

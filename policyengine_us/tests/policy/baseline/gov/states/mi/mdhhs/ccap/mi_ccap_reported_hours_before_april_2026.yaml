@@ -1,0 +1,189 @@
+# BEM 706 pp. 8-9 (2024), p. 11 (2026). Authorization is 36 x 2 + 10
+# = 82 hours, rounded to 90. Five stars waive the contribution.
+- name: Last hour of the 30-hour block
+  absolute_error_margin: 0.001
+  period: 2025
+  input: &home
+    people: &people
+      parent:
+        age: 30
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 36
+      infant: &infant
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_5
+        pre_subsidy_childcare_expenses: 30_000
+        childcare_hours_per_week: 15
+    tax_units:
+      family: {members: [parent, infant]}
+    spm_units:
+      unit: {members: [parent, infant]}
+    households:
+      home: {members: [parent, infant], state_code: MI}
+  output:
+    mi_child_care_subsidies: 7_488.0000  # 15 x 2 = 30, 30 x 9.60 x 26
+
+- name: First hour of the 60-hour block
+  absolute_error_margin: 0.001
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, infant: {<<: *infant, childcare_hours_per_week: 15.5}}
+  output:
+    mi_child_care_subsidies: 14_976.0000  # 31 billed, 60 x 9.60 x 26
+
+- name: Last hour of the 60-hour block
+  absolute_error_margin: 0.001
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, infant: {<<: *infant, childcare_hours_per_week: 30}}
+  output:
+    mi_child_care_subsidies: 14_976.0000  # 60 billed, 60 x 9.60 x 26
+
+- name: First hour of the 90-hour block
+  absolute_error_margin: 0.001
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, infant: {<<: *infant, childcare_hours_per_week: 30.5}}
+  output:
+    mi_ccap: {2025-01: 1_872.0000}  # 61 billed, 90 x 9.60 x 26 / 12
+
+- name: Care matches the authorization
+  absolute_error_margin: 0.001
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, infant: {<<: *infant, childcare_hours_per_week: 45}}
+  output:
+    mi_ccap: {2025-01: 1_872.0000}  # 90 x 9.60 x 26 / 12
+
+- name: Missing care hours use authorization
+  absolute_error_margin: 0.001
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_5
+        pre_subsidy_childcare_expenses: 30_000
+  output:
+    mi_ccap: {2025-01: 1_872.0000}  # Authorized 90 x 9.60 x 26 / 12
+
+- name: Zero care hours use authorization
+  absolute_error_margin: 0.001
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, infant: {<<: *infant, childcare_hours_per_week: 0}}
+  output:
+    mi_ccap: {2025-01: 1_872.0000}  # Authorized 90 x 9.60 x 26 / 12
+
+- name: January through March use the same 30 hours as April onward
+  absolute_error_margin: 0.001
+  period: 2026
+  input: *home
+  output:
+    mi_child_care_subsidies: 7_488.0000  # All 12 months at 30 x 9.60 x 26 / 12
+
+- name: October 9 block schedule first applies at the November monthly lookup
+  absolute_error_margin: 0.001
+  period: 2022
+  input: *home
+  output:
+    mi_ccap_block_payment:
+      2022-10: [0.0000, 864.0000]  # 90 x 9.60
+      2022-11: [0.0000, 288.0000]  # 30 x 9.60
+
+- name: License-exempt hourly billing begins in October 2024
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant:
+        <<: *infant
+        mi_ccap_provider_type: LICENSE_EXEMPT
+        mi_ccap_exempt_level: LEVEL_1
+        childcare_hours_per_week: 20
+  output:
+    mi_ccap_block_payment:
+      2024-09: [0.0000, 265.5000]  # 90 x 2.95
+      2024-10: [0.0000, 118.0000]  # 20 x 2 x 2.95
+
+# 5 days x 3 hours bills 30, 5 x 3.1 bills 31. The third family's weekly entry
+# stores zero weekly hours for the other two.
+- name: Days and hours a day beside another family's weekly hours
+  absolute_error_margin: 0.01
+  period: 2025
+  input: &three
+    people:
+      p1: &worker {age: 30, employment_income: 18_000, weekly_hours_worked_before_lsr: 36}
+      i1: &three_hours
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_5
+        pre_subsidy_childcare_expenses: 30_000
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 3
+      p2: *worker
+      i2: &longer {<<: *three_hours, childcare_hours_per_day: 3.1}
+      p3: *worker
+      i3: &weekly {<<: *infant, childcare_hours_per_week: 45}
+    tax_units:
+      t1: {members: [p1, i1]}
+      t2: {members: [p2, i2]}
+      t3: {members: [p3, i3]}
+    marital_units:
+      p1: {members: [p1]}
+      i1: {members: [i1]}
+      p2: {members: [p2]}
+      i2: {members: [i2]}
+      p3: {members: [p3]}
+      i3: {members: [i3]}
+    spm_units:
+      s1: {members: [p1, i1]}
+      s2: {members: [p2, i2]}
+      s3: {members: [p3, i3]}
+    households:
+      h1: {members: [p1, i1], state_code: MI}
+      h2: {members: [p2, i2], state_code: MI}
+      h3: {members: [p3, i3], state_code: MI}
+  output:
+    # 30 x 9.60 x 26, 60 x 9.60 x 26 and 90 x 9.60 x 26
+    mi_child_care_subsidies: [7_488.0000, 14_976.0000, 22_464.0000]
+
+- name: The same three families in reverse order
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    <<: *three
+    people:
+      p3: *worker
+      i3: *weekly
+      p2: *worker
+      i2: *longer
+      p1: *worker
+      i1: *three_hours
+    spm_units:
+      s3: {members: [p3, i3]}
+      s2: {members: [p2, i2]}
+      s1: {members: [p1, i1]}
+    households:
+      h3: {members: [p3, i3], state_code: MI}
+      h2: {members: [p2, i2], state_code: MI}
+      h1: {members: [p1, i1], state_code: MI}
+  output:
+    # 90 x 9.60 x 26, 60 x 9.60 x 26 and 30 x 9.60 x 26
+    mi_child_care_subsidies: [22_464.0000, 14_976.0000, 7_488.0000]
