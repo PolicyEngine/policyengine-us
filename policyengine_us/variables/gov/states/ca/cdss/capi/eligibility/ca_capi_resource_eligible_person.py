@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.ssi_reso
     _ssi_parental_resource_pool,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
     linked_child_count,
@@ -25,17 +26,25 @@ def capi_deeming_months(person, year):
         return months
     # 20 CFR 416.1165(g)(7): include the month of attainment. A reported
     # age of 17 establishes minority through at least that month.
-    age_supplied = np.zeros(person.count, dtype=bool)
+    first_adult = np.zeros(person.count, dtype=int)
+    past = np.zeros(person.count, dtype=bool)
     for month in year.get_subperiods(MONTH):
-        under = each_age_in_month(person, month) < 18
-        age_supplied |= reported(person, "monthly_age", month) | reported(
+        age = each_age_in_month(person, month)
+        entered = reported(person, "monthly_age", month) | reported(
             person, "age_in_month", month
         )
-        months = where(
-            turning & under, min(month.start.month + 1, MONTHS_IN_YEAR), months
+        first_adult = where(
+            entered & (age >= 18) & (first_adult == 0), month.start.month, first_adult
         )
-    # Annual age alone cannot rule out December attainment.
-    months = where(turning & ~age_supplied, MONTHS_IN_YEAR, months)
+        past |= entered & (age >= 19)
+        months = where(
+            turning & (age < 18), min(month.start.month + 1, MONTHS_IN_YEAR), months
+        )
+    months = where(
+        turning & (months == 0) & ~past,
+        where(first_adult > 0, first_adult, MONTHS_IN_YEAR),
+        months,
+    )
     # 20 CFR 416.120(c)(4): a first-day birthday moves attainment back
     # one month. A known date also resolves a January birthday.
     birth = person("social_security_birth_month", year).copy()
@@ -43,22 +52,26 @@ def capi_deeming_months(person, year):
     exact = person("ss_calculator_birth_date", year)
     fip = person("ia_fip_birth_date", year)
     supplied = (exact != "") | (fip != np.datetime64(date.min))
-    for i in np.flatnonzero(turning & ((birth == 0) | (day == 0)) & supplied):
+    already_adult = np.zeros(person.count, dtype=bool)
+    for i in np.flatnonzero(turning & supplied):
         try:
             birthday = date.fromisoformat(str(exact[i] or fip[i]))
         except ValueError:
             continue
-        if birthday.year == year.start.year - 18:
+        if birthday.year < year.start.year - 18:
+            already_adult[i] = True
+        elif birthday.year == year.start.year - 18:
             birth[i] = birth[i] or birthday.month
             day[i] = day[i] or birthday.day
     first = day == 1
-    return where(
+    months = where(
         turning & (birth > 0) & (birth <= MONTHS_IN_YEAR), birth - first, months
     )
+    return where(already_adult, 0, months)
 
 
 def _capi_parent_pool(person, month, balances, minors, limit):
-    total, count, _ = _ssi_parental_resource_pool(person, month, balances)
+    total, count, pool = _ssi_parental_resource_pool(person, month, balances)
     year = month.this_year
     id1 = person("parent_1_id", year)
     id2 = person("parent_2_id", year)
@@ -67,7 +80,7 @@ def _capi_parent_pool(person, month, balances, minors, limit):
     one_named = minors & (count == 1) & ~unnamed
     children = person("own_children_in_household", year)
     if not np.any(one_named | (minors & open_slot)):
-        return total, count
+        return total, count, pool
 
     first, second = co_resident_parent_indices(person, year)
     # MPP 49-040.4 includes a co-resident spouse without a fixed home,
@@ -79,7 +92,7 @@ def _capi_parent_pool(person, month, balances, minors, limit):
     count = count + married
     needs_parent = one_named & open_slot & ~married
     # Without IDs the SSI tax-unit proxy may miss a parent filing
-    # separately. Rebuild that pool from the whole household.
+    # separately. Look for unnamed parents in the child's own SPM unit.
     unlinked = minors & unnamed
     absent = minors & open_slot & ~unnamed & (first < 0) & (second < 0)
 
@@ -93,52 +106,76 @@ def _capi_parent_pool(person, month, balances, minors, limit):
     rows = np.arange(person.count)
     possible_matches = np.zeros(person.count, dtype=int)
     possible_extra = np.zeros(person.count)
+    units = person.spm_unit.reference_entity.members_entity_id
+    age = person("age", year)
+    oldest = np.full(person.count, -np.inf)
+    youngest = np.full(person.count, np.inf)
+    best_over = np.full(person.count, -np.inf)
+    best_total = np.zeros(person.count)
+    best_count = np.zeros(person.count, dtype=int)
+    best_parent = np.full(person.count, -1, dtype=int)
+    largest_parent = np.full(person.count, -1, dtype=int)
+    candidates = []
     for row in household_member_indices(person):
         adult = (row >= 0) & ~minors[row]
         named = (first == row) | (second == row)
         # A minor can report a child of their own. Exclude the reporting
         # parent from the children their count must cover.
-        available = minors & open_slot & ~named & (row != rows)
+        available = minors & open_slot & ~named & (row != rows) & (units[row] == units)
         # A count covering every remaining child outweighs the age proxy.
         covers_all = (remaining[row] > 0) & (
             remaining[row] == person.household.sum(available)
         )
         match = (needs_parent | unlinked | absent) & (row >= 0) & available & covers_all
         matches += match
+        oldest = where(match, max_(oldest, age[row]), oldest)
+        youngest = where(match, min_(youngest, age[row]), youngest)
         matched_parent = where(match, row, matched_parent)
         extra += where(match, balances[row], 0)
 
         # A missing count leaves an adult in consideration, even with
         # a small age gap. A zero or an exhausted count rules them out.
         possible = (
-            (needs_parent | unlinked)
+            (needs_parent | unlinked | absent)
             & adult
             & available
             & ((remaining[row] > 0) | ~entered[row])
         )
         possible |= match
+        candidates.append((row, match, possible))
         possible_matches += possible
+        mate = spouse[row]
+        held = balances[row] + where(mate >= 0, balances[np.maximum(mate, 0)], 0)
+        over = round_to_cents(held) - where(mate >= 0, limit.couple, limit.single)
+        worse = absent & possible & (over > best_over)
+        best_total = where(worse, held, best_total)
+        best_count = where(worse, 1 + (mate >= 0), best_count)
+        best_over = where(worse, over, best_over)
+        best_parent = where(worse, row, best_parent)
         possible_extra += where(possible, balances[row], 0)
+        largest_parent = where(
+            possible & (mate < 0) & (balances[row] > largest), row, largest_parent
+        )
         largest = max_(largest, where(possible & (spouse[row] < 0), balances[row], 0))
 
-    # Two counts covering every available child settle both relationships,
-    # regardless of the number of children or how the returns are split.
-    pair = unlinked & (matches == 2)
+    # An older adult's count may refer to the younger parent.
+    pair = unlinked & (matches == 2) & (oldest - youngest < PARENT_AGE_GAP)
     total = where(unlinked, where(pair, extra, possible_extra), total)
     count = where(unlinked, where(pair, 2, possible_matches), count)
 
-    # With two unidentified adults, do not give one possible parent the
+    # With multiple adults, do not give one possible parent the
     # couple allowance solely because another adult lives in the home.
+    sole = where(matches == 1, extra, largest)
     single = (
         unlinked
-        & (matches == 0)
-        & (possible_matches == 2)
+        & ~pair
+        & (possible_matches >= 2)
         & (
-            round_to_cents(largest) - limit.single
+            round_to_cents(sole) - limit.single
             > round_to_cents(possible_extra) - limit.couple
         )
     )
-    total = where(single, largest, total)
+    total = where(single, sole, total)
     count = where(single, 1, count)
 
     # An absent parent leaves one slot. MPP 49-040.4 still includes a
@@ -148,8 +185,17 @@ def _capi_parent_pool(person, month, balances, minors, limit):
     total = where(resolved, extra + where(partner >= 0, balances[partner], 0), total)
     count = where(resolved, 1 + (partner >= 0), count)
 
-    definite = needs_parent & (matches == 1)
-    unresolved = needs_parent & (matches != 1) & (possible_matches > 0)
+    presumed = absent & (matches != 1) & (best_count > 0)
+    total = where(presumed, best_total, total)
+    count = where(presumed, best_count, count)
+
+    older_generation = (
+        needs_parent
+        & (matches == 1)
+        & (age[matched_parent] - age[np.maximum(first, second)] >= PARENT_AGE_GAP)
+    )
+    definite = needs_parent & (matches == 1) & ~older_generation
+    unresolved = needs_parent & ~definite & (possible_matches > 0)
     # An unconfirmed adult cannot rescue an over-limit named parent.
     # Use the larger excess of the single and combined tests.
     combined = unresolved & (
@@ -157,7 +203,27 @@ def _capi_parent_pool(person, month, balances, minors, limit):
         > round_to_cents(total) - limit.single
     )
     total += where(definite, extra, where(combined, possible_extra, 0))
-    return total, count + (definite | combined)
+    # Keep the actual parent rows for siblings. Equal balances alone cannot
+    # identify a shared pool, and siblings can file on different returns.
+    if not np.any(person.household.sum(minors) > 1):
+        # SSI can give unrelated children with no named parent the same empty pool.
+        pool = rows
+    else:
+        chosen = where(matches == 1, matched_parent, largest_parent)
+        chosen = where(presumed, best_parent, chosen)
+        columns = []
+        for row, match, possible in candidates:
+            named = (first == row) | (second == row)
+            mate = spouse[row]
+            named |= (mate >= 0) & ((first == mate) | (second == mate))
+            selected = named | ((pair | definite) & match)
+            selected |= (combined | (unlinked & ~pair & ~single)) & possible
+            selected |= single & (row == chosen)
+            family = (row == chosen) | ((mate >= 0) & (mate == chosen))
+            selected = where(resolved | presumed, family, selected)
+            columns.append(where(selected, row, -1))
+        _, pool = np.unique(np.column_stack(columns), axis=0, return_inverse=True)
+    return total, count + (definite | combined), pool
 
 
 class ca_capi_resource_eligible_person(Variable):
@@ -188,6 +254,8 @@ def capi_resource_passes(person, period, parameters, months, payment_month):
     # The SSI child gate excludes CAPI applicants. Reuse its parent
     # links and pension-free balances (49-040.62) with CAPI's limits.
     child = months >= payment_month
+    excess = np.zeros(person.count)
+    divisor = np.ones(person.count, dtype=int)
     if np.any(child):
         month = period.first_month
         # The final grant depends on this test. Check the parent's own
@@ -204,20 +272,35 @@ def capi_resource_passes(person, period, parameters, months, payment_month):
         if np.any(paid):
             capi = where(paid, person("ca_capi_person", month) > 0, capi)
         recipient = (person("ssi", month) > 0) | capi
-        balances = where(recipient, 0, person("ssi_resources_for_deeming", month))
-        parents, count = _capi_parent_pool(person, month, balances, months > 0, limit)
+        balances = where(
+            recipient, 0, person("ssi_resources_for_deeming", month)
+        ).astype(np.float64)
+        parents, count, pool = _capi_parent_pool(
+            person, month, balances, months > 0, limit
+        )
         allowance = where(count > 1, limit.couple, limit.single)
-        excess = max_(0, round_to_cents(parents) - allowance)
-        assets = assets + where(child, excess, 0)
+        excess = where(child, max_(0, round_to_cents(parents) - allowance), 0)
+        # POMS SI 01330.200 B: divide among applicant children of the same
+        # parents. Each failed round removes at least one child from the pool.
+        active = child & capi
+        while np.any(active):
+            siblings = np.bincount(pool[active], minlength=person.count)[pool]
+            divisor = where(active, siblings, divisor)
+            remaining = active & meets_limit_with_share(
+                assets, excess, divisor, ceiling
+            )
+            if np.array_equal(active, remaining):
+                break
+            active = remaining
 
-    # Neither a vehicle nor a reported unit total identifies an owner.
-    # Keep the unit test for those amounts without overriding known assets.
+    # A reported unit total retains the unit test. Otherwise add the
+    # vehicle to each applicant's assets when the unit test fails.
     unit = person.spm_unit.reference_entity
     supplied = unit.project(reported(unit, "ca_capi_resources", period))
     married = person.spm_unit("spm_unit_is_married", period)
     total = round_to_cents(person.spm_unit("ca_capi_resources", period))
     unit_passes = total <= where(married, limit.couple, limit.single)
     vehicle = person.spm_unit("ca_capi_countable_vehicle_value", period)
-    personal_passes = round_to_cents(assets) <= ceiling
-    with_vehicle = round_to_cents(assets + vehicle) <= ceiling
+    personal_passes = meets_limit_with_share(assets, excess, divisor, ceiling)
+    with_vehicle = meets_limit_with_share(assets + vehicle, excess, divisor, ceiling)
     return personal_passes & (unit_passes | (~supplied & with_vehicle))

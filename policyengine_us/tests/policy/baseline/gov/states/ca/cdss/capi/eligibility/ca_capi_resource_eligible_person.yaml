@@ -1267,3 +1267,312 @@
     people: {parent: *dated_parent, kid: {<<: *kid, age: 18, ia_fip_birth_date: '2008-07-01'}}
   # June 30 attainment leaves 6 x $1,233.94.
   output: {ca_capi: 7_403.6400}
+
+- name: CAPI pool - separate units without IDs
+  period: 2026
+  input: &split_home
+    <<: *unmarried
+    people: &split_people
+      parent: {<<: *parent, bank_account_assets: 500}
+      second: {<<: *last, bank_account_assets: 8_000}
+      kid: *unnamed
+    tax_units: &split_returns {family: *parent_kid, other: {members: [second]}}
+    families: *split_returns
+    spm_units: {family: *parent_unit, other: {members: [second], childcare_expenses: 0}}
+  # MPP 49-040.51 excludes all $500. Pay 12 x ($994 + $97.27).
+  output: &split_paid {ca_capi: [13_095.2400, 0.0000]}
+
+- name: CAPI pool - separate units with one named parent
+  period: 2026
+  input: {<<: *split_home, people: {<<: *split_people, kid: *kid}}
+  # $500 < $2,000. Pay 12 x $1,091.27 in the first unit only.
+  output: *split_paid
+
+- name: CAPI pool - named parents across units
+  period: 2026
+  input: {<<: *split_home, people: {<<: *split_people, kid: *linked}}
+  # $8,500 - $3,000 = $5,500 > $2,000.
+  output: {ca_capi: [0.0000, 0.0000]}
+
+- name: CAPI pool - both adults in the same unit
+  period: 2026
+  input: {<<: *split_home, people: *split_people, spm_units: {family: *three_unit}}
+  # Even the couple allowance leaves $5,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - mother and married grandparents
+  period: 2026
+  input: &grandparents
+    people: &three_adults
+      parent: &mother {<<: *parent, age: 35, bank_account_assets: 4_500}
+      second: &elder {<<: *last, age: 65, bank_account_assets: 0}
+      sibling: {<<: *parent, person_id: 104, age: 67, bank_account_assets: 0}
+      kid: *unnamed
+    marital_units: {<<: *one_marriage, elders: {members: [second, sibling]}}
+    tax_units: *four_returns
+    families: *four_returns
+    spm_units: {family: *four_unit}
+    households: {family: *four_home}
+  # $4,500 - $2,000 = $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - mother one cent below
+  period: 2026
+  input:
+    <<: *grandparents
+    people: {<<: *three_adults, parent: {<<: *mother, bank_account_assets: 3_999.99}}
+  # $1,999.99 excess allows 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - mother at the limit
+  period: 2026
+  input:
+    <<: *grandparents
+    people: {<<: *three_adults, parent: {<<: *mother, bank_account_assets: 4_000}}
+  # $2,000 excess allows 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - mother one cent above
+  period: 2026
+  input:
+    <<: *grandparents
+    people: {<<: *three_adults, parent: {<<: *mother, bank_account_assets: 4_000.01}}
+  # $2,000.01 excess exceeds $2,000.
+  output: *no_grant
+
+- name: CAPI pool - one count and one blank
+  period: 2026
+  input: &one_count
+    <<: *unmarried
+    people: &one_report
+      parent: &reporting_mother {<<: *mother, age: 40, own_children_in_household: 1}
+      second: &other_adult {<<: *elder, age: 41}
+      kid: *unnamed
+  # $4,500 - $2,000 = $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - two matching counts
+  period: 2026
+  input:
+    <<: *one_count
+    people: {<<: *one_report, second: {<<: *other_adult, own_children_in_household: 1}}
+  # $4,500 - $3,000 = $1,500. Pay 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - married parents and grown child
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      parent: {<<: *parent, bank_account_assets: 2_250}
+      second: {<<: *last, age: 42, bank_account_assets: 2_250}
+      sibling: {<<: *elder, person_id: 104, age: 20}
+      kid: *unnamed
+    marital_units: {adults: {members: [parent, second]}, minor: {members: [kid]}, grown: {members: [sibling]}}
+  # $4,500 - $3,000 = $1,500. Pay 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - two generations report children
+  period: 2026
+  input: &two_counts
+    <<: *unmarried
+    people: &generational
+      parent: {<<: *reporting_mother, age: 30}
+      second: &grandmother {<<: *elder, age: 60, own_children_in_household: 1}
+      kid: {<<: *unnamed, age: 8}
+  # Mother's excess is $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - mother named and grandmother reports a child
+  period: 2026
+  input: {<<: *two_counts, people: {<<: *generational, kid: {<<: *kid, age: 8}}}
+  # Mother's excess is still $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - unmarried parents two years apart
+  period: 2026
+  input:
+    <<: *two_counts
+    people: {<<: *generational, parent: *reporting_mother, second: {<<: *grandmother, age: 38}}
+  # $1,500 excess allows 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - counts eleven years apart
+  period: 2026
+  input: {<<: *two_counts, people: {<<: *generational, second: {<<: *grandmother, age: 41}}}
+  # Two parents leave $1,500 excess. Pay 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - counts twelve years apart
+  period: 2026
+  input: {<<: *two_counts, people: {<<: *generational, second: {<<: *grandmother, age: 42}}}
+  # One parent leaves $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - counts thirteen years apart
+  period: 2026
+  input: {<<: *two_counts, people: {<<: *generational, second: {<<: *grandmother, age: 43}}}
+  # One parent leaves $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - spouses thirteen years apart
+  period: 2026
+  input:
+    <<: *two_parents
+    people: {<<: *generational, parent: {<<: *reporting_mother, age: 42}, second: {<<: *grandmother, age: 29}}
+  # MPP 49-040.4 includes both spouses. $1,500 excess allows 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - only absent parent named
+  period: 2026
+  input: &absent_home
+    <<: *one_parent
+    people: &absent_people
+      parent: &possible_parent {<<: *parent, age: 41, bank_account_assets: 5_300}
+      kid: {<<: *kid, parent_1_id: 99, age: 9}
+  # $5,300 - $2,000 = $3,300 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - absent parent and guardian
+  period: 2026
+  input:
+    <<: *absent_home
+    people: {<<: *absent_people, parent: {<<: *possible_parent, own_children_in_household: 0}}
+  # No resident parent. Pay 12 x $1,091.27.
+  output: *child_grant
+
+- name: CAPI pool - absent parent and grown sibling
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      <<: *absent_people
+      parent: {<<: *parent, age: 45, bank_account_assets: 5_700, own_children_in_household: 2}
+      second: {<<: *elder, age: 20}
+    tax_units: *split_returns
+  # $5,700 - $2,000 = $3,700 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - December age alone
+  period: 2026
+  input: &turning_home
+    <<: *one_parent
+    people:
+      parent: &turning_parent {<<: *parent, bank_account_assets: 5_400}
+      kid: {<<: *kid, age: 18, monthly_age: {2026-12: 18}}
+  # December 17 birthday. $3,400 excess blocks all twelve months.
+  output: *no_grant
+
+- name: CAPI pool - age eighteen from January
+  period: 2026
+  input:
+    <<: *turning_home
+    people:
+      parent: *turning_parent
+      kid:
+        <<: *kid
+        age: 18
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  # January 2-31 birthday. $3,400 excess blocks January. Pay 11 x $1,233.94.
+  output: {ca_capi: 13_573.3400}
+
+- name: CAPI pool - age eighteen from June
+  period: 2026
+  input:
+    <<: *turning_home
+    people:
+      parent: *turning_parent
+      kid:
+        <<: *kid
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  # $3,400 excess through June leaves 6 x $1,233.94.
+  output: {ca_capi: 7_403.6400}
+
+- name: CAPI pool - eighteenth birthday last year
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 5_600}
+      kid: {<<: *kid, age: 18, ss_calculator_birth_date: '2007-06-15'}
+  # Already 18 last June. Pay 12 x $1,233.94.
+  output: {ca_capi: 14_807.2800}
+
+- name: CAPI pool - siblings share parental excess
+  period: 2026
+  input: &siblings
+    people: &both_children
+      parent: {<<: *parent, bank_account_assets: 5_000}
+      kid: {<<: *kid, age: 5}
+      second: &older_child {<<: *kid, person_id: 103, age: 11}
+    marital_units: *unwed
+    tax_units: *three_returns
+    families: *three_returns
+    spm_units: {family: *three_unit}
+    households: {family: *three_home}
+  # SI 01330.200 B gives ($5,000 - $2,000) / 2 = $1,500 each.
+  # $26,190.48 / 12 = 2 x $1,091.27. Check both January payments and the unit gate.
+  output: &both_paid
+    ca_capi_eligible: true
+    ca_capi_person: {2026-01: [0.0000, 1_091.2700, 1_091.2700]}
+
+- name: CAPI pool - both sibling shares over the limit
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, parent: {<<: *parent, bank_account_assets: 7_000.02}}}
+  # ($7,000.02 - $2,000) / 2 = $2,500.01 > $2,000.
+  output: *no_grant
+
+- name: CAPI pool - each share one cent below
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, parent: {<<: *parent, bank_account_assets: 5_999.98}}}
+  # $1,999.99 each. $26,190.48 / 12 = 2 x $1,091.27.
+  output: *both_paid
+
+- name: CAPI pool - each share at the limit
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, parent: {<<: *parent, bank_account_assets: 6_000}}}
+  # $2,000 each. $26,190.48 / 12 = 2 x $1,091.27.
+  output: *both_paid
+
+- name: CAPI pool - each share one cent above
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, parent: {<<: *parent, bank_account_assets: 6_000.02}}}
+  # $2,000.01 each exceeds $2,000.
+  output: *no_grant
+
+- name: CAPI pool - sibling savings require redistribution
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, second: {<<: *older_child, bank_account_assets: 500.01}}}
+  # $1,500 + $500.01 excludes the older child. The younger then has $3,000.
+  output: *no_grant
+
+- name: CAPI pool - sibling savings one cent below
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, second: {<<: *older_child, bank_account_assets: 499.99}}}
+  # $1,500 + $499.99 passes. $26,190.48 / 12 = 2 x $1,091.27.
+  output: *both_paid
+
+- name: CAPI pool - sibling savings at the limit
+  period: 2026
+  input: {<<: *siblings, people: {<<: *both_children, second: {<<: *older_child, bank_account_assets: 500}}}
+  # $1,500 + $500 passes. $26,190.48 / 12 = 2 x $1,091.27.
+  output: *both_paid
+
+- name: CAPI pool - unrelated children naming only absent parents
+  period: 2026
+  input:
+    people:
+      <<: *absent_people
+      guardian: {<<: *parent, person_id: 201, bank_account_assets: 3_900}
+      child: {<<: *kid, person_id: 202, parent_1_id: 98}
+    marital_units:
+      <<: *one_marriage
+      guardian: {members: [guardian]}
+      child: {members: [child]}
+    tax_units: *separate_homes
+    families: *separate_homes
+    spm_units: {family: *parent_unit, other: {<<: *ward, childcare_expenses: 0}}
+    households: {family: *la, other: {<<: *la, members: [guardian, child]}}
+  # $3,300 excess in one home and $1,900 in the other. Only the latter gets 12 x $1,091.27.
+  output: {ca_capi: [0.0000, 13_095.2400]}

@@ -140,7 +140,10 @@ class ca_capi_person(Variable):
         unit_passes = person.spm_unit("ca_capi_resource_eligible", period.this_year)
         passes = person("ca_capi_resource_eligible_person", period.this_year)
         months = capi_deeming_months(person, period.this_year)
-        still_deemed = (months >= period.start.month) & (months < MONTHS_IN_YEAR)
+        # A sibling turning 18 changes every remaining child's share.
+        still_deemed = (months >= period.start.month) & person.household.any(
+            (months >= period.start.month) & (months < MONTHS_IN_YEAR)
+        )
         if np.any(still_deemed):
             monthly_passes = capi_resource_passes(
                 person, period.this_year, parameters, months, period.start.month
