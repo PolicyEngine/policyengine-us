@@ -16,6 +16,9 @@ class snap_earned_rental_income(Variable):
     def formula_2009_01_01(person, period, parameters):
         threshold = parameters(period).gov.usda.snap.income.rental_management_hours
         hours = person("rental_management_hours_per_week", period)
+        rent_entered = period in person.get_holder("rental_income").get_input_periods(
+            person.simulation.branch_name
+        )
         rent = max_(person("rental_income", period), 0)
         name = "managed_rental_income"
         years = person.get_holder(name).get_input_periods(person.simulation.branch_name)
@@ -28,17 +31,16 @@ class snap_earned_rental_income(Variable):
                 continue
             values = entered_values(person, name, year)
             if values is None:
-                # Legacy flat arrays use -1 for a carried blank. Check the
-                # original array, before uprating, only when records are absent.
-                entered = (year == period) | (person(name, year) != -1)
+                # In an array, -1 always means no answer. Check before uprating.
+                entered = person(name, year) != -1
                 latest = person(name, period)
+                full = (year != period) & (latest < 0)
                 break
             reported = np.array([value is not None for value in values])
             stored = person(name, year)
             if year == period:
-                # A later set_input supplies the array without updating the
-                # records. Only mixed records need -1 to fill omitted rows.
-                current_entered = reported | (stored != -1) | ~reported.any()
+                # Only a person's own record can identify a loss of exactly $1.
+                current_entered = reported | (stored != -1)
                 entered = current_entered.copy()
             else:
                 # Use the most recent answer for each person. A different
@@ -51,13 +53,19 @@ class snap_earned_rental_income(Variable):
                     # With no earlier total, compare with this year's rent.
                     has_rent = np.array([value is not None for value in rents])
                     total = where(has_rent, person("rental_income", year), rent)
+                    if not rent_entered:
+                        # Project the same managed share as the recorded year.
+                        project = prior & has_rent & (total > 0)
+                        latest[project] = (
+                            stored[project].astype(np.float64)
+                            * rent[project]
+                            / total[project]
+                        )
                     cents = np.rint(stored.astype(np.float64) * 100)
                     rent_cents = np.rint(total.astype(np.float64) * 100)
                     full |= prior & (cents > 0) & (cents >= rent_cents)
-                    # Last year's recorded loss or zero doesn't establish
-                    # this year's split. A direct array supplies its own split.
-                    if year.start.year == period.start.year - 1:
-                        full |= prior & reported & (cents <= 0)
+                    # A recorded loss defaults to all rent. Zero carries forward.
+                    full |= prior & (cents < 0)
                 entered |= answered
             if entered.all():
                 break

@@ -1,4 +1,4 @@
-- name: Managed losses leave only unearned rent, including losses of $1 and $1.99.
+- name: Managed losses leave only unearned rent while an array value of -1 is blank.
   period: 2027-01
   absolute_error_margin: 0.001
   input:
@@ -12,11 +12,12 @@
       2027: [-600, -25_000, -1, 0, 5_000, -600, -2, -1.99]
   output:
     # 7 CFR 273.9(b)(1)(ii): only qualifying net rent at 20+ hours is earned.
-    # For every loss, including -1 and -1.99, max(0, loss) / 12 = 0 earned.
+    # For losses, max(0, loss) / 12 = 0 earned. The third entry is blank,
+    # so all 12,000 / 12 = 1,000 is earned, leaving zero unearned.
     # Zero profit or 19.99 hours also leaves 12,000 / 12 = 1,000 unearned.
     # Partial profit gives 5,000 / 12 earned and 7,000 / 12 unearned.
-    snap_earned_rental_income: [0.0000, 0.0000, 0.0000, 0.0000, 416.6667, 0.0000, 0.0000, 0.0000]
-    snap_rental_income: [1000.0000, 1000.0000, 1000.0000, 1000.0000, 583.3333, 1000.0000, 1000.0000, 1000.0000]
+    snap_earned_rental_income: [0.0000, 0.0000, 1000.0000, 0.0000, 416.6667, 0.0000, 0.0000, 0.0000]
+    snap_rental_income: [1000.0000, 1000.0000, 0.0000, 1000.0000, 583.3333, 1000.0000, 1000.0000, 1000.0000]
 
 - name: A loss removes the earned income deduction from the SNAP calculation.
   period: 2027-01
@@ -150,10 +151,10 @@
         members: [second]
         state_code: NE
   output:
-    # At 20 hours the blank covers 12,000 / 12 = 1,000. The carried
-    # loss has no positive profit, leaving 12,000 / 12 unearned.
-    snap_earned_rental_income: [1000.0000, 0.0000]
-    snap_rental_income: [0.0000, 1000.0000]
+    # After a prior loss assume full management, as for the blank.
+    # At 20 hours each earns 12,000 / 12 = 1,000, leaving zero unearned.
+    snap_earned_rental_income: [1000.0000, 1000.0000]
+    snap_rental_income: [0.0000, 0.0000]
 
 - name: A blank stays earned beside a first household's long-carried loss.
   period: 2060-01
@@ -177,10 +178,10 @@
         members: [second]
         state_code: NE
   output:
-    # The loss leaves 12,000 / 12 unearned. The second person's hours
-    # apply to all 12,000 / 12 = 1,000 of monthly rent.
-    snap_earned_rental_income: [0.0000, 1000.0000]
-    snap_rental_income: [1000.0000, 0.0000]
+    # After a prior loss assume full management, as for the blank.
+    # At 20 hours each earns 12,000 / 12 = 1,000, leaving zero unearned.
+    snap_earned_rental_income: [1000.0000, 1000.0000]
+    snap_rental_income: [0.0000, 0.0000]
 
 - name: Only positive managed profit is earned around zero and the former loss cutoff.
   period: 2027-01
@@ -373,7 +374,7 @@
     # Add nine months at the first rate and three at the second.
     snap: [2_049, 1_761, 2_013, 1_929, 1_473]
 
-- name: Omitted current split after last year's recorded loss or zero covers all rent.
+- name: With no current split a prior loss covers all rent and a zero carries forward.
   period: 2026-01
   input:
     people:
@@ -394,8 +395,150 @@
       two: {members: [zero], state_code: NE}
       three: {members: [other], state_code: NE}
   output:
-    # Assume all rent qualifies when the current split is missing here.
-    # At 20 hours, 7 CFR 273.9(b)(1)(ii) gives 9,600 / 12 earned.
-    # A current zero leaves all 9,600 / 12 unearned.
-    snap_earned_rental_income: [800.0000, 800.0000, 0.0000]
-    snap_rental_income: [0.0000, 0.0000, 800.0000]
+    # Assume full management after a loss and that the recorded zero continues.
+    # At 20 hours, 7 CFR 273.9(b)(1)(ii) gives 9,600 / 12 = 800 earned
+    # after the loss. Both zeros leave all 9,600 / 12 = 800 unearned.
+    snap_earned_rental_income: [800.0000, 0.0000, 0.0000]
+    snap_rental_income: [0.0000, 800.0000, 800.0000]
+
+- name: A Nebraska adult's recorded zero continues alone.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 0}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # No qualifying rent, so no 20% deduction under 7 CFR 273.9(d)(2).
+    # 298 - ceil(.30 * (800 - 209)) = 120 on 9,600 / 12 = 800.
+    # 306 - ceil(.30 * (800 - 217)) = 131. 9 * 120 + 3 * 131 = 1,473.
+    snap: 1_473
+
+- name: A Nebraska adult reports full management after a zero.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 0, 2026: 9_600}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # At 20 hours count .80 * 9,600 / 12 = 640 under 7 CFR 273.9(d)(2).
+    # 298 - ceil(.30 * (640 - 209)) = 168 and 306 - ceil(.30 * (640 - 217))
+    # = 179. The year gives 9 * 168 + 3 * 179 = 2,049.
+    snap: 2_049
+
+- name: A Nebraska adult leaves the split blank after last year's loss.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: -600}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # Assume all qualifies. Count .80 * 9,600 / 12 = 640 after the deduction.
+    # 9 * (298 - ceil(.30 * (640 - 209))) + 3 * (306 - ceil(.30 * (640 - 217)))
+    # = 9 * 168 + 3 * 179 = 2,049.
+    snap: 2_049
+
+- name: Nebraska array entries distinguish a blank from zero.
+  period: 2026-01
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    rental_income: {2026: [9_600, 9_600]}
+    rental_management_hours_per_week: {2026: [20, 20]}
+    managed_rental_income: {2026: [-1, 0]}
+  output:
+    # At 20 hours assume all 9,600 / 12 = 800 qualifies for the blank.
+    # Zero leaves all 800 unearned under 7 CFR 273.9(b)(2)(ii).
+    snap_earned_rental_income: [800.0000, 0.0000]
+    snap_rental_income: [0.0000, 800.0000]
+
+- name: A Nebraska adult records a current loss of exactly one dollar.
+  period: 2027-01
+  input:
+    people:
+      owner:
+        age: 45
+        rental_income: {2027: 12_000}
+        rental_management_hours_per_week: {2027: 20}
+        managed_rental_income: {2027: -1}
+    households:
+      home: {members: [owner], state_code: NE}
+  output:
+    # No positive managed profit. All 12,000 / 12 = 1,000 is unearned.
+    snap_earned_rental_income: 0.0000
+    snap_rental_income: 1000.0000
+
+- name: A Nebraska adult leaves the split blank two years after a loss.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2024: -600}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # Assume all qualifies. Count .80 * 9,600 / 12 = 640 after the deduction.
+    # 9 * (298 - ceil(.30 * (640 - 209))) + 3 * (306 - ceil(.30 * (640 - 217)))
+    # = 9 * 168 + 3 * 179 = 2,049.
+    snap: 2_049
+
+- name: Projected Nebraska rent keeps its managed share.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner:
+        age: 45
+        rental_income: {2025: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_000}
+    households:
+      home: {members: [owner], state_code: NE}
+  output:
+    # At 20 hours the qualifying share is 9,000 / 9,600 = 93.75%.
+    # Projected rent of 10,051.6006 * .9375 = 9,423.3756 earned.
+    rental_income: 10051.6006
+    snap_earned_rental_income: 9423.3756
+
+- name: Nebraska prior splits one cent either side of zero at the hours threshold.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: [NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45]
+    rental_income: {2026: [9_600, 9_600, 9_600, 9_600, 9_600]}
+    rental_management_hours_per_week: [19, 20, 20, 20, 21]
+    managed_rental_income: {2025: [-0.01, -0.01, 0, 0.01, -0.01]}
+  output:
+    # 7 CFR 273.9(b)(1)(ii) excludes 19 hours. At 20 or 21 assume full
+    # coverage after a loss, zero after zero and uprate .01 by 1.04704.
+    snap_earned_rental_income: [0.0000, 9600.0000, 0.0000, 0.0105, 9600.0000]

@@ -11,12 +11,13 @@ class managed_rental_income(Variable):
         "Enter this year's net managed amount, including zero or a loss, "
         "in the person's record. At 20 or more hours a week only positive "
         "managed profit counts as earnings, up to total net rent. If omitted, "
-        "last year's recorded loss, zero or full coverage defaults to all "
-        "rent. A prior partial profit carries forward at its recorded amount. "
-        "A prior amount supplied later by set_input can carry a zero or loss. "
-        "A $1 loss can look blank in prior flat arrays or when set_input "
-        "fills an omitted row beside a current answer. Record that loss "
-        "directly for the current year."
+        "a prior loss or full coverage defaults to all rent. A recorded zero "
+        "carries forward as zero. A partial profit in a person's record keeps "
+        "its recorded amount when current rent is entered. When rent is "
+        "projected from a positive recorded total, the managed share stays "
+        "the same. In arrays without individual records, prior partial profit "
+        "is uprated. In an array, -1 always means no answer. Record a loss "
+        "of exactly $1 directly in the person's record."
     )
     default_value = -1
     unit = USD
