@@ -93,7 +93,7 @@ def sra_smi(spm_unit, period, parameters):
     # FSU §5.6.1 for disability, 2025–2027 CCDF state plan §2.2.1(c)
     # for court supervision.
     in_care = person("is_ar_sra_child_eligible", period) & (
-        sra_attending_days(person, period) > 0
+        sra_attending_days(person, period, parameters) > 0
     )
     out = _excluded_adult(person, period, parameters)
     first, second = co_resident_parent_indices(person, year)

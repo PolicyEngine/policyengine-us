@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 
 
-def sra_attending_days(person, period):
+def sra_attending_days(person, period, parameters):
     """Use the same attendance for family size and payment."""
     year = period.this_year
     monthly = person("childcare_attending_days_per_month", year)
@@ -19,11 +19,14 @@ def sra_attending_days(person, period):
         (hours == 0) & reported(person, "childcare_hours_per_week", year)
     )
     paid = person("pre_subsidy_childcare_expenses", period) > 0
-    # Assume a 22-day month when care is evident but no schedule is known.
+    # FSU §5.4.6 defines a full day. Estimate equivalent days only when
+    # weekly hours are the only positive schedule entry.
+    rates = parameters(period).gov.states.ar.ade.oec.sra.rates
+    full_days = hours / rates.full_time_hours_threshold * WEEKS_IN_YEAR / MONTHS_IN_YEAR
     inferred = where(
         days > 0,
         days * WEEKS_IN_YEAR / MONTHS_IN_YEAR,
-        where((hours > 0) | (paid & ~zero_week), 22, 0),
+        where(hours > 0, min_(22, full_days), where(paid & ~zero_week, 22, 0)),
     )
     return where(missing, inferred, monthly)
 
@@ -49,7 +52,7 @@ class ar_sra(Variable):
         is_eligible_child = person("is_ar_sra_child_eligible", period)
         daily_state_payment = person("ar_sra_daily_state_payment", period)
         daily_copay = person("ar_sra_daily_copay", period)
-        attending_days = sra_attending_days(person, period)
+        attending_days = sra_attending_days(person, period, parameters)
         monthly_max_state_payment = daily_state_payment * attending_days
         monthly_copay = daily_copay * attending_days
         monthly_expense = person("pre_subsidy_childcare_expenses", period)
