@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    household_has_parent_ids,
+)
 
 
 def child_premium_income_level(tax_unit, period, parameters):
@@ -11,18 +14,24 @@ def child_premium_income_level(tax_unit, period, parameters):
     person = tax_unit.members
     # Preserve explicit premium tier inputs only on the returns that supply them.
     name = "tax_unit_medicaid_income_level"
-    entered = reported(tax_unit, name, period)
-    if entered.all():
-        return person.tax_unit(name, period)
+    entered = tax_unit.project(reported(tax_unit, name, period))
+    size = person("medicaid_household_size", period)
+    if entered.any():
+        return_size = tax_unit("tax_unit_size", period) + add(
+            tax_unit, period, ["current_pregnancies"]
+        )
+        different_size = size != tax_unit.project(return_size)
+        entered = entered & ~(household_has_parent_ids(person, period) & different_size)
+        if entered.all():
+            return person.tax_unit(name, period)
 
     # Compare whole cents before a stored float32 ratio can hide a one-cent
     # difference at a premium threshold.
     income = person("medicaid_household_income", period).astype(np.float64)
-    size = person("medicaid_household_size", period)
     group = person.household("state_group_str", period)
     level = np.rint(income * 100) / (100 * fpg(size, group, period, parameters))
     if entered.any():
-        level = where(tax_unit.project(entered), person.tax_unit(name, period), level)
+        level = where(entered, person.tax_unit(name, period), level)
     return level
 
 
