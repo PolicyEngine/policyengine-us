@@ -1,12 +1,16 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 def part_time_pupil_at_18(person, period, parameters):
     # State plan D: only a reported no overrides presumed full-time attendance.
     year = period.this_year
     limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    age = person("age", year)
+    # The full-time requirement starts in the month of the 18th birthday.
+    age = each_age_in_month(person, period)
     return (
         (age >= limits.non_student)
         & (age < limits.student)

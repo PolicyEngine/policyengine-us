@@ -1,0 +1,127 @@
+# State plan D requires full-time attendance from age 18.
+# C-140.1 pays $320 for two people and $386 for three before income.
+- name: Part-time pupils turn 18 in August, November and December beside a family entering only yearly age
+  period: 2026
+  input:
+    people:
+      # A direct entry must not mask the other families' ages in November.
+      a1: {age: 40, age_in_month: {2026-11: 40}}
+      p1: &august
+        age: 18
+        is_in_secondary_school: true
+        is_in_k12_school: true
+        is_full_time_student: false
+        monthly_age: &aug
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+      a2: &adult {age: 40}
+      p2:
+        <<: *august
+        monthly_age: &nov {<<: *aug, 2026-08: 17, 2026-09: 17, 2026-10: 17}
+      a3: *adult
+      p3: &december
+        <<: *august
+        monthly_age: {<<: *nov, 2026-11: 17}
+      a4: *adult
+      p4: &annual
+        age: 18
+        is_in_secondary_school: true
+        is_in_k12_school: true
+        is_full_time_student: false
+    spm_units:
+      s1: &one {members: [a1, p1]}
+      s2: &two {members: [a2, p2]}
+      s3: &three {members: [a3, p3]}
+      s4: &four {members: [a4, p4]}
+    households:
+      h1: {<<: *one, state_code: NV}
+      h2: {<<: *two, state_code: NV}
+      h3: {<<: *three, state_code: NV}
+      h4: {<<: *four, state_code: NV}
+  output:
+    # January through July, October or November at $320 - $0, then $0.
+    # Yearly age alone assumes 18 throughout, so no eligible months.
+    nv_tanf:
+      2026-07: [320, 320, 320, 0]
+      2026-08: [0, 320, 320, 0]
+      2026-11: [0, 0, 320, 0]
+      2026-12: [0, 0, 0, 0]
+      # 7, 10, 11 and 0 months times $320.
+      2026: [2240, 3200, 3520, 0]
+
+- name: Two parents and a part-time pupil turning 18 in December
+  period: 2026
+  input:
+    people:
+      parent: {age: 43, person_id: 1, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      spouse: {age: 42, person_id: 2, tax_unit_role_input: SPOUSE, own_children_in_household: 1}
+      pupil: {<<: *december, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+    spm_units:
+      unit: &family {members: [parent, spouse, pupil]}
+    families:
+      family: *family
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [pupil]}
+    tax_units:
+      tax: *family
+    households:
+      home: {<<: *family, state_code: NV}
+  output:
+    # January through November at $386 - $0, then no qualifying child.
+    nv_tanf:
+      2026-11: 386
+      2026-12: 0
+      2026: 4246  # 11 x $386 + $0
+
+- name: A citizen pupil turning 18 in December and an undocumented sibling
+  period: 2026
+  input:
+    people:
+      parent: *adult
+      pupil: *december
+      sibling: {age: 7, immigration_status: UNDOCUMENTED, is_in_k12_school: true}
+    spm_units:
+      unit: &siblings {members: [parent, pupil, sibling]}
+    households:
+      home: {<<: *siblings, state_code: NV}
+  output:
+    # A-323 leaves two eligible people through November and no qualifying
+    # citizen child in December. 11 x ($320 - $0) + $0 = $3,520.
+    nv_tanf:
+      2026-11: 320
+      2026-12: 0
+      2026: 3520
+
+- name: Part-time pupils aged 17, 18 and 19 in the month
+  period: 2026-12
+  input:
+    people:
+      a1: &parent {age: {2026: 40}}
+      p1: &pupil
+        age: {2026: 17}
+        monthly_age: 17
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+      a2: *parent
+      p2: {<<: *pupil, age: {2026: 18}, monthly_age: 18}
+      a3: *parent
+      p3: {<<: *pupil, age: {2026: 19}, monthly_age: 19}
+    spm_units: {s1: *one, s2: *two, s3: *three}
+    households:
+      h1: {<<: *one, state_code: {2026: NV}}
+      h2: {<<: *two, state_code: {2026: NV}}
+      h3: {<<: *three, state_code: {2026: NV}}
+  output:
+    # Only the 17-year-old qualifies. $320 - $0 = $320.
+    nv_tanf: [320, 0, 0]
