@@ -46,7 +46,8 @@ class ca_ala_general_assistance_case_income(Variable):
         # adds up from them.
         counts = counted_cases(person, period, income / 100)
         own = person.spm_unit.sum(counts * income)
-        entered = entered & (own != amount)
+        unrounded = np.rint(person.spm_unit.sum(counts * original) * 100)
+        entered = entered & (own != amount) & (unrounded != amount)
         maximum = (
             person("ca_ala_general_assistance_case_maximum", period).astype(np.float64)
             * 100
