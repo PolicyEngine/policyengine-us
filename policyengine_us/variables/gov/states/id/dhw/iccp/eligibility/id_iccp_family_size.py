@@ -109,7 +109,7 @@ def iccp_family_member(person, period, parameters):
         younger += possible & (age >= age[member] + PARENT_AGE_GAP)
     oldest = person.spm_unit.max(where(child, age, 0))
     age_match = (younger == children) & (age >= oldest + PARENT_AGE_GAP)
-    reporter = included & adult & reports_child & ~couple(named)
+    reporter = included & adult & reports_child & ~couple(named) & ~couple(grandparent)
     second_parent = (
         reporter
         & (person.spm_unit.sum(reporter) == 1)

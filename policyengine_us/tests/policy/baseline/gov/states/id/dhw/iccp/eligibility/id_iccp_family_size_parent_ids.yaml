@@ -7,6 +7,7 @@
       parent: &parent {age: 32, person_id: 1, parent_1_id: 10, parent_2_id: 11, employment_income: 36000}
       child: &child {age: 3, parent_1_id: 1, childcare_hours_per_week: 40}
       reporter: &reporter
+        age: 44
         person_id: 3
         own_children_in_household: 1
         employment_income: 24000
@@ -92,6 +93,7 @@
       <<: *people
       reporter: &older
         <<: *reporter
+        age: 54
         monthly_age: {2026-01: 54, 2026-02: 54, 2026-03: 54, 2026-04: 54,
           2026-05: 54, 2026-06: 54, 2026-07: 54, 2026-08: 54,
           2026-09: 54, 2026-10: 54, 2026-11: 54, 2026-12: 54}
@@ -150,6 +152,7 @@
       <<: *people
       child: {<<: *child, age: 0}
       reporter:
+        age: 45
         employment_income: 24000
         own_children_in_household: 1
         age_in_month: {2026-01: 45, 2026-02: 45, 2026-03: 45, 2026-04: 45,
@@ -158,6 +161,8 @@
   # The named parent's two IDs rule out the reporter. 12 x ($800 - $75).
   output: *award
 
+# The next four cases keep annual age 40 for the partial-link estimate.
+# Monthly ages do not determine the annual gap of 40 - 32 = 8 years.
 - name: Partial links fit a working parent or a grandparent
   period: 2026
   input: &partial
@@ -165,7 +170,7 @@
     people: &open
       parent: {age: 32, person_id: 1, employment_income: 36000}
       child: *child
-      reporter: *older
+      reporter: &partial_reporter {<<: *older, age: 40}
       relative: &other {age: 32, person_id: 4}
   # Keep main's $60,000 family because the entries fit two families.
   # 12 x ($800 - $75). Naming the inactive parent below gives zero.
@@ -197,7 +202,7 @@
     people:
       <<: *open
       child: {<<: *child, parent_2_id: 4}
-      reporter: {<<: *older, id_iccp_outside_family: {2026-01: true}}
+      reporter: {<<: *partial_reporter, id_iccp_outside_family: {2026-01: true}}
   # Section 200 fails every month. 0 x ($800 - $75).
   output:
     id_iccp_family_size: {2026-01: 3}
@@ -229,3 +234,84 @@
   output:
     id_iccp_family_size: {2026-01: [3, 4]}
     id_iccp: [8700.0000, 0.0000]
+
+- name: A step-grandfather reporting his stepdaughter does not displace her husband
+  keywords: [grandparent_links]
+  period: 2026
+  input:
+    people:
+      mother: *parent
+      father: {age: 33, person_id: 2, parent_1_id: 12, parent_2_id: 13, employment_income: 24000}
+      child: *child
+      grandmother: &grandmother {age: 55, person_id: 10, employment_income: 0}
+      step_grandfather: &step {age: 56, person_id: 30, own_children_in_household: 1, employment_income: 0}
+    households:
+      home: {<<: *ada, members: &extended [mother, father, child, grandmother, step_grandfather]}
+    tax_units:
+      parents: {members: [mother, father, child]}
+      grandparents: &grandparents {members: [grandmother, step_grandfather]}
+    marital_units:
+      parents: {members: [mother, father]}
+      child: {members: [child]}
+      grandparents: *grandparents
+    spm_units:
+      home: {<<: *unit, members: *extended}
+  # IDAPA 16.06.12.104 and .200 count the two working parents and child.
+  # At $60,000 / 12 = $5,000, the size-three full-time copay is $75.
+  # 12 x ($9,600 / 12 - $75) = $8,700.
+  output: *award
+
+- name: A working step-grandfather does not become the single mother's co-parent
+  keywords: [grandparent_links]
+  period: 2026
+  input:
+    people:
+      mother: *parent
+      child: *child
+      grandmother: *grandmother
+      step_grandfather: {<<: *step, employment_income: 24000}
+    households:
+      home: {<<: *ada, members: &single [mother, child, grandmother, step_grandfather]}
+    tax_units:
+      parent: {members: [mother, child]}
+      grandparents: *grandparents
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      grandparents: *grandparents
+    spm_units:
+      home: {<<: *unit, members: *single}
+  # IDAPA 16.06.12.104 and .200 count only the working mother and child.
+  # $36,000 / 12 = $3,000 exceeds the size-two $2,116 full-time band.
+  # 12 x ($9,600 / 12 - $75) = $8,700.
+  output:
+    id_iccp_family_size: {2026-01: 2}
+    id_iccp: 8700.0000
+
+- name: Reporter is the working second parent with an unlinked adult eleven years younger
+  keywords: [grandparent_links]
+  period: 2026
+  input: &ambiguous
+    <<: *home
+    people: &ambiguous_people
+      parent: *parent
+      child: &preschooler {<<: *child, age: 4}
+      reporter: {age: 47, person_id: 3, employment_income: 24000, own_children_in_household: 1}
+      relative: {age: 36, person_id: 4}
+  # If the reporter parents the child, 12 x ($800 - $75) = $8,700.
+  # The same entries can hide an inactive parent as in the next case.
+  output: *award
+
+- name: Reporter adopted the inactive second parent eleven years younger
+  keywords: [grandparent_links]
+  period: 2026
+  input:
+    <<: *ambiguous
+    people:
+      <<: *ambiguous_people
+      child: {<<: *preschooler, parent_2_id: 4}
+      relative: {age: 36, person_id: 4, parent_1_id: 3}
+  # The inactive parent fails section 200. No month qualifies.
+  output:
+    id_iccp_family_size: {2026-01: 3}
+    id_iccp: 0.0000
