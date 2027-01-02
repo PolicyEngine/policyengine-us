@@ -1,0 +1,322 @@
+- name: Reported parents must both need care at age gaps of 11, 12 and 13 years.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &head {age: 45, person_id: 1, is_tax_unit_head: true, is_incapable_of_self_care: true}
+      p: &parent {age: 34, person_id: 2, is_tax_unit_dependent: true}
+      c: &baby {age: 0, person_id: 3, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      a: &counted {<<: *head, own_children_in_household: 1}
+      b: &idle {<<: *parent, own_children_in_household: 1}
+      d: *baby
+      e: *counted
+      f: {<<: *idle, age: 33}
+      g: *baby
+      i: {<<: *counted, is_incapable_of_self_care: false, is_disabled: true}
+      j: {<<: *idle, age: 32}
+      k: *baby
+      l: *counted
+      m: {<<: *idle, age: 32, employment_income: 24000}
+      n: *baby
+    tax_units:
+      unknown: {members: &unknown [h, p, c]}
+      eleven: {members: &eleven [a, b, d]}
+      twelve: {members: &twelve [e, f, g]}
+      thirteen: {members: &thirteen [i, j, k]}
+      working: {members: &working [l, m, n]}
+    spm_units:
+      unknown: &unit {members: *unknown, spm_unit_pre_subsidy_childcare_expenses: 12474}
+      eleven: {<<: *unit, members: *eleven}
+      twelve: {<<: *unit, members: *twelve}
+      thirteen: {<<: *unit, members: *thirteen}
+      working: {<<: *unit, members: *working}
+    households:
+      unknown: &home {members: *unknown, state_code: DE}
+      eleven: {<<: *home, members: *eleven}
+      twelve: {<<: *home, members: *twelve}
+      thirteen: {<<: *home, members: *thirteen}
+      working: {<<: *home, members: *working}
+  output:
+    # DSSM 11003.8. With no relationship information retain zero. An idle
+    # parent rules out payment at every gap. With work and incapacity,
+    # the infant center rate pays 357.50 x 52 / 12 for January.
+    de_poc: {2027-01: [0.0000, 0.0000, 0.0000, 0.0000, 1549.1667]}
+
+- name: A grandparent's need cannot replace the need of either resident parent.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &grand {<<: *head, age: 65}
+      p: *parent
+      c: {<<: *baby, parent_1_id: 99, parent_2_id: 2}
+      a: {<<: *grand, is_incapable_of_self_care: false, is_disabled: true}
+      b: *parent
+      d: {<<: *baby, parent_1_id: 2, parent_2_id: 4}
+      x: {<<: *parent, person_id: 4}
+      e: *grand
+      f: *parent
+      g: {<<: *baby, parent_1_id: 2}
+    tax_units:
+      absent: {members: *unknown}
+      both: {members: &both [a, b, d, x]}
+      one: {members: *twelve}
+    spm_units:
+      absent: *unit
+      both: {<<: *unit, members: *both}
+      one: {<<: *unit, members: *twelve}
+    households:
+      absent: *home
+      both: {<<: *home, members: *both}
+      one: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.8. At least one resident parent can care for the infant
+    # in each home, so 0 eligible weeks x 357.50 = 0.
+    de_poc: [0.0000, 0.0000, 0.0000]
+
+- name: Disability alone and an unknown adult relationship do not establish need.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: {<<: *head, is_incapable_of_self_care: false, employment_income: 24000}
+      p: {<<: *parent, is_tax_unit_dependent: false, is_tax_unit_spouse: true, is_disabled: true}
+      c: {<<: *baby, parent_1_id: 1, parent_2_id: 2}
+      a: *head
+      b: *parent
+      d: &three {<<: *baby, age: 3}
+      e: *head
+      f: {<<: *parent, de_poc_is_outside_family: true}
+      g: *three
+    tax_units:
+      spouse: {members: *unknown}
+      omitted: {members: *eleven}
+      nonparent: {members: *twelve}
+    spm_units:
+      spouse: *unit
+      omitted: {<<: *unit, members: *eleven}
+      nonparent: {<<: *unit, members: *twelve}
+    households:
+      spouse: *home
+      omitted: {<<: *home, members: *eleven}
+      nonparent: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.8 E and 11003.7.8. No established need for the spouse
+    # means 0 weeks x 357.50. Retain zero for the unknown adult. With a
+    # known nonparent the sole parent's incapacity pays 280.50 x 52.
+    de_poc: [0.0000, 0.0000, 14586.0000]
+
+- name: An unidentified dependent reaches adulthood at 18 in a home relying on incapacity.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: *head
+      p: {<<: *parent, age: 17}
+      c: *three
+      a: *head
+      b: {<<: *parent, age: 18}
+      d: *three
+      e: *head
+      f: {<<: *parent, age: 19}
+      g: *three
+    tax_units:
+      minor: {members: *unknown}
+      eighteen: {members: *eleven}
+      nineteen: {members: *twelve}
+    spm_units:
+      minor: *unit
+      eighteen: {<<: *unit, members: *eleven}
+      nineteen: {<<: *unit, members: *twelve}
+    households:
+      minor: *home
+      eighteen: {<<: *home, members: *eleven}
+      nineteen: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.8. With no other adult, 52 weeks x 280.50 = 14,586.
+    # With an unidentified idle adult retain 0 weeks x 280.50 = 0.
+    de_poc: [14586.0000, 0.0000, 0.0000]
+
+- name: A worker can be the grandparent's reported child in one home while an infant is shared in another.
+  keywords: [resident_parent]
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &worker {age: 35, person_id: 1, is_tax_unit_head: true, employment_income: 18000}
+      p: &grandparent {<<: *idle, age: 65}
+      c: &named {<<: *three, parent_1_id: 1}
+      a: {<<: *worker, age: 45}
+      b: {<<: *idle, age: 33}
+      d: *baby
+      e: *worker
+      f: *grandparent
+      g: {<<: *baby, parent_1_id: 1}
+    tax_units:
+      preschool: {members: *unknown}
+      shared: {members: *eleven}
+      infant: {members: *twelve}
+    spm_units:
+      preschool: &bill {members: *unknown, spm_unit_pre_subsidy_childcare_expenses: 20000}
+      shared: {<<: *bill, members: *eleven}
+      infant: {<<: *bill, members: *twelve}
+    households:
+      preschool: *home
+      shared: {<<: *home, members: *eleven}
+      infant: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.9.3(1)(E), example D. A nonparent need not qualify.
+    # January pays 52 x 280.50 / 12 or 52 x 357.50 / 12. Under
+    # 11003.8 the idle parent in the second home gives 0 x 357.50.
+    de_poc: {2027-01: [1215.5000, 0.0000, 1549.1667]}
+
+- name: A worker of 35 can explain a reported child at ages 47 and 48 but not 46.
+  keywords: [resident_parent]
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: *worker
+      p: {<<: *idle, age: 46}
+      c: *named
+      a: *worker
+      b: {<<: *idle, age: 47}
+      d: *named
+      e: *worker
+      f: {<<: *idle, age: 48}
+      g: *named
+    tax_units:
+      below: {members: *unknown}
+      limit: {members: *eleven}
+      above: {members: *twelve}
+    spm_units:
+      below: *bill
+      limit: {<<: *bill, members: *eleven}
+      above: {<<: *bill, members: *twelve}
+    households:
+      below: *home
+      limit: {<<: *home, members: *eleven}
+      above: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.8 and 11003.9.3(1)(E), example D. At an 11-year
+    # gap the idle parent gives 0 weeks. From the model's 12-year
+    # gap the adult may be a nonparent, so 52 x 280.50 = 14,586.
+    de_poc: [0.0000, 14586.0000, 14586.0000]
+
+- name: Separate children can explain the counts unless the two counts together exceed the minors.
+  keywords: [resident_parent]
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &one {<<: *worker, own_children_in_household: 1}
+      p: &partner {<<: *idle, age: 32}
+      c: *three
+      t: &teen {age: 14, person_id: 4, is_tax_unit_dependent: true}
+      a: *one
+      b: &two {<<: *partner, own_children_in_household: 2}
+      d: *three
+      u: *teen
+      v: {<<: *teen, age: 15, person_id: 5}
+      e: {<<: *worker, own_children_in_household: 2}
+      f: *partner
+      g: *three
+      w: *teen
+      i: *worker
+      j: *two
+      k: *baby
+      l: {<<: *three, person_id: 4}
+      m: *worker
+      n: *partner
+      o: *three
+      q: *teen
+    tax_units:
+      separate: {members: &separate [h, p, c, t]}
+      siblings: {members: &siblings [a, b, d, u, v]}
+      shared: {members: &shared [e, f, g, w]}
+      both_in_care: {members: &both_in_care [i, j, k, l]}
+      blank: {members: &blank [m, n, o, q]}
+    spm_units:
+      separate: {<<: *bill, members: *separate}
+      siblings: {<<: *bill, members: *siblings}
+      shared: {<<: *bill, members: *shared}
+      both_in_care: {members: *both_in_care, spm_unit_pre_subsidy_childcare_expenses: 40000}
+      blank: {<<: *bill, members: *blank}
+    households:
+      separate: {<<: *home, members: *separate}
+      siblings: {<<: *home, members: *siblings}
+      shared: {<<: *home, members: *shared}
+      both_in_care: {<<: *home, members: *both_in_care}
+      blank: {<<: *home, members: *blank}
+  output:
+    # DSSM 11003.9.3(1)(E), example C. The partner's children can
+    # be the teens, so 52 x 280.50 = 14,586, including a blank filer
+    # count with one reported child. Under 11003.8 an idle parent
+    # gives 0 x 280.50 or 0 x (357.50 + 280.50) for both in care.
+    de_poc: [14586.0000, 14586.0000, 0.0000, 0.0000, 14586.0000]
+
+- name: A minor who reports an infant must also need care when the filer relies on incapacity.
+  keywords: [resident_parent]
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &older {<<: *head, age: 42}
+      p: &young {<<: *idle, age: 17, is_full_time_student: false}
+      c: *baby
+      a: *older
+      b: {<<: *young, is_full_time_student: true}
+      d: *baby
+      e: *older
+      f: {<<: *parent, age: 17, is_full_time_student: false}
+      g: *baby
+    tax_units:
+      idle: {members: *unknown}
+      student: {members: *eleven}
+      sibling: {members: *twelve}
+    spm_units:
+      idle: *bill
+      student: {<<: *bill, members: *eleven}
+      sibling: {<<: *bill, members: *twelve}
+    households:
+      idle: *home
+      student: {<<: *home, members: *eleven}
+      sibling: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.8 and 11003.9.4(1). The idle parent gives 0 weeks.
+    # For a student parent or a presumed sibling with no reported
+    # child, January pays 52 x 357.50 / 12 = 1,549.1667.
+    de_poc: {2027-01: [0.0000, 1549.1667, 1549.1667]}
+
+- name: Disability alone cannot establish a second parent's need when the filer relies on incapacity.
+  keywords: [resident_parent]
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &incapable {<<: *head, age: 35}
+      p: &disabled {<<: *parent, age: 32, is_disabled: true}
+      c: &linked {<<: *baby, parent_1_id: 1, parent_2_id: 2}
+      a: *incapable
+      b: {<<: *disabled, is_incapable_of_self_care: true}
+      d: *linked
+      e: *incapable
+      f: *disabled
+      g: *three
+    tax_units:
+      disability: {members: *unknown}
+      incapable: {members: *eleven}
+      unknown: {members: *twelve}
+    spm_units:
+      disability: *bill
+      incapable: {<<: *bill, members: *eleven}
+      unknown: {<<: *bill, members: *twelve}
+    households:
+      disability: *home
+      incapable: {<<: *home, members: *eleven}
+      unknown: {<<: *home, members: *twelve}
+  output:
+    # DSSM 11003.7.8(1)(A) and 11003.8. Only two established needs
+    # give 52 x 357.50 / 12 = 1,549.1667 in January. Disability alone
+    # gives 0 weeks at 357.50 or 280.50 even with an open parent ID.
+    de_poc: {2027-01: [0.0000, 1549.1667, 0.0000]}

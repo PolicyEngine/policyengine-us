@@ -1,0 +1,133 @@
+- name: A working parent and a spouse incapable of self-care need full-day care for a nine-year-old.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &worker {age: 36, person_id: 1, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 24000}
+      p: &spouse {age: 34, person_id: 2, is_tax_unit_spouse: true, is_tax_unit_dependent: false, is_incapable_of_self_care: true}
+      c: &school {age: 9, person_id: 3, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      a: {members: &three [h, p, c]}
+    spm_units:
+      a: &unit {members: *three, spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      a: &home {members: *three, state_code: DE}
+  output:
+    # DSSM 11003.8 E. Both qualify, so the center receives 190 x 52.
+    de_poc: 9880.0000
+
+- name: Neither disability alone for the head nor an idle spouse establishes need.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: {<<: *worker, employment_income: 0, is_disabled: true}
+      p: {<<: &idle {age: 34, person_id: 2, is_tax_unit_spouse: true, is_tax_unit_dependent: false, is_incapable_of_self_care: false}, employment_income: 24000}
+      c: *school
+      hh: *worker
+      pp: *idle
+      cc: *school
+    tax_units:
+      a: {members: *three}
+      b: {members: &others [hh, pp, cc]}
+    spm_units:
+      a: *unit
+      b: {<<: *unit, members: *others}
+    households:
+      a: *home
+      b: {<<: *home, members: *others}
+  output:
+    # DSSM 11003.8 E and 11003.7.8. Neither couple establishes a need
+    # for both parents, so each receives 0 weeks x 190 = 0.
+    de_poc: [0.0000, 0.0000]
+
+- name: A claimed parent aged 34 reports one child and has no activity while the 36-year-old works.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &earner {<<: *worker, employment_income: 28581}
+      p: &parent {<<: &claimed {age: 34, person_id: 2, is_tax_unit_dependent: true, is_tax_unit_spouse: false}, own_children_in_household: 1}
+      c: &infant {<<: *school, age: 0}
+    tax_units:
+      a: {members: *three}
+    spm_units:
+      a: &bill {members: *three, spm_unit_pre_subsidy_childcare_expenses: 12474}
+    households:
+      a: *home
+  output:
+    # DSSM 11003.8. One of two parents qualifies, so no infant payment.
+    de_poc: 0.0000
+
+- name: An entered count and an infant naming just the claimed parent each establish need for a second activity.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: *earner
+      p: *parent
+      c: *infant
+      hh: *earner
+      pp: *claimed
+      cc: *infant
+      x: *earner
+      y: *claimed
+      z: {<<: *infant, parent_2_id: 2}
+      u: *worker
+      v: *spouse
+      w: *school
+    tax_units:
+      count: {members: *three}
+      blank: {members: *others}
+      named: {members: &named [x, y, z]}
+      unable: {members: &unable [u, v, w]}
+    spm_units:
+      count: *bill
+      blank: {<<: *bill, members: *others}
+      named: {<<: *bill, members: *named}
+      unable: {<<: *unit, members: *unable}
+    households:
+      count: *home
+      blank: {<<: *home, members: *others}
+      named: {<<: *home, members: *named}
+      unable: {<<: *home, members: *unable}
+  output:
+    # October pays 357.50 x 52 / 12 for the infant with no second parent
+    # identified and 190 x 52 / 12 for the nine-year-old. Both idle parents fail.
+    de_poc: {2026-10: [0.0000, 1549.1667, 0.0000, 823.3333]}
+
+- name: The unable spouse comes first and a blank child count still differs from a positive count.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      u: *worker
+      v: *spouse
+      w: *school
+      x: *earner
+      y: *claimed
+      z: {<<: *infant, parent_1_id: 2}
+      hh: *earner
+      pp: *claimed
+      cc: *infant
+      h: *earner
+      p: *parent
+      c: *infant
+    tax_units:
+      unable: {members: *unable}
+      named: {members: *named}
+      blank: {members: *others}
+      count: {members: *three}
+    spm_units:
+      unable: {<<: *unit, members: *unable}
+      named: {<<: *bill, members: *named}
+      blank: {<<: *bill, members: *others}
+      count: *bill
+    households:
+      unable: {<<: *home, members: *unable}
+      named: {<<: *home, members: *named}
+      blank: {<<: *home, members: *others}
+      count: *home
+  output:
+    # Same October rates in reverse order, 190 and 357.50 times 52 / 12.
+    de_poc: {2026-10: [823.3333, 0.0000, 1549.1667, 0.0000]}
