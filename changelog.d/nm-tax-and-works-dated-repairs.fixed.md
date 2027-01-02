@@ -1,2 +1,2 @@
-Apply New Mexico's six-month custody limit to the low income comprehensive tax rebate from 2025.
-From July 2024, treat New Mexico Works applicants who qualify through pregnancy alone as such when no dependent child has qualifying immigration status.
+From 2025, New Mexico's low income comprehensive tax rebate isn't paid if everybody who could claim it on the return was in custody in more than six calendar months of the year.
+From July 2024, a pregnant woman whose only children can't get New Mexico's cash aid because of their immigration status gets the grant for one person in her last three months.
