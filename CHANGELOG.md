@@ -1,3 +1,10 @@
+## [2.306.104] - 2027-01-02
+
+### Fixed
+
+- Fixed Colorado's CollegeInvest beneficiary count when two adults on a nonjoint return paid different amounts and the reported total identifies the contributor. Without enough information, the model still assumes that the sole earner at or above the federal exemption amount files. If a sibling claims that disabled earner, enter `tax_unit_role_input`. For 2022, a parent who reports $39,931 for one beneficiary beside an adult who paid $1,400 for two others now subtracts $20,000 instead of $39,931.
+
+
 ## [2.306.103] - 2027-01-02
 
 ### Fixed
