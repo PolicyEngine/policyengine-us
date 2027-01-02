@@ -28,11 +28,10 @@ def _has_approved_hours(person, period):
 
 
 def _has_idle_second_parent(spm_unit, period, parameters):
-    """Whether an eligible child names a claimed parent without any activity.
+    """Whether an eligible child has a claimed parent without any activity.
 
-    wa_wccc_activity_eligible asks the filer and spouse of each return. One
-    parent ID can suffice with matching counts for an only child or when
-    an adult of the home is outside the family.
+    wa_wccc_activity_eligible asks the filer and spouse of each return.
+    Matching own-child counts can identify a parent when IDs are missing.
     """
     person = spm_unit.members
     year = period.this_year
@@ -71,62 +70,29 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         needs_activity[own[required]] = True
         pair = required & paired & asked[other]
         named[own[pair]] = True
-    # With one child and one link, two counts of one usually refer to that
-    # child. A count can also mean a grown child, so leave out an adult who
-    # is the other's parent or at least 15 years older.
+    # A minor naming two parents is already accounted for, even if both
+    # live elsewhere. Deduct that child only from the named adults' counts.
     minor = person("is_child", year)
-    counted = ~minor & (person("own_children_in_household", year) == 1)
-    one_link = (person("parent_1_id", year) == 0) ^ (person("parent_2_id", year) == 0)
-    shared = (
-        (person.household.sum(minor) == 1)
-        & person.spm_unit.any(child & minor & one_link)
-        & (person.spm_unit.sum(counted) == 2)
-        & person.spm_unit.any(counted & needs_activity)
-        & person.spm_unit.any(counted & asked & ~waived_student)
+    parent_1 = person("parent_1_id", year)
+    parent_2 = person("parent_2_id", year)
+    settled = minor & (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    open_children = minor & ~settled
+    remaining = person("own_children_in_household", year) - linked_child_count(
+        person, year, settled
     )
+    # When both adults count every remaining child, infer shared parenthood
+    # regardless of work. A count could instead refer to a grown child.
+    minors = person.household.sum(open_children)
+    counted = ~minor & (minors > 0) & (remaining == minors)
     counted_ages = person.spm_unit.sum(where(counted, age, 0))
-    grandparent = (
-        counted
-        & ~needs_activity
-        & (
-            (linked_child_count(person, year, ~minor) > 0)
-            | (2 * age - counted_ages >= PARENT_AGE_GAP)
-        )
+    shared = (
+        person.spm_unit.any(child & open_children)
+        & (person.spm_unit.sum(counted) == 2)
+        & person.spm_unit.any(counted & asked & ~waived_student)
+        & (abs(2 * age - counted_ages) < PARENT_AGE_GAP)
+        & ~person.spm_unit.any(counted & (linked_child_count(person, year, ~minor) > 0))
     )
-    named |= shared & counted & ~grandparent
-    # For farm work alone, matching counts can also identify both parents
-    # when no minor has two links, including homes with several children.
-    farm_only = person.spm_unit.any(
-        asked
-        & ~waived_student
-        & (person("farm_operations_income", year) != 0)
-        & (person("employment_income", year) <= 0)
-        & (person("self_employment_income", year) == 0)
-    )
-    minors = person.household.sum(minor)
-    all_counted = (
-        ~minor & (minors > 0) & (person("own_children_in_household", year) == minors)
-    )
-    both_linked = (person("parent_1_id", year) != 0) & (
-        person("parent_2_id", year) != 0
-    )
-    farm_shared = (
-        farm_only
-        & person.spm_unit.any(child & minor)
-        & ~person.household.any(minor & both_linked)
-        & (person.spm_unit.sum(all_counted) == 2)
-        & person.spm_unit.any(all_counted & asked & ~waived_student)
-    )
-    all_counted_ages = person.spm_unit.sum(where(all_counted, age, 0))
-    elder = (
-        all_counted
-        & ~needs_activity
-        & (
-            (linked_child_count(person, year, ~minor) > 0)
-            | (2 * age - all_counted_ages >= PARENT_AGE_GAP)
-        )
-    )
-    named |= farm_shared & all_counted & ~elder
+    named |= shared & counted
     second_parent = named & ~asked & ~minor
     # WAC 110-15-0015(1)(a)-(b) count the parents and their children. A relative
     # outside the family can't stand in for a parent whom the relative claims.

@@ -135,8 +135,10 @@
       worker: {<<: *worker, own_children_in_household: 1}
       parent: {<<: *parent, own_children_in_household: 1}
       child: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
-  # Counts cannot identify a shared child. $1,000 - $65 = $935.
-  output: *paid
+  # Both adults count the only child. Under WAC 110-15-0020(2)(a),
+  # effective April 26, 2019, the idle parent fails the activity test.
+  # The family is ineligible, so January aid is $0.
+  output: *denied
 
 - name: Claimed parent is 17
   period: 2026-01
@@ -1021,3 +1023,167 @@
   # WAC 110-15-0020(2)(a). Her answer rules out presumed attendance.
   # Neither work nor study qualifies her in any month, 12 × $0.
   output: {wa_wccc: 0.0000}
+
+# WAC 110-15-0020(2)(a) requires activity from both parents here.
+# At $14,000 / $117,022.92 = 12% of three-person SMI, the copay is $0.
+# The center ceiling exceeds $4,800 / 12 = $400 a month.
+- name: Practice owner and claimed parent each count the only child without IDs
+  keywords: [shared_counts]
+  period: 2026
+  input: &practice_home
+    people: &practice_people
+      worker: &owner {age: 32, person_id: 1, tax_unit_role_input: HEAD, sstb_self_employment_income: 14_000, own_children_in_household: 1}
+      parent: &idle {<<: *parent, age: 32, own_children_in_household: 1}
+      child: &toddler {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+    tax_units: {unit: &practice_tax {members: *members}}
+    spm_units: {unit: &practice_spm {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 4_800}}
+    households: {unit: *house}
+  # Both count one of one. The idle parent rules out aid, 12 × $0.
+  output: &no_care {wa_wccc: 0.0000}
+
+- name: Practice owner and claimed parent each count both children without IDs
+  keywords: [shared_counts]
+  period: 2026
+  input: &two_home
+    people: &two_people
+      worker: &owner_two {<<: *owner, own_children_in_household: 2}
+      parent: &idle_two {<<: *idle, own_children_in_household: 2}
+      child: *toddler
+      sibling: &sibling {age: 6, person_id: 4, tax_unit_role_input: DEPENDENT}
+    tax_units: {unit: &two_tax {members: &two_members [worker, parent, child, sibling]}}
+    spm_units: {unit: &two_spm {<<: *practice_spm, members: *two_members}}
+    households: {unit: &two_house {<<: *house, members: *two_members}}
+  # Both count two of two. The idle parent rules out aid, 12 × $0.
+  output: *no_care
+
+- name: Farmer and claimed parent each count an older child with both IDs
+  keywords: [shared_counts]
+  period: 2026
+  input: &farm_pair
+    <<: *two_home
+    people: &farm_people
+      worker: &grower {age: 36, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 14_000, own_children_in_household: 2}
+      parent: {<<: *idle_two, age: 36}
+      child: &linked_toddler {<<: *toddler, parent_1_id: 1}
+      sibling: {<<: *sibling, age: 15, parent_1_id: 1, parent_2_id: 2}
+  # Each has 2 - 1 = 1 child left, the toddler. One idle parent, 12 × $0.
+  output: *no_care
+
+- name: A teenager with two absent parents leaves only the farmer's toddler
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *two_home
+    people:
+      worker: {<<: *grower, age: 35, own_children_in_household: 1}
+      parent: {<<: *idle, age: 35}
+      child: *linked_toddler
+      sibling: {<<: *sibling, age: 16, parent_1_id: 8, parent_2_id: 9}
+  # Each has 1 - 0 = 1 child left, the toddler. One idle parent, 12 × $0.
+  output: *no_care
+
+- name: A claimed relative counts only the older child with complete IDs
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *farm_pair
+    people: {<<: *farm_people, parent: {<<: *idle, age: 36}}
+  # 1 - 1 = 0 remaining. Only the farmer parents the toddler.
+  # Four-person SMI is higher, so the copay stays $0. 12 × ($400 - $0).
+  output: &full_care {wa_wccc: 4_800.0000}
+
+- name: Wage earner claims an idle relative without counts or a second ID
+  keywords: [shared_counts]
+  period: 2026
+  input: &relative_home
+    <<: *practice_home
+    people: &relative_people
+      worker: {<<: *worker, age: 32, employment_income: 14_000}
+      parent: {<<: *parent, age: 32}
+      child: *linked_toddler
+  # Only the working parent is identified. 12 × ($400 - $0).
+  output: *full_care
+
+- name: Farmer claims an idle relative without counts or a second ID
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *relative_home
+    people: {<<: *relative_people, worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 14_000}}
+  # Only the working farmer is identified. 12 × ($400 - $0).
+  output: *full_care
+
+- name: Practice owner claims an idle relative without counts or a second ID
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *relative_home
+    people: {<<: *relative_people, worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, sstb_self_employment_income: 14_000}}
+  # Only the working owner is identified. 12 × ($400 - $0).
+  output: *full_care
+
+- name: Parent counts at a 14 year gap
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *practice_people, parent: {<<: *idle, age: 46}}
+  # 46 - 32 < 15. The idle co-parent rules out aid, 12 × $0.
+  output: *no_care
+
+- name: Grandparent counts the worker at a 15 year gap
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *practice_people, parent: {<<: *idle, age: 47}}
+  # 47 - 32 = 15. Only the worker parents the toddler, 12 × ($400 - $0).
+  output: *full_care
+
+- name: Grandparent counts the worker at a 16 year gap
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *practice_people, parent: {<<: *idle, age: 48}}
+  # 48 - 32 > 15. Only the worker parents the toddler, 12 × ($400 - $0).
+  output: *full_care
+
+- name: Practice families counting one and two children beside a working farmer
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    people: &count_homes
+      <<: *practice_people
+      farmer: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 14_000}
+      relative: {<<: *parent, age: 32}
+      infant: *linked_toddler
+      professional: *owner_two
+      partner: *idle_two
+      younger: *toddler
+      older: *sibling
+    tax_units:
+      one: *practice_tax
+      two: &pair_tax {members: &pair_members [professional, partner, younger, older]}
+      farm: &farm_tax {members: &farm_members [farmer, relative, infant]}
+    spm_units:
+      one: *practice_spm
+      two: &pair_spm {<<: *practice_spm, members: *pair_members}
+      farm: &relative_spm {<<: *practice_spm, members: *farm_members}
+    households:
+      one: *house
+      two: &pair_house {<<: *house, members: *pair_members}
+      farm: &relative_house {<<: *house, members: *farm_members}
+  # Each practice has an idle co-parent, 12 × $0. Farmer alone gets 12 × $400.
+  output: {wa_wccc: [0.0000, 0.0000, 4_800.0000]}
+
+- name: Both practice families follow the unrelated farmer
+  keywords: [shared_counts]
+  period: 2026
+  input:
+    people: *count_homes
+    tax_units: {farm: *farm_tax, two: *pair_tax, one: *practice_tax}
+    spm_units: {farm: *relative_spm, two: *pair_spm, one: *practice_spm}
+    households: {farm: *relative_house, two: *pair_house, one: *house}
+  # Farmer gets 12 × $400. Each practice has an idle co-parent, 12 × $0.
+  output: {wa_wccc: [4_800.0000, 0.0000, 0.0000]}
