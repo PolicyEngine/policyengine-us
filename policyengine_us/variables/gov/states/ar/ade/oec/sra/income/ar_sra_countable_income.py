@@ -95,7 +95,22 @@ def sra_smi(spm_unit, period, parameters):
     in_care = person("is_ar_sra_child_eligible", period) & (
         sra_attending_days(person, period) > 0
     )
-    excluded = spm_unit.sum(_excluded_adult(person, period, parameters) & ~in_care)
+    out = _excluded_adult(person, period, parameters)
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    gone_1 = (first >= 0) & out[first] & (unit[first] == unit)
+    gone_2 = (second >= 0) & out[second] & (unit[second] == unit)
+    # A minor follows the separate group only if all linked parents leave.
+    # Keep teen parents and children who may need care in this group.
+    their_minor = (
+        person("is_child", year)
+        & ~person("is_ar_sra_age_eligible", period)
+        & (linked_child_count(person, year) == 0)
+        & (gone_1 | gone_2)
+        & ((first < 0) | gone_1)
+        & ((second < 0) | gone_2)
+    )
+    excluded = spm_unit.sum((out & ~in_care) | their_minor)
     factor = smi_size_factor(size - excluded, year, parameters)
     original = smi_size_factor(size, year, parameters)
     adjusted = (monthly * (factor / original)).astype(monthly.dtype)
