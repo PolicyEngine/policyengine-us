@@ -108,21 +108,39 @@ MN:
 MS:
   2015-01-01: 2_000
 MO:
-  # Annual calculations read parameters on January 1, so each July 1 value
-  # first applies in the next calendar year.
-  # Before July 1, 2017, the limit for blind applicants was 2,000; this
-  # parameter has no blind split.
-  2015-01-01: 1_000
-  2017-07-01: 2_000
-  2018-07-01: 3_000
-  2019-07-01: 4_000
-  2020-07-01: 5_000
-  2021-07-01: 5_035
-  2022-07-01: 5_301.85
-  2023-07-01: 5_726
-  2024-07-01: 5_909.25
-  2025-07-01: 6_068.8
-  2026-07-01: 6_220.5
+  metadata:
+    uprating:
+      parameter: gov.bls.cpi.cpi_u
+      at_defined_interval:
+        start: "0001-07-01"
+        end: "0002-07-01"
+        enactment: "0003-07-01"
+      rounding:
+        type: nearest
+        interval: 0.05
+  # RSMo 208.010.2(7) projections run from July 2027 through July 2100.
+  # Use the preceding July-to-July CPI-U change and round this limit
+  # independently to the nearest nickel. From 2027 the July index uses
+  # annual projections. None of these July index values falls.
+  # Core applies the ratio even if it falls below one. If July CPI-U
+  # falls, retain the previous limit explicitly for that adjustment.
+  # Replace each projection as soon as Missouri publishes it in Appendix J.
+  values:
+    # Annual calculations read parameters on January 1, so each July 1 value
+    # first applies in the next calendar year.
+    # Before July 1, 2017, the limit for blind applicants was 2,000; this
+    # parameter has no blind split.
+    2015-01-01: 1_000
+    2017-07-01: 2_000
+    2018-07-01: 3_000
+    2019-07-01: 4_000
+    2020-07-01: 5_000
+    2021-07-01: 5_035
+    2022-07-01: 5_301.85
+    2023-07-01: 5_726
+    2024-07-01: 5_909.25
+    2025-07-01: 6_068.8
+    2026-07-01: 6_220.5
 MT:
   2015-01-01: 2_000
 NE:

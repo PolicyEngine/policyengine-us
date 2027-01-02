@@ -1,9 +1,46 @@
 """Tests that decide an Oklahoma child care application or renewal."""
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_certified_assets import (
     certifications,
 )
+
+
+def outside_family(person, period, parameters):
+    """Exclude known grown nonparent children under OAC 340:40-7-6(b)."""
+    year = period.this_year
+    # Missing parent information cannot distinguish a sibling from a parent.
+    known = reported(person, "is_parent", year) | reported(
+        person, "own_children_in_household", year
+    )
+    if not known.any():
+        return known
+    first, second = co_resident_parent_indices(person, year)
+    units = person.spm_unit.reference_entity.members_entity_id
+    child_of_member = ((first >= 0) & (units[first] == units)) | (
+        (second >= 0) & (units[second] == units)
+    )
+    # Keep everyone still within the maximum age for care, including
+    # children with disabilities or under court supervision.
+    p = parameters(period).gov.states.ok.dhs.ccs.eligibility
+    grown = person("age", year) >= p.disabled_child_age_limit
+    parent = (
+        person("is_parent", year)
+        | (person("own_children_in_household", year) > 0)
+        | (linked_child_count(person, year) > 0)
+    )
+    return known & child_of_member & grown & ~parent
+
+
+def family_size(spm_unit, period, parameters):
+    size = spm_unit("spm_unit_size", period.this_year)
+    excluded = outside_family(spm_unit.members, period, parameters)
+    return size - spm_unit.sum(excluded)
 
 
 def _income_and_asset_exempt(spm_unit, period):

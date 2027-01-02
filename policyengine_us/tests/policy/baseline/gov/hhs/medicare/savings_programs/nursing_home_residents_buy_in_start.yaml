@@ -1,0 +1,227 @@
+# When a state that pays Part B for all Medicaid groups starts to pay for a nursing
+# home resident: in "the second month after the month in which the individual" has
+# Medicare and Medicaid (42 CFR 407.47(d)(1), 42 U.S.C. 1395v(h)(2)). A payment that
+# runs already goes on (42 CFR 407.48(c)). 2026: 12 x $202.90 = $2,434.80.
+
+# $28,200 - $240 = $27,960 is above every limit. Florida pays from January for care
+# since last November, from February for care since last December. An entry for 2026
+# alone doesn't show care before January, so it pays from March. For care from July it
+# pays September through December, from October only December, and nothing later.
+- name: Florida residents whose Medicaid-paid care starts in different months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      since_november: &since_november
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 28_200
+        is_in_medicaid_facility: {2025-11: true, 2025-12: true, 2026: true}
+      since_december: &resident
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 28_200
+        is_in_medicaid_facility: {2025-12: true, 2026: true}
+      all_year: &all_year {<<: *resident, is_in_medicaid_facility: true}
+      july: {<<: *resident, is_in_medicaid_facility: &july {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      october: {<<: *resident, is_in_medicaid_facility: {2026-10: true, 2026-11: true, 2026-12: true}}
+      november: {<<: *resident, is_in_medicaid_facility: &november {2026-11: true, 2026-12: true}}
+      december: {<<: *resident, is_in_medicaid_facility: {2026-12: true}}
+    marital_units: &months
+      a: {members: [since_november]}
+      b: {members: [since_december]}
+      c: {members: [all_year]}
+      d: {members: [july]}
+      e: {members: [october]}
+      f: {members: [november]}
+      g: {members: [december]}
+    tax_units: *months
+    spm_units: *months
+    families: *months
+    households:
+      a: {members: [since_november], state_code: FL}
+      b: {members: [since_december], state_code: FL}
+      c: {members: [all_year], state_code: FL}
+      d: {members: [july], state_code: FL}
+      e: {members: [october], state_code: FL}
+      f: {members: [november], state_code: FL}
+      g: {members: [december], state_code: FL}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: [2434.8000, 2231.9000, 2029.0000, 811.6000, 202.9000, 0.0000, 0.0000]
+    medicare_part_b_premium: [0.0000, 202.9000, 405.8000, 1623.2000, 2231.9000, 2434.8000, 2434.8000]
+
+- name: A resident without an entry for last year beside one who has it, in the other order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      all_year: *all_year
+      since_november: *since_november
+    marital_units: &two
+      a: {members: [all_year]}
+      b: {members: [since_november]}
+    tax_units: *two
+    spm_units: *two
+    families: *two
+    households:
+      a: {members: [all_year], state_code: FL}
+      b: {members: [since_november], state_code: FL}
+  output:
+    medicare_part_b_premium: [405.8000, 0.0000]
+
+# Medicaid entered for last year too shows that the payment runs in January. Medicaid
+# entered for all of 2026 shows that it runs in July, when the care starts.
+- name: Medicaid entered by the year shows when it began
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      receives: &years {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 28_200, ssi_lives_in_medical_treatment_facility: true, receives_medicaid: {2025: true, 2026: true}}
+      enrolled: {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 28_200, ssi_lives_in_medical_treatment_facility: true, medicaid_enrolled: {2025: true, 2026: true}}
+      receives_this_year: {<<: *years, receives_medicaid: true}
+      enrolled_before_care: {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 28_200, ssi_lives_in_medical_treatment_facility: *july, medicaid_enrolled: true}
+      mostly_paid: {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 28_200, ssi_lives_in_medical_treatment_facility: *july, ssi_medicaid_pays_majority_of_care: *july}
+    marital_units: &ways
+      a: {members: [receives]}
+      b: {members: [enrolled]}
+      c: {members: [receives_this_year]}
+      d: {members: [enrolled_before_care]}
+      e: {members: [mostly_paid]}
+    tax_units: *ways
+    spm_units: *ways
+    families: *ways
+    households:
+      a: {members: [receives], state_code: FL}
+      b: {members: [enrolled], state_code: FL}
+      c: {members: [receives_this_year], state_code: FL}
+      d: {members: [enrolled_before_care], state_code: FL}
+      e: {members: [mostly_paid], state_code: FL}
+  output:
+    medicare_part_b_premium: [0.0000, 0.0000, 405.8000, 1217.4000, 1623.2000]
+
+# $20,400 - $240 = $20,160 is in the QI band for one person. At home QI pays. Medicaid
+# closes QI from July, but Florida and Ohio go on paying without a gap. Texas and
+# Illinois ($20,100 there) pay for QI and not for other Medicaid, 6 x $202.90.
+- name: QI help before the care runs on only where the state pays for all Medicaid groups
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      fl: &in_band {<<: *resident, taxable_pension_income: 20_400, is_in_medicaid_facility: *july}
+      oh: *in_band
+      tx: *in_band
+      il: *in_band
+    marital_units: &states
+      fl: {members: [fl]}
+      oh: {members: [oh]}
+      tx: {members: [tx]}
+      il: {members: [il]}
+    tax_units: *states
+    spm_units: *states
+    families: *states
+    households:
+      fl: {members: [fl], state_code: FL}
+      oh: {members: [oh], state_code: OH}
+      tx: {members: [tx], state_code: TX}
+      il: {members: [il], state_code: IL}
+  output:
+    medicare_part_b_premium: [0.0000, 0.0000, 1217.4000, 1217.4000]
+
+# Together 2 x $20,400 - $240 = $40,560 is above $29,214. Apart each has $20,160, in
+# the QI band. QI pays for the spouse at home from the first month. Medicaid closes it
+# for the resident, and Florida starts two months later: in April after February, in
+# September after July, not in 2026 after November. Care since January doesn't show
+# when it began, so there the QI limit decides, as before.
+- name: A resident in the QI band without help before waits for the state's payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      january: &wealthier {<<: *resident, taxable_pension_income: 20_400, is_in_medicaid_facility: true}
+      home_1: &at_home {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 20_400}
+      february: {<<: *wealthier, is_in_medicaid_facility: {2026-01: false, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      home_2: *at_home
+      from_july: {<<: *wealthier, is_in_medicaid_facility: *july}
+      home_3: *at_home
+      from_november: {<<: *wealthier, is_in_medicaid_facility: *november}
+      home_4: *at_home
+    marital_units: &couples
+      a: {members: [january, home_1]}
+      b: {members: [february, home_2]}
+      c: {members: [from_july, home_3]}
+      d: {members: [from_november, home_4]}
+    tax_units: *couples
+    spm_units: *couples
+    families: *couples
+    households:
+      a: {members: [january, home_1], state_code: FL}
+      b: {members: [february, home_2], state_code: FL}
+      c: {members: [from_july, home_3], state_code: FL}
+      d: {members: [from_november, home_4], state_code: FL}
+  output:
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000, 1826.1000, 2231.9000, 811.6000, 1217.4000, 0.0000, 405.8000]
+    medicare_part_b_premium: [0.0000, 0.0000, 608.7000, 202.9000, 1623.2000, 1217.4000, 2434.8000, 2029.0000]
+
+# 2023: 8 x $164.90 = $1,319.20.
+- name: Care from July before 2024
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    state_code: FL
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 28_200
+    is_in_medicaid_facility: {2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}
+  output:
+    medicare_part_b_premium: 1319.2000
+
+# Together $23,000 + $6,453 - $240 = $29,213 is below $29,214, the QI limit for two, so
+# QI paid until the move and Florida goes on. One dollar more and nothing paid before.
+- name: Couples a dollar apart at the limit for two, without an entry for last year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: &above_alone {<<: *resident, taxable_pension_income: 23_000, is_in_medicaid_facility: true}
+      wife: &wife {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 6_453, bank_account_assets: 9_000}
+      at_limit: *above_alone
+      husband: {<<: *wife, taxable_pension_income: 6_454}
+    marital_units: &limit_for_two
+      a: {members: [below, wife]}
+      b: {members: [at_limit, husband]}
+    tax_units: *limit_for_two
+    spm_units: *limit_for_two
+    families: *limit_for_two
+    households:
+      a: {members: [below, wife], state_code: FL}
+      b: {members: [at_limit, husband], state_code: FL}
+  output:
+    medicare_part_b_premium: [0.0000, 0.0000, 405.8000, 0.0000]
+
+# Together $18,000 + $12,300 - $240 = $30,060 is above $29,214. Alone the resident has
+# $17,760, which is SLMB, and the spouse at home $12,060, which is QMB. SLMB pays from
+# the first month, QMB from the month after the decision (42 U.S.C. 1396a(e)(8)). The
+# spouse buys Part A for 12 x $565 = $6,780, which only QMB pays.
+- name: After a move during the year SLMB pays at once and QMB from the next month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident_july: {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 18_000, ssi_lives_in_medical_treatment_facility: *july}
+      home_july: &buys_part_a {age: 70, medicare_quarters_of_coverage: 0, taxable_pension_income: 12_300}
+      resident_december: {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 18_000, ssi_lives_in_medical_treatment_facility: {2026-12: true}}
+      home_december: *buys_part_a
+    marital_units: &moves
+      a: {members: [resident_july, home_july]}
+      b: {members: [resident_december, home_december]}
+    tax_units: *moves
+    spm_units: *moves
+    families: *moves
+    households:
+      a: {members: [resident_july, home_july], state_code: TX}
+      b: {members: [resident_december, home_december], state_code: TX}
+  output:
+    msp_category: {2026-06: [NONE, NONE, NONE, NONE], 2026-08: [SLMB, QMB, NONE, NONE], 2026-12: [SLMB, QMB, SLMB, QMB]}
+    msp_part_b_premium_coverage: [1217.4000, 1014.5000, 202.9000, 0.0000]
+    medicare_part_b_premium: [1217.4000, 1420.3000, 2231.9000, 2434.8000]
+    msp_part_a_premium_coverage: [0.0000, 2825.0000, 0.0000, 0.0000]

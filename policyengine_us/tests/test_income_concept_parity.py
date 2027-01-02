@@ -522,6 +522,8 @@ FORMULA_READS = {
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,
+    # The supplement goes to couples on SSI, so it asks whether the spouse gets it.
+    "wy_ssp": RECEIPT,
 }
 # For each formula with a ruling above or in FORMULA_SUMS or FORMULA_PARTS,
 # the variables it reads by name, in its own text or a helper's, that another
@@ -736,6 +738,7 @@ RULED_READS = {
     "wa_sfa": {"child_support_received", "ssi"},
     "wa_tanf": {"child_support_received", "ssi"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wy_ssp": {"ssi"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response
