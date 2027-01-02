@@ -1,3 +1,24 @@
+## [2.306.87] - 2027-01-02
+
+### Changed
+
+- Publishing a release waits for the formatting check and the system certificate guard.
+
+### Fixed
+
+- North Dakota TANF now counts forward from the months of earned income disregard used before January. In 2026 a parent earning $900 a month with one child and no care costs receives $4,131 with a yearly count of zero or $984 with twelve months used. If wages end before six months in a row were used, the count starts again unless the worker quit without good cause, so enter single months then. A stepparent's count does not change the grant if the child has the IDs of both parents.
+
+  Monthly CCAP and parent payment answers stay separate from yearly defaults. With $900 of wages and $120 of monthly care from May through December, reporting CCAP payment only in April gives $5,091 if the model finds no CCAP benefit for the later months. Report each month that CCAP pays to get $4,131.
+
+  North Dakota TANF recognizes a working parent's confirmed care claim or, from April 2026 for wages alone without other deductions, a claim when the stepparent's income after personal needs covers the bill and the family passes the income test before care. Each cost from January through March 2026 needs confirmation for this claim unless CCAP paid part of it. With $700 of monthly parent wages and a $120 July bill, spouse wages of $1,200 or $800 give $1,059 or $4,569 respectively when the parent pays. With the $800 spouse and no confirmation the grant stays at $3,774, compared with $4,510 if the stepparent paid. A family with such a claim keeps its earlier grant for the year if another family in the run enters `nd_tanf_is_stepparent`, `nd_tanf_stepparent_income` or `nd_ccap` and that leaves this family without an amount that the new grant needs in some month. An entry of `nd_ccap` does so only in a month with a care bill and no answer in `nd_tanf_ccap_pays_for_care`. The family's own entries settle it.
+
+  In 2026 a parent earning $900 a month with $150 of monthly care receives $2,334 after exhaustion or $5,481 without a history. The model deducts no child care costs before April 2026, which leaves the exhausted worker $450 short of $2,784. With confirmed parent payment, $700 and $1,100 of wages and $120 of care in January through March give $1,821 instead of $2,181. With $500 and $1,200 of wages and $200 of care all year the grant is $4,128 instead of $4,728.
+- Under 20 CFR 416.1161(a)(2), SSI no longer deems income from an ineligible spouse or from parents when `ssi_receives_public_income_maintenance` is true for the spouse or for every parent whose income would be deemed.
+  In 2026, a blind child whose mother receives qualifying aid and earns $30,000 gets $11,928 in SSI instead of $9,606.
+  Oklahoma's state supplement leaves out the same income under OAC 317:35-5-42(l)(2).
+  The income of a parent or spouse with a VA payment is still deemed as before.
+
+
 ## [2.306.86] - 2027-01-02
 
 ### Fixed
