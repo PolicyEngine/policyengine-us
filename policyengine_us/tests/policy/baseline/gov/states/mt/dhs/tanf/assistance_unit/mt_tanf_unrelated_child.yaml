@@ -966,7 +966,7 @@
       second: {age: 35, person_id: 4}
       own2: {<<: *own, person_id: 5, parent_1_id: 4, parent_2_id: 21}
       other2: &friend2
-        <<: &unspecified2 {<<: *unspecified, person_id: 6, parent_1_id: 31, parent_2_id: 41}
+        <<: &unspecified2 {age: 8, person_id: 6, parent_1_id: 31, parent_2_id: 41, is_tax_unit_dependent: true}
         is_related_to_head_or_spouse: false
     tax_units: &two_units
       first: {members: [parent, child, other]}
