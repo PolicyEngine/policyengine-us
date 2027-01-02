@@ -1,0 +1,137 @@
+# Form 8960, line 7. Supply $1,000 less $500 of allocable deductions
+# as the pre-adjustment amount. Section 1411(a)(1) taxes the lesser of
+# nonnegative adjusted income and excess MAGI at 3.8%.
+- name: Recovery of state tax deducted in 2024 affects only the first return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first:
+        age: 45
+        net_investment_income_other_modifications: 200
+      second:
+        age: 45
+    tax_units:
+      a:
+        members: [first]
+        filing_status: SINGLE
+        niit_magi: 300_000
+        net_investment_income: 500
+      b:
+        members: [second]
+        filing_status: SINGLE
+        niit_magi: 300_000
+        net_investment_income: 500
+    households:
+      a:
+        members: [first]
+      b:
+        members: [second]
+  output:
+    # 0.038 x (500 + 200) and 0.038 x 500.
+    net_investment_income_tax: [26.6000, 19.0000]
+
+- name: Recovery affects only the second return in reverse order
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      second:
+        age: 45
+      first:
+        age: 45
+        net_investment_income_other_modifications: 200
+    tax_units:
+      b:
+        members: [second]
+        filing_status: SINGLE
+        niit_magi: 300_000
+        net_investment_income: 500
+      a:
+        members: [first]
+        filing_status: SINGLE
+        niit_magi: 300_000
+        net_investment_income: 500
+    households:
+      b:
+        members: [second]
+      a:
+        members: [first]
+  output:
+    net_investment_income_tax: [19.0000, 26.6000]
+
+- name: Negative line 7 cannot reduce the base below zero
+  period: 2025
+  input:
+    niit_magi: 300_000
+    net_investment_income: 500
+    net_investment_income_other_modifications: -600
+  output:
+    net_investment_income_tax: 0.0000
+
+- name: Excess MAGI caps the adjusted base at 600
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    filing_status: SINGLE
+    niit_magi: 200_600
+    net_investment_income: 500
+    net_investment_income_other_modifications: 200
+  output:
+    net_investment_income_tax: 22.8000
+
+- name: A dependent reports line 7 on their own return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 45
+        taxable_interest_income: 500
+      child:
+        age: 10
+        net_investment_income_other_modifications: 200
+    tax_units:
+      unit:
+        members: [parent, child]
+        niit_magi: 300_000
+    households:
+      home:
+        members: [parent, child]
+  output:
+    is_tax_unit_dependent: [false, true]
+    net_investment_income_tax: 19.0000
+
+- name: California investment interest excludes line 7
+  period: 2025
+  input:
+    state_code: CA
+    investment_interest_expense: 800
+    investment_expenses: 300
+    investment_income_form_4952: 600
+    taxable_interest_income: 500
+    net_investment_income_other_modifications: 200
+  output:
+    ca_investment_interest_expense_deduction: 500.0000
+    ca_investment_interest_deduction: 100.0000
+
+- name: DC investment interest stays limited to portfolio income
+  period: 2025
+  input:
+    state_code: DC
+    non_mortgage_interest: 800
+    taxable_interest_income: 500
+    net_investment_income_other_modifications: 200
+  output:
+    dc_investment_interest_deduction: 500.0000
+
+- name: Minnesota follows section 1411(c) across its threshold
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    state_code: MN
+    taxable_interest_income: 999_900
+    net_investment_income_other_modifications: 200
+  output:
+    # Minn. Stat. 290.033, 1% x (999,900 + 200 - 1,000,000).
+    mn_niit: 1.0000
