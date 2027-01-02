@@ -1924,3 +1924,24 @@
   output:
     # $242 as before the claim, not $255. And $739 - 65% of $730 + $120.
     nd_tanf: [242, 384]
+
+- name: An earning stepparent before the first modeled year
+  period: 2014-12
+  input:
+    people:
+      parent: {age: {2014: 32}, person_id: {2014: 1}}
+      stepparent:
+        age: {2014: 35}
+        person_id: {2014: 2}
+        employment_income_before_lsr: {2014: 24_000}
+        nd_tanf_is_stepparent: {2014-12: true}
+      child: {age: {2014: 7}, person_id: {2014: 3}, parent_1_id: {2014: 1}, parent_2_id: {2014: 99}}
+    spm_units:
+      unit: {members: &early_members [parent, stepparent, child]}
+    tax_units:
+      return: {members: *early_members}
+    households:
+      home: {members: *early_members, state_code: {2014: ND}}
+  output:
+    # Before 2015 the model tells no stepparent apart, even with an explicit entry.
+    nd_tanf_stepparent_income: [0.0000, 0.0000, 0.0000]
