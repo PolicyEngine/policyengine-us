@@ -46,3 +46,36 @@
     # Person 2: $1,500 → max(1500-120, 0)=1380 → max(1380-900, 0) = $480
     # Person 3: $3,000 → max(3000-120, 0)=2880 → max(2880-900, 0) = $1,980
     # Person 4: $800 → max(800-120, 0)=680 → max(680-900, 0) = $0
+
+- name: Dated repair, unmarried pupil aged 17 farming and raising an infant
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_tax_unit_head: true, is_in_secondary_school: true, farm_operations_income: 24_000}
+      child: {age: 1, person_id: 2, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: LA}
+  # 1229(A)(2) excludes the pupil's profit. 12 * 376.
+  output: {la_fitap: 4_512.0000}
+
+- name: Dated repair, working pupil aged 17 and parent with farm rent
+  period: 2026
+  input: &rent_and_wages
+    people: &rent_people
+      parent: {age: 40, farm_rent_income: 2_760}
+      pupil: {age: 17, is_in_secondary_school: true, employment_income_before_lsr: 15_000}
+      child: {age: 8}
+    households:
+      home: {members: [parent, pupil, child], state_code: LA}
+  # Only rent counts. 12 * (484 - 2,760 / 12).
+  output: {la_fitap: 3_048.0000}
+
+- name: Dated repair, working teen out of school and parent with farm rent
+  period: 2026
+  input:
+    <<: *rent_and_wages
+    people:
+      <<: *rent_people
+      pupil: {age: 17, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 15_000}
+  # 12 * (484 - 230 rent - (1,250 - 120 - 900)).
+  output: {la_fitap: 288.0000}
