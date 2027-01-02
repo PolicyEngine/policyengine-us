@@ -29,7 +29,13 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_inc
 
 
 def ssi_spouse_deemed_earned_income(
-    person, period, parameters, earned_income=None, allocations=None, *, unearned_income=None
+    person,
+    period,
+    parameters,
+    earned_income=None,
+    allocations=None,
+    *,
+    unearned_income=None,
 ):
     """The spouse's earnings after support paid, the student exclusion and allocations.
 
@@ -161,7 +167,11 @@ def _within_income_limits(
         individual += de * p.states.de.dhss.ssp.amount.individual
         couple += de * p.states.de.dhss.ssp.amount.couple
     payment = p.states.dc.dhcf.ossp.payment
-    if dc.any() and hasattr(payment.individual, "NONE") and hasattr(payment.couple, "NONE"):
+    if (
+        dc.any()
+        and hasattr(payment.individual, "NONE")
+        and hasattr(payment.couple, "NONE")
+    ):
         arrangement = person("dc_ossp_living_arrangement", month)
         individual += dc * p.states.dc.dhcf.ossp.payment.individual[arrangement]
         couple += dc * p.states.dc.dhcf.ossp.payment.couple[arrangement]
@@ -232,7 +242,12 @@ def payment_spouse_income(person, period, parameters, current, *, state_rates=Fa
                 if month == previous and exclude_nonrecurring:
                     previous_zero = present & (prior == 0)
                 eligible &= ~present | _within_income_limits(
-                    person, period, parameters, prior, present, rate_month=month,
+                    person,
+                    period,
+                    parameters,
+                    prior,
+                    present,
+                    rate_month=month,
                     state_rates=state_rates,
                 )
         if month < budget:
@@ -294,7 +309,9 @@ def _wage_budget(person, period, parameters, spouse, budget):
             "rental_income",
         )
         if any(has_input_for_period(person.simulation, name, year) for name in inputs):
-            unearned = person("ssi_unearned_income", year).astype(np.float64) / MONTHS_IN_YEAR
+            unearned = (
+                person("ssi_unearned_income", year).astype(np.float64) / MONTHS_IN_YEAR
+            )
             after_support, _ = ineligible_spouse_income_after_support(
                 person, period, unearned=unearned, earned=wages
             )
@@ -304,11 +321,19 @@ def _wage_budget(person, period, parameters, spouse, budget):
         person, period, parameters, wages, unearned_income=unearned
     )
     applies = ssi_spouse_deeming_applies(
-        person, period, parameters, spouse_earned=earned, spouse_unearned=spouse_unearned
+        person,
+        period,
+        parameters,
+        spouse_earned=earned,
+        spouse_unearned=spouse_unearned,
     )
     payment = ssi_spouse_deemed_income(
-        person, period, parameters, spouse_earned=earned,
-        spouse_unearned=spouse_unearned, deeming_applies=applies
+        person,
+        period,
+        parameters,
+        spouse_earned=earned,
+        spouse_unearned=spouse_unearned,
+        deeming_applies=applies,
     )
     return payment, applies
 

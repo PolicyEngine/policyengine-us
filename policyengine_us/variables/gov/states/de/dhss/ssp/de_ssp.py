@@ -53,14 +53,18 @@ class de_ssp(Variable):
             income = person("ssi_countable_income_monthly", period)
             # SI 02005.005 A.3. Federal eligibility restarts both payments.
             # Only state-only months need a separate budget history.
-            if has_input_for_period(person.simulation, "monthly_employment_income", period):
+            if has_input_for_period(
+                person.simulation, "monthly_employment_income", period
+            ):
                 current = ssi_spouse_deemed_income(person, period, parameters)
                 state_deemed = payment_spouse_income(
                     person, period, parameters, current, state_rates=True
                 )
                 income = where(
                     uncapped_ssi < 0,
-                    income - person("ssi_income_deemed_from_ineligible_spouse_monthly", period) + state_deemed,
+                    income
+                    - person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
+                    + state_deemed,
                     income,
                 )
             federal = person("ssi_amount_if_eligible", period)
